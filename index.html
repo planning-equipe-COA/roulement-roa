@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fêtes &amp; Rotation · ROA MRS</title>
+<style>
+:root{
+  --bg:#0b0d14; --bg2:#121521; --card:#171b2a; --card2:#1d2234; --line:#272d44;
+  --tx:#eef0f7; --tx2:#a3a9c2; --tx3:#6e7594;
+  --accent:#8b7cff; --accent2:#b9afff;
+  --noel:#ff6b6b; --na:#ffc04d;
+  --good:#3ddc97; --mid:#ffc04d; --bad:#ff6b6b;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 10% -10%,#2a1f5c55,transparent 60%),radial-gradient(900px 400px at 110% 0%,#5c1f2f40,transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:26px;font-weight:750;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--noel),var(--na));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--tx2);font-size:13.5px;margin-top:4px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--tx2)}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 4px 14px #8b7cff55}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.bar .lbl{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-right:2px}
+.chip{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--tx2);display:inline-flex;align-items:center;gap:5px}
+.chip.on{background:#8b7cff22;border-color:var(--accent);color:var(--tx)}
+.chip .st{font-size:10px;font-weight:600;padding:1px 5px;border-radius:6px;background:#ffffff14;color:var(--tx3)}
+.chip.on .st{color:var(--accent2)}
+select{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:inherit;font-size:13px}
+.tabs{display:flex;gap:6px;margin:6px 0 14px;overflow-x:auto;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;white-space:nowrap;padding:9px 14px;border-radius:11px;font-weight:650;font-size:14px;color:var(--tx2);border:1px solid transparent}
+.tabs button.on{color:var(--tx);background:var(--card);border-color:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.card .hint{color:var(--tx2);font-size:13px;margin-top:3px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .k{font-size:12px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:22px;font-weight:750;margin-top:2px;letter-spacing:-.02em}
+.kpi .d{font-size:12.5px;color:var(--tx2)}
+/* heatmap */
+.tblwrap{overflow-x:auto;margin-top:12px;border-radius:12px;border:1px solid var(--line)}
+table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
+.hm th,.hm td{padding:0;text-align:center}
+.hm thead th{background:var(--bg2);font-size:11.5px;color:var(--tx2);font-weight:650;padding:8px 4px;border-bottom:1px solid var(--line)}
+.hm thead tr:first-child th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;padding:7px}
+.hm thead th.ev-noel{color:var(--noel);border-bottom:2px solid var(--noel)}
+.hm thead th.ev-na{color:var(--na);border-bottom:2px solid var(--na)}
+.hm .nm{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;padding:8px 12px;font-weight:650;white-space:nowrap;border-right:1px solid var(--line);cursor:pointer}
+.hm thead .nm{background:var(--bg2);z-index:3}
+.hm tbody tr:hover .nm{color:var(--accent2)}
+.hm tbody td{border-bottom:1px solid #ffffff08}
+.cell{margin:3px;border-radius:9px;padding:6px 2px;min-width:62px;cursor:default}
+.cell b{display:block;font-size:14.5px;font-weight:750;font-variant-numeric:tabular-nums}
+.cell small{display:block;font-size:10.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.cell.na{opacity:.35}
+.sep{border-left:2px solid var(--line)!important}
+.me .nm::after{content:" ★";color:var(--na)}
+.tot{font-weight:750;font-variant-numeric:tabular-nums;padding:0 10px!important}
+.yrs{color:var(--tx3);font-size:11.5px;font-weight:500;margin-left:6px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin-top:10px;flex-wrap:wrap}
+.legend .grad{width:140px;height:8px;border-radius:5px;background:linear-gradient(90deg,#20263b,#6b4bd6,#ff6b6b)}
+/* ranking */
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
+.rank{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rk{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.rk:hover{border-color:var(--accent)}
+.rk .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;background:#ffffff0d}
+.rk .who{font-weight:700}
+.rk .who .me{color:var(--na)}
+.rk .meta{font-size:12px;color:var(--tx2);margin-top:1px}
+.meter{height:6px;border-radius:4px;background:#ffffff10;margin-top:6px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.meter .avg{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff8}
+.badge{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.b-bad{background:#ff6b6b22;color:#ff9b9b}
+.b-mid{background:#ffffff12;color:var(--tx2)}
+.b-good{background:#3ddc9722;color:#7ff0bd}
+.b-new{background:#8b7cff22;color:var(--accent2)}
+.split{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.split span{font-size:11.5px;color:var(--tx2);background:#ffffff08;padding:2px 7px;border-radius:6px}
+.split .hn{color:#ff9b9b}.split .ha{color:#ffd37f}
+/* rotation */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.slot{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.slot h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.slot .when{font-size:12px;color:var(--tx3)}
+.cands{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.cand{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:6px 9px;border-radius:9px;background:#ffffff06}
+.cand.top{background:#3ddc9714;outline:1px solid #3ddc9740}
+.cand .r{font-variant-numeric:tabular-nums;color:var(--tx2);font-size:12px}
+.audit{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--tx2);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pill{font-size:12px;font-weight:650;padding:3px 8px;border-radius:7px}
+.p-good{background:#3ddc9722;color:#7ff0bd}.p-mid{background:#ffc04d22;color:#ffd37f}.p-bad{background:#ff6b6b22;color:#ff9b9b}
+/* settings */
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
+.set label{display:block;font-size:13px;color:var(--tx2);margin-bottom:6px;font-weight:600}
+.set input[type=range]{width:100%;accent-color:var(--accent)}
+.val{float:right;color:var(--tx);font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer}
+.tog input{accent-color:var(--accent);width:18px;height:18px}
+.method{color:var(--tx2);font-size:13.5px;margin-top:10px}
+.method li{margin:6px 0 6px 18px}
+.method b{color:var(--tx)}
+/* modal */
+.ov{position:fixed;inset:0;background:#05060acc;backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.on{display:flex}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:18px}
+@media(min-width:700px){.sheet{border-radius:20px}}
+.sheet .x{all:unset;cursor:pointer;float:right;font-size:22px;color:var(--tx2);padding:0 6px}
+.tl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.tl th{color:var(--tx3);font-weight:600;font-size:11.5px;padding:6px 4px;text-align:center}
+.tl td{padding:4px;text-align:center;border-top:1px solid #ffffff08}
+.tl td:first-child{text-align:left;font-weight:650;white-space:nowrap}
+.code{display:inline-block;min-width:38px;padding:4px 6px;border-radius:7px;font-weight:700;font-size:12.5px}
+.c-M{background:#4dabff26;color:#8fcaff}.c-S{background:#ff9f4326;color:#ffc58f}.c-N{background:#8b7cff33;color:#c6bdff}
+.c-J{background:#3ddc9722;color:#7ff0bd}.c-TN{background:#8b7cff18;color:#a89cff}
+.c-off{background:#ffffff08;color:var(--tx3)}.c-abs{background:#ffffff08;color:#9aa0b8;font-style:italic}
+.gtag{font-size:10px;font-weight:700;color:var(--tx3);margin-left:4px}
+.st-tag{font-size:10px;color:var(--accent2);margin-left:4px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px}
+.bars div{font-size:12.5px;color:var(--tx2)}
+.bars .meter{margin-top:3px}
+.h3{font-size:15px;font-weight:700;margin-top:20px}
+.prio{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pc{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.pc .t{display:flex;align-items:center;gap:8px;font-weight:700}
+.pc .t .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;background:#ffffff0d}
+.pc .m{font-size:11.5px;color:var(--tx2);margin-top:6px}
+.st-cell{display:inline-block;min-width:64px;margin:3px;padding:7px 4px;border-radius:9px;font-size:12.5px;font-weight:700}
+.st-work{background:#6b4bd6;color:#fff}.st-rest{background:#3ddc9722;color:#7ff0bd}.st-cg{background:#ffffff0d;color:#9aa0b8}.st-na{color:var(--tx3)}
+.proj th.yr{cursor:pointer}.proj th.yr.on{color:#fff;background:#8b7cff33}
+.rkc{margin:3px;border-radius:9px;padding:6px 3px;min-width:84px}
+.rkc b{display:block;font-size:16px;font-weight:800}.rkc small{display:block;font-size:10.5px;opacity:.85;white-space:nowrap;line-height:1.3}.rkc.over{outline:2px solid #ff6b6b}
+.r-bad{background:#ff6b6b26;color:#ffb0b0}.r-mid{background:#ffc04d1f;color:#ffd890}.r-good{background:#3ddc971f;color:#8ff3c6}
+.wkh{color:var(--tx)!important}.fete{box-shadow:inset 0 0 0 2px #ffc04d66;border-radius:8px}
+.wkd th{min-width:58px}
+.slbox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;touch-action:pan-y}
+.slyear{display:flex;justify-content:center;margin-bottom:8px;font-size:13px;color:var(--tx2)}.slyear label{display:flex;gap:8px;align-items:center}.slyear select{font-size:16px;padding:7px 10px;font-weight:700}
+.cd.code1{display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff}
+.slrow{display:flex;align-items:center;gap:10px}
+.nav{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:#ffffff0d;color:var(--tx)}
+.nav:active{background:#8b7cff44}
+.slmid{flex:1;text-align:center}
+.slrange{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.slsub{font-size:12.5px;color:var(--tx2)}
+#slRange{width:100%;margin:12px 0 4px;accent-color:var(--accent);height:28px}
+.sltrack{position:relative;height:8px;border-radius:5px;background:#ffffff0d;margin:0 2px}
+.sltrack i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--noel),var(--na))}
+.sltrack b{position:absolute;top:-3px;width:2px;height:14px;background:#ffffff55}
+.slinputs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--tx2)}
+.slinputs select{font-size:16px;padding:7px 8px}
+#slT th[data-k]{cursor:pointer}#slT th.sorted{color:#fff}
+.cal td{padding:0!important}.cal th{font-size:10px!important;padding:6px 0!important;min-width:18px}
+.cd{width:17px;height:24px;margin:1px;border-radius:4px;cursor:pointer}
+.cd.in{outline:2px solid #fff;outline-offset:-1px}
+.cal th.f{color:var(--na)!important}
+.cmpsel{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.cmpsel select{font-size:16px;padding:8px 10px;flex:1;min-width:120px}.cmpsel span{color:var(--tx3);font-weight:700}
+.cmphead{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ch{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ch .nm2{font-size:18px;font-weight:800}.ch.a{border-top:3px solid #4dabff}.ch.b{border-top:3px solid #ff9f43}
+.ch .row{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin-top:5px}.ch .row b{color:var(--tx)}
+.bfly{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bf{display:grid;grid-template-columns:1fr 118px 1fr;gap:8px;align-items:center}
+.bf .lab{text-align:center;font-size:12.5px;color:var(--tx2);font-weight:600;line-height:1.2}
+.bf .side{min-width:0;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.bf .side.l{flex-direction:row-reverse}
+.bf .bb{height:14px;border-radius:4px;flex:none;display:block}
+.bf .l .bb{background:#4dabff}.bf .r .bb{background:#ff9f43}
+.bf .win{outline:2px solid #3ddc97;outline-offset:2px}
+.bf.hd .side{font-size:13px;color:var(--tx)}
+/* feuille d'affichage */
+.sheet-p{background:#fff;color:#16181f;border-radius:14px;padding:28px;margin-top:14px;font-size:13.5px}
+.sheet-p h1{font-size:24px;color:#16181f;letter-spacing:-.02em}.sheet-p h1 span{color:#c2362b;background:none;-webkit-text-fill-color:#c2362b}
+.sheet-p .meta{color:#5a6070;font-size:12.5px;margin-top:3px}
+.sheet-p h2{font-size:15px;margin:22px 0 8px;padding-bottom:5px;border-bottom:2px solid #16181f;color:#16181f}
+.sheet-p table{width:100%;border-collapse:collapse}
+.sheet-p th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#5a6070;text-align:left;padding:6px 6px;border-bottom:1px solid #d5d8e0}
+.sheet-p td{padding:7px 6px;border-bottom:1px solid #eceef3;vertical-align:top}
+.sheet-p td.n{font-variant-numeric:tabular-nums;text-align:center}.sheet-p th.n{text-align:center}
+.sheet-p .rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-weight:800;font-size:12.5px;border:0;padding:0;background:#eef0f5;grid-template-columns:none}
+.sheet-p .rb{background:#fde2df;color:#b3261e}.sheet-p .rm{background:#fff1d6;color:#8a5a00}.sheet-p .rg{background:#dcf5e8;color:#11643f}
+.sheet-p .h{display:inline-block;min-width:40px;padding:2px 4px;border-radius:5px;font-weight:700}
+.sheet-p .grid2p{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sheet-p .note{color:#5a6070;font-size:11.5px;margin-top:6px}
+@media(max-width:700px){.sheet-p{padding:16px;font-size:12.5px}.sheet-p .grid2p{grid-template-columns:1fr}.sheet-p .tw{overflow-x:auto}}
+@media print{html,body{background:#fff!important}.wrap>*:not(#t-prt),header,.bar,.tabs,.noprint,.foot{display:none!important}#t-prt{display:block!important}.wrap{padding:0;max-width:none}.sheet-p{border-radius:0;padding:0;margin:0}.sheet-p h2{break-after:avoid}.sheet-p table{break-inside:avoid}}
+.foot{color:var(--tx3);font-size:12px;margin-top:22px;text-align:center}
+.hidden{display:none!important}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fêtes ROA">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Fêtes de fin d'année · <span>équité &amp; rotation</span></h1>
+      <div class="sub">ROA · plannings de décembre 2020 → 2027 · Marseille-Provence</div>
+    </div>
+    <div class="seg"><button class="on" style="cursor:default">ROA</button></div>
+  </header>
+
+  <div class="bar">
+    <span class="lbl">Saisons analysées</span>
+    <div id="yearChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <span style="flex:1"></span>
+    <span class="lbl">Version 2026</span>
+    <select id="v2026">
+      <option value="2026">Quatre mi-temps (avec CA)</option>
+      <option value="2026p">Planifié « New TS ROA »</option>
+    </select>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="stats" class="on">Pourcentages</button>
+    <button data-t="wk">Semaines</button>
+    <button data-t="sl">Période glissante</button>
+    <button data-t="cmp">Comparer</button>
+    <button data-t="prio">Priorités</button>
+    <button data-t="rot">Anticiper</button>
+    <button data-t="prt">Affichage</button>
+    <button data-t="set">Réglages &amp; méthode</button>
+  </div>
+
+  <section id="t-stats">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2 id="hmTitle"></h2>
+        <div class="seg" id="modeSeg"><button data-m="work">En poste</button><button data-m="rest">Au repos</button></div>
+      </div>
+      <div class="hint" id="hmHint"></div>
+      <div class="tblwrap"><table class="hm" id="hm"></table></div>
+      <div class="legend"><span>0 %</span><span class="grad" id="hmGrad"></span><span>100 %</span><span style="margin-left:12px" id="hmLeg"></span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Saison par saison : qui était en poste, qui était au repos</h2>
+        <select id="seasonSel"></select>
+      </div>
+      <div class="hint">Pour chaque ROA et chaque créneau. Violet = en poste, vert = au repos, gris = congé ou absence (code du planning).</div>
+      <div class="tblwrap"><table class="hm" id="season"></table></div>
+    </div>
+  </section>
+
+  <section id="t-wk" class="hidden">
+    <div class="card">
+      <h2>Semaines de Noël et du Nouvel An</h2>
+      <div class="hint">Semaine = du lundi au dimanche qui contient le 25/12, puis celle qui contient le 1er janvier. Moyennes <b>par saison passée au ROA</b> (prorata). En poste = M, S, N ou J ; repos = R, RF, ATT, retour de nuit ; congés = CA, FE, maladie… Le <b>ranking</b> classe la charge sur les deux semaines (nuits plus lourdes, années récentes plus importantes, mêmes réglages que les priorités) : 1 = le plus chargé, à épargner en premier. Touchez un nom pour son historique.</div>
+      <div class="tblwrap"><table class="hm" id="wkT"></table></div>
+      <div class="legend"><span>« 3,4 » = 3,4 jours en moyenne sur 7 · « Semaine sans poste » = semaine entière sans aucun quart (repos ou congés), « 2/7 » = 2 saisons sur 7</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Saison par saison, jour par jour</h2>
+        <select id="wkSel"></select>
+      </div>
+      <div class="hint">M matin · S soir · N nuit · J journée · TN retour de nuit · R/RF repos · CA/FE congés. Les jours de fête sont encadrés.</div>
+      <div id="wkDays"></div>
+    </div>
+  </section>
+
+  <section id="t-sl" class="hidden">
+    <div class="card" id="slCard">
+      <h2>Période glissante</h2>
+      <div class="hint">Choisissez une période entre le 1er décembre et le 7 janvier, puis faites-la glisser : les pourcentages se recalculent pour chaque ROA, en moyenne sur ses saisons (prorata).</div>
+      <div class="slbox">
+        <div class="slyear"><label>Saison <select id="slYear"></select></label></div>
+        <div class="slrow">
+          <button class="nav" id="slPrev" aria-label="Reculer d'un jour">‹</button>
+          <div class="slmid">
+            <div class="slrange" id="slLabel"></div>
+            <div class="slsub" id="slSub"></div>
+          </div>
+          <button class="nav" id="slNext" aria-label="Avancer d'un jour">›</button>
+        </div>
+        <input type="range" id="slRange" min="0" step="1" aria-label="Faire glisser la période">
+        <div class="sltrack" id="slTrack"></div>
+        <div class="slinputs">
+          <label>Du <select id="slFrom"></select></label>
+          <label>Au <select id="slTo"></select></label>
+          <div class="seg" id="slLen"><button data-l="7">7 j</button><button data-l="8">8 j</button><button data-l="14">14 j</button></div>
+        </div>
+      </div>
+      <div class="tblwrap"><table class="hm" id="slT"></table></div>
+      <div class="legend"><span>Pourcentages = part des jours de la période · Ranking = charge sur la période (nuits plus lourdes, années récentes plus importantes), 1 = à épargner en premier · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Vue calendrier</h2>
+      <div class="hint" id="calHint"></div>
+      <div class="tblwrap"><table class="hm cal" id="slCal"></table></div>
+    </div>
+  </section>
+
+  <section id="t-cmp" class="hidden">
+    <div class="card">
+      <h2>Comparer deux ROA</h2>
+      <div class="cmpsel"><select id="cmpA"></select><span>vs</span><select id="cmpB"></select></div>
+      <div class="cmphead" id="cmpHead"></div>
+      <h3 class="h3">Créneaux de fête tenus</h3>
+      <div class="hint">Part des saisons où chacun a tenu le créneau (prorata de ses saisons ROA).</div>
+      <div class="bfly" id="cmpBf"></div>
+      <h3 class="h3">Semaines de Noël et du Nouvel An</h3>
+      <div class="bfly" id="cmpWk"></div>
+      <h3 class="h3">Saison par saison</h3>
+      <div class="tblwrap"><table class="hm" id="cmpT"></table></div>
+    </div>
+  </section>
+
+  <section id="t-prt" class="hidden">
+    <div class="card noprint">
+      <h2>Affichage</h2>
+      <div class="hint">Une page claire et sobre, pensée pour être imprimée ou affichée en salle : ordre de priorité, créneaux suggérés et pourcentages. Elle suit les saisons et réglages choisis dans l'appli. Pour l'imprimer, utilisez la version PDF fournie dans la conversation, ou ouvrez l'appli dans un navigateur et lancez l'impression (seule cette page sort).</div>
+    </div>
+    <div class="sheet-p" id="prtSheet"></div>
+  </section>
+
+  <section id="t-prio" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <h2>Priorité de repos aux fêtes</h2>
+        <div class="hint">N°1 = l'agent le plus chargé historiquement : il doit être épargné en premier. Les derniers du classement sont les premiers à solliciter.</div>
+        <div class="rank" id="rank"></div>
+      </div>
+      <div class="card">
+        <h2>Lecture rapide</h2>
+        <div class="hint">Indice de charge = charge pondérée de l'agent ÷ moyenne de l'équipe (1,00 = dans la moyenne).</div>
+        <div id="quick" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-rot" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Ordre de priorité de repos, année par année</h2>
+        <label style="font-size:13px;color:var(--tx2);display:flex;gap:8px;align-items:center">Jusqu'en <select id="horSel"></select></label>
+      </div>
+      <div class="hint">Chaque case = le rang de priorité de repos du ROA cette année-là (1 = le plus chargé, à épargner en premier ; 7 = premier à solliciter), et dessous les créneaux qu'il aurait (selon la trame) ou que l'appli lui confierait (selon la suggestion). Avec 8 créneaux pour 7 ROA, presque tout le monde a un créneau chaque année : être « à épargner » veut surtout dire recevoir les quarts les plus légers (matin ou soir plutôt que nuit) et ne jamais doubler. Touchez une année pour son détail.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
+        <span style="font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">Années futures</span>
+        <div class="seg" id="futSeg"><button data-f="trame">Selon la trame 2027</button><button data-f="sugg">Selon la suggestion équitable</button></div>
+      </div>
+      <div class="hint" id="futHint" style="margin-top:6px"></div>
+      <div id="baseRow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
+        <span style="font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">Décembre 2027 pris en compte</span>
+        <div class="seg" id="baseSeg"><button data-b="theo">Planning théorique</button><button data-b="sugg">Suggestion de l'appli</button></div>
+      </div>
+      <div class="tblwrap"><table class="hm proj" id="proj"></table></div>
+      <div class="legend"><span class="pill p-bad">1–2 à épargner</span><span class="pill p-mid">3–5 équilibré</span><span class="pill p-good">6–7 à solliciter</span><span>· case cerclée de rouge = 3 créneaux ou plus la même année · projection, équipe supposée stable (7 ROA de 2027)</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2 id="rotTitle"></h2>
+        <select id="tgtSel"></select>
+      </div>
+      <div class="hint" id="rotHint" style="margin-top:6px"></div>
+      <h3 class="h3">Ordre de priorité de repos</h3>
+      <div class="prio" id="rotRank"></div>
+      <h3 class="h3">Créneau par créneau</h3>
+      <div class="hint">Un agent <b>suggéré</b> par créneau : l'appli teste toutes les répartitions possibles et garde la plus équitable (jamais deux créneaux du même événement pour un agent ; s'il faut doubler, c'est le moins chargé qui double). Puis 2 alternatives.</div>
+      <div class="legend" id="audLegend" style="margin-top:8px"><span>Planning théorique 2027 comparé à l'ordre :</span><span class="pill p-good">bon tiers</span><span class="pill p-mid">milieu</span><span class="pill p-bad">devrait être épargné</span></div>
+      <div class="slots" id="slots"></div>
+    </div>
+  </section>
+
+  <section id="t-set" class="hidden">
+    <div class="card">
+      <h2>Réglages du calcul de priorité</h2>
+      <div class="set">
+        <div><label>Poids d'une nuit <span class="val" id="vN"></span></label><input type="range" id="wN" min="0" max="3" step="0.1"></div>
+        <div><label>Poids d'un soir <span class="val" id="vS"></span></label><input type="range" id="wS" min="0" max="3" step="0.1"></div>
+        <div><label>Poids d'un matin <span class="val" id="vM"></span></label><input type="range" id="wM" min="0" max="3" step="0.1"></div>
+        <div><label>Mémoire des années passées <span class="val" id="vD"></span></label><input type="range" id="dec" min="0.5" max="1" step="0.05"><div class="hint">1,00 = toutes les années comptent pareil · 0,80 = une saison vieille de 3 ans pèse ~50 %</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        <label class="tog"><input type="checkbox" id="cJ"> Compter une « J » (journée) le 25/12 ou le 01/01 comme un matin travaillé</label>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Méthode</h2>
+      <ul class="method">
+        <li><b>Veille de Noël</b> = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
+        <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
+        <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
+        <li>Le Jour de l'An 2024 vient du fichier de janvier 2024 (feuille « validé »), le fichier de décembre 2023 s'arrêtant au 31/12.</li>
+        <li>Un agent absent (CA, FE, maladie…) un jour de fête compte comme « non travaillé » cette année-là.</li>
+        <li>Les lignes « X (Y) » sont attribuées à X (la personne qui tient la ligne de Y). Les lignes mi-temps sont fusionnées avec la ligne principale de l'agent.</li>
+        <li><b>Sanchez B.</b> = Sanchez Bartolomé (ROA), à ne pas confondre avec le Sanchez du bloc COA.</li>
+        <li>Seul le premier bloc (ROA) est analysé. Une saison passée par un agent sur une ligne ROA compte (ex. Motch depuis 2021, Fleury sur la ligne de Motch en 2024).</li>
+        <li><b>Projection selon la trame</b> : le théorique 2027 suit une trame de 7 lignes hebdomadaires (chaque ROA avance d'une ligne par semaine ; vérifié sur les 196 jours de décembre 2027). Elle est prolongée jour par jour pour 2028 et après, sans congés ni échanges.</li>
+        <li><b>Au repos</b> sur un créneau = au planning mais pas en poste sur ce quart (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
+        <li><b>Projection 2028 et au-delà</b> : décembre 2027 est pris tel que prévu au théorique ou tel que suggéré (au choix), puis chaque année suivante est simulée avec la suggestion de l'appli. L'équipe est supposée stable.</li>
+        <li><b>Priorité</b> : chaque saison, charge = Σ (créneaux tenus × poids). On fait la moyenne sur les saisons de l'agent, pondérée par la mémoire, puis on la compare à la moyenne de l'équipe.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">Données extraites des 9 fichiers fournis · calculs faits dans la page, rien n'est envoyé.</div>
+</div>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const DATA = {"years": {"2020": {"Belzunce": {"g": "ROA", "c": {"12-07": "J", "12-08": "M", "12-09": "J", "12-10": "M", "12-11": "M", "12-12": "R", "12-13": "RF", "12-14": "R", "12-15": "M", "12-16": "J", "12-17": "N", "12-18": "N", "12-19": "TN", "12-20": "RF", "12-21": "RF", "12-22": "ATT", "12-23": "M", "12-24": "S", "12-25": "S", "12-26": "N", "12-27": "N", "12-28": "TN", "12-29": "RF", "12-30": "ATT", "12-31": "M", "01-01": "M", "01-02": "S", "01-03": "S"}}, "Bernardin": {"g": "ROA", "c": {"12-07": "R", "12-08": "CA", "12-09": "J", "12-10": "N", "12-11": "N", "12-12": "TN", "12-13": "RF", "12-14": "RF", "12-15": "ATT", "12-16": "M", "12-17": "S", "12-18": "S", "12-19": "N", "12-20": "N", "12-21": "TN", "12-22": "RF", "12-23": "ATT", "12-24": "CA", "12-25": "FE", "12-26": "CH", "12-27": "CA", "12-28": "N", "12-29": "TN", "12-30": "RF", "12-31": "ATT", "01-01": "J", "01-02": "M", "01-03": "M"}}, "Brunet": {"g": "ROA", "c": {"12-07": "M", "12-08": "S", "12-09": "S", "12-10": "J", "12-11": "J", "12-12": "ATT", "12-13": "RF", "12-14": "M", "12-15": "S", "12-16": "ATT", "12-17": "M", "12-18": "M", "12-19": "R", "12-20": "RF", "12-21": "R", "12-22": "M", "12-23": "ATT", "12-24": "N", "12-25": "N", "12-26": "TN", "12-27": "RF", "12-28": "RF", "12-29": "ATT", "12-30": "M", "12-31": "S", "01-01": "S", "01-02": "N", "01-03": "N"}}, "Duquennoy": {"g": "ROA", "c": {"12-07": "S", "12-08": "N", "12-09": "N", "12-10": "TN", "12-11": "ATT", "12-12": "R", "12-13": "RF", "12-14": "J", "12-15": "J", "12-16": "S", "12-17": "J", "12-18": "J", "12-19": "ATT", "12-20": "RF", "12-21": "CA", "12-22": "CA", "12-23": "CA", "12-24": "M", "12-25": "M", "12-26": "S", "12-27": "S", "12-28": "R", "12-29": "M", "12-30": "J", "12-31": "N", "01-01": "N", "01-02": "TN", "01-03": "RF"}}, "Mazzerbo": {"g": "ROA", "c": {"12-07": "RF", "12-08": "ATT", "12-09": "M", "12-10": "S", "12-11": "S", "12-12": "N", "12-13": "N", "12-14": "TN", "12-15": "RF", "12-16": "ATT", "12-17": "CA", "12-18": "CA", "12-19": "S", "12-20": "S", "12-21": "N", "12-22": "TN", "12-23": "RF", "12-24": "ATT", "12-25": "J", "12-26": "M", "12-27": "M", "12-28": "S", "12-29": "N", "12-30": "N", "12-31": "TN", "01-01": "ATT", "01-02": "R", "01-03": "RF"}}, "Pagnon": {"g": "ROA", "c": {"12-07": "TN", "12-08": "RF", "12-09": "ATT", "12-10": "J", "12-11": "J", "12-12": "S", "12-13": "S", "12-14": "N", "12-15": "TN", "12-16": "RF", "12-17": "ATT", "12-18": "J", "12-19": "M", "12-20": "M", "12-21": "S", "12-22": "N", "12-23": "N", "12-24": "TN", "12-25": "ATT", "12-26": "R", "12-27": "RF", "12-28": "CA", "12-29": "CA", "12-30": "CA", "12-31": "CA", "01-01": "J", "01-02": "ATT", "01-03": "RF"}}, "Rattier": {"g": "ROA", "c": {"12-07": "N", "12-08": "TN", "12-09": "RF", "12-10": "ATT", "12-11": "J", "12-12": "M", "12-13": "M", "12-14": "S", "12-15": "N", "12-16": "N", "12-17": "TN", "12-18": "ATT", "12-19": "R", "12-20": "RF", "12-21": "M", "12-22": "S", "12-23": "S", "12-24": "J", "12-25": "J", "12-26": "ATT", "12-27": "RF", "12-28": "M", "12-29": "S", "12-30": "S", "12-31": "J", "01-01": "J", "01-02": "R", "01-03": "RF"}}}, "2021": {"Belzunce": {"g": "ROA", "c": {"12-06": "TN", "12-07": "RF", "12-08": "ATT", "12-09": "M", "12-10": "M", "12-11": "S", "12-12": "S", "12-13": "N", "12-14": "TN", "12-15": "RF", "12-16": "ATT", "12-17": "J", "12-18": "M", "12-19": "M", "12-20": "S", "12-21": "N", "12-22": "N", "12-23": "TN", "12-24": "ATT", "12-25": "M", "12-26": "RF", "12-27": "CA", "12-28": "CA", "12-29": "CA", "12-30": "CA", "12-31": "CA", "01-01": "ATT", "01-02": "RF"}}, "Bernardin": {"g": "ROA", "c": {"12-06": "N", "12-07": "TN", "12-08": "RF", "12-09": "ATT", "12-10": "RCN", "12-11": "M", "12-12": "M", "12-13": "S", "12-14": "N", "12-15": "N", "12-16": "TN", "12-17": "ATT", "12-18": "R", "12-19": "RF", "12-20": "M", "12-21": "S", "12-22": "S", "12-23": "J", "12-24": "J", "12-25": "ATT", "12-26": "RF", "12-27": "S", "12-28": "S", "12-29": "S", "12-30": "R", "12-31": "R", "01-01": "M", "01-02": "M"}}, "Gaubert": {"g": "ROA", "c": {"12-06": "RF", "12-07": "ATT", "12-08": "M", "12-09": "S", "12-10": "S", "12-11": "CA", "12-12": "CA", "12-13": "TN", "12-14": "RF", "12-15": "ATT", "12-16": "M", "12-17": "M", "12-18": "S", "12-19": "S", "12-20": "N", "12-21": "TN", "12-22": "RF", "12-23": "ATT", "12-24": "J", "12-25": "R", "12-26": "CH", "12-27": "M", "12-28": "N", "12-29": "N", "12-30": "TN", "12-31": "ATT", "01-01": "R", "01-02": "RF"}}, "Mazzerbo": {"g": "ROA", "c": {"12-06": "S", "12-07": "N", "12-08": "N", "12-09": "TN", "12-10": "ATT", "12-11": "R", "12-12": "RF", "12-13": "CA", "12-14": "CA", "12-15": "CA", "12-16": "CA", "12-17": "R", "12-18": "ATT", "12-19": "RF", "12-20": "ATT", "12-21": "M", "12-22": "R", "12-23": "N", "12-24": "N", "12-25": "TN", "12-26": "M", "12-27": "R", "12-28": "M", "12-29": "ATT", "12-30": "N", "12-31": "N", "01-01": "TN", "01-02": "RF"}}, "Motch": {"g": "ROA", "c": {"12-06": "R", "12-07": "M", "12-08": "J", "12-09": "N", "12-10": "N", "12-11": "TN", "12-12": "RF", "12-13": "RF", "12-14": "ATT", "12-15": "M", "12-16": "S", "12-17": "S", "12-18": "N", "12-19": "N", "12-20": "TN", "12-21": "RF", "12-22": "ATT", "12-23": "M", "12-24": "M", "12-25": "S", "12-26": "S", "12-27": "N", "12-28": "TN", "12-29": "RF", "12-30": "ATT", "12-31": "J", "01-01": "FE", "01-02": "CA"}}, "Pagnon": {"g": "ROA", "c": {"12-06": "M", "12-07": "CA", "12-08": "CA", "12-09": "J", "12-10": "J", "12-11": "ATT", "12-12": "RF", "12-13": "M", "12-14": "S", "12-15": "S", "12-16": "J", "12-17": "CA", "12-18": "R", "12-19": "RF", "12-20": "R", "12-21": "CA", "12-22": "CA", "12-23": "CA", "12-24": "CA", "12-25": "TN", "12-26": "RF", "12-27": "RF", "12-28": "ATT", "12-29": "M", "12-30": "S", "12-31": "S", "01-01": "N", "01-02": "N"}}, "Rattier": {"g": "ROA", "c": {"12-06": "S", "12-07": "S", "12-08": "S", "12-09": "R", "12-10": "M", "12-11": "N", "12-12": "N", "12-13": "TN", "12-14": "M", "12-15": "J", "12-16": "N", "12-17": "N", "12-18": "TN", "12-19": "RF", "12-20": "RF", "12-21": "ATT", "12-22": "M", "12-23": "S", "12-24": "S", "12-25": "N", "12-26": "N", "12-27": "TN", "12-28": "RF", "12-29": "ATT", "12-30": "M", "12-31": "M", "01-01": "S", "01-02": "S"}}}, "2022": {"Belzunce": {"g": "ROA", "c": {"12-05": "S", "12-06": "S", "12-07": "S", "12-08": "J", "12-09": "J", "12-10": "ATT", "12-11": "RF", "12-12": "S", "12-13": "J", "12-14": "S", "12-15": "S", "12-16": "RCN", "12-17": "R", "12-18": "RF", "12-19": "R", "12-20": "M", "12-21": "S", "12-22": "N", "12-23": "N", "12-24": "TN", "12-25": "RF", "12-26": "RF", "12-27": "ATT", "12-28": "M", "12-29": "S", "12-30": "S", "12-31": "N", "01-01": "N"}}, "Bernardin": {"g": "ROA", "c": {"12-05": "J", "12-06": "J", "12-07": "J", "12-08": "R", "12-09": "J", "12-10": "M", "12-11": "M", "12-12": "R", "12-13": "M", "12-14": "R", "12-15": "N", "12-16": "N", "12-17": "TN", "12-18": "RF", "12-19": "RF", "12-20": "ATT", "12-21": "M", "12-22": "S", "12-23": "S", "12-24": "N", "12-25": "N", "12-26": "TN", "12-27": "RF", "12-28": "ATT", "12-29": "M", "12-30": "M", "12-31": "S", "01-01": "S"}}, "Gaubert": {"g": "ROA", "c": {"12-05": "J", "12-06": "J", "12-07": "N", "12-08": "TN", "12-09": "ATT", "12-10": "R", "12-11": "RF", "12-12": "M", "12-13": "S", "12-14": "S", "12-15": "J", "12-16": "S", "12-17": "ATT", "12-18": "RF", "12-19": "M", "12-20": "S", "12-21": "J", "12-22": "J", "12-23": "S", "12-24": "R", "12-25": "RF", "12-26": "R", "12-27": "M", "12-28": "M", "12-29": "N", "12-30": "N", "12-31": "TN", "01-01": "RF"}}, "Mazzerbo": {"g": "ROA", "c": {"12-05": "R", "12-06": "M", "12-07": "M", "12-08": "N", "12-09": "N", "12-10": "TN", "12-11": "RF", "12-12": "RF", "12-13": "ATT", "12-14": "R", "12-15": "RC", "12-16": "S", "12-17": "N", "12-18": "N", "12-19": "N", "12-20": "TN", "12-21": "ATT", "12-22": "M", "12-23": "M", "12-24": "S", "12-25": "S", "12-26": "N", "12-27": "TN", "12-28": "RF", "12-29": "ATT", "12-30": "J", "12-31": "M", "01-01": "M"}}, "Motch": {"g": "ROA", "c": {"12-05": "N", "12-06": "N", "12-07": "TN", "12-08": "ATT", "12-09": "R", "12-10": "CA", "12-11": "CA", "12-12": "CA", "12-13": "N", "12-14": "N", "12-15": "TN", "12-16": "ATT", "12-17": "R", "12-18": "RF", "12-19": "CA", "12-20": "CA", "12-21": "CA", "12-22": "CA", "12-23": "CA", "12-24": "ATT", "12-25": "RF", "12-26": "FE", "12-27": "CA", "12-28": "CA", "12-29": "CA", "12-30": "CA", "12-31": "R", "01-01": "RF"}}, "Pagnon": {"g": "ROA", "c": {"12-05": "M", "12-06": "ATT", "12-07": "R", "12-08": "S", "12-09": "S", "12-10": "N", "12-11": "N", "12-12": "TN", "12-13": "RF", "12-14": "M", "12-15": "M", "12-16": "M", "12-17": "S", "12-18": "S", "12-19": "R", "12-20": "R", "12-21": "RF", "12-22": "ATT", "12-23": "J", "12-24": "M", "12-25": "M", "12-26": "S", "12-27": "N", "12-28": "N", "12-29": "TN", "12-30": "ATT", "12-31": "R", "01-01": "RF"}}, "Rattier": {"g": "ROA", "c": {"12-05": "TN", "12-06": "RF", "12-07": "ATT", "12-08": "M", "12-09": "M", "12-10": "S", "12-11": "S", "12-12": "N", "12-13": "TN", "12-14": "RF", "12-15": "ATT", "12-16": "M", "12-17": "M", "12-18": "M", "12-19": "S", "12-20": "N", "12-21": "N", "12-22": "TN", "12-23": "ATT", "12-24": "R", "12-25": "RF", "12-26": "M", "12-27": "S", "12-28": "S", "12-29": "CA", "12-30": "RCN", "12-31": "ATT", "01-01": "RF"}}}, "2023": {"Belzunce": {"g": "ROA", "c": {"12-04": "RF", "12-05": "M", "12-06": "M", "12-07": "S", "12-08": "S", "12-09": "N", "12-10": "N", "12-11": "TN", "12-12": "RF", "12-13": "ATT", "12-14": "M", "12-15": "J", "12-16": "S", "12-17": "S", "12-18": "N", "12-19": "N", "12-20": "TN", "12-21": "ATT", "12-22": "RCN", "12-23": "M", "12-24": "M", "12-25": "S", "12-26": "N", "12-27": "N", "12-28": "TN", "12-29": "ATT", "12-30": "R", "12-31": "RF", "01-01": "M", "01-02": "S", "01-03": "S", "01-04": "J", "01-05": "S", "01-06": "ATT", "01-07": "RF"}}, "Bernardin": {"g": "ROA", "c": {"12-04": "TN", "12-05": "RF", "12-06": "ATT", "12-07": "M", "12-08": "M", "12-09": "CA", "12-10": "CA", "12-11": "N", "12-12": "TN", "12-13": "RF", "12-14": "ATT", "12-15": "J", "12-16": "M", "12-17": "M", "12-18": "S", "12-19": "RCN", "12-20": "N", "12-21": "TN", "12-22": "ATT", "12-23": "R", "12-24": "RF", "12-25": "FE", "12-26": "CH", "12-27": "CA", "12-28": "CA", "12-29": "CA", "12-30": "ATT", "12-31": "RF", "01-01": "N", "01-02": "TN", "01-03": "M", "01-04": "S", "01-05": "R", "01-06": "N", "01-07": "N"}}, "Mazzerbo": {"g": "ROA", "c": {"12-04": "CA", "12-05": "TN", "12-06": "S", "12-07": "ATT", "12-08": "R", "12-09": "M", "12-10": "RF", "12-11": "S", "12-12": "N", "12-13": "N", "12-14": "TN", "12-15": "S", "12-16": "R", "12-17": "RF", "12-18": "CA", "12-19": "S", "12-20": "S", "12-21": "S", "12-22": "R", "12-23": "ATT", "12-24": "RF", "12-25": "M", "12-26": "S", "12-27": "R", "12-28": "ATT", "12-29": "R", "12-30": "S", "12-31": "S", "01-01": "R", "01-02": "M", "01-03": "ATT", "01-04": "N", "01-05": "N", "01-06": "TN", "01-07": "RF"}}, "Motch": {"g": "ROA", "c": {"12-04": "N", "12-05": "TN", "12-06": "N", "12-07": "N", "12-08": "TN", "12-09": "S", "12-10": "S", "12-11": "R", "12-12": "M", "12-13": "M", "12-14": "N", "12-15": "N", "12-16": "TN", "12-17": "RF", "12-18": "RF", "12-19": "ATT", "12-20": "CA", "12-21": "CA", "12-22": "CA", "12-23": "N", "12-24": "N", "12-25": "TN", "12-26": "RF", "12-27": "ATT", "12-28": "M", "12-29": "M", "12-30": "CA", "12-31": "CA", "01-01": "FE", "01-02": "TN", "01-03": "RF", "01-04": "ATT", "01-05": "J", "01-06": "M", "01-07": "M"}}, "Pagnon": {"g": "ROA", "c": {"12-04": "S", "12-05": "N", "12-06": "TN", "12-07": "R", "12-08": "ATT", "12-09": "R", "12-10": "RF", "12-11": "M", "12-12": "S", "12-13": "S", "12-14": "J", "12-15": "M", "12-16": "ATT", "12-17": "RF", "12-18": "M", "12-19": "MAL", "12-20": "MAL", "12-21": "MAL", "12-22": "MAL", "12-23": "R", "12-24": "RF", "12-25": "R", "12-26": "M", "12-27": "M", "12-28": "N", "12-29": "N", "12-30": "TN", "12-31": "RF", "01-01": "RF", "01-02": "ATT", "01-03": "CA", "01-04": "CA", "01-05": "CA", "01-06": "CA", "01-07": "CA"}}, "Rattier": {"g": "ROA", "c": {"12-04": "M", "12-05": "S", "12-06": "R", "12-07": "CA", "12-08": "N", "12-09": "TN", "12-10": "M", "12-11": "CA", "12-12": "CA", "12-13": "CA", "12-14": "CA", "12-15": "CA", "12-16": "R", "12-17": "RF", "12-18": "R", "12-19": "M", "12-20": "M", "12-21": "N", "12-22": "N", "12-23": "TN", "12-24": "RF", "12-25": "RF", "12-26": "ATT", "12-27": "S", "12-28": "S", "12-29": "S", "12-30": "N", "12-31": "N", "01-01": "TN", "01-02": "RF", "01-03": "ATT", "01-04": "M", "01-05": "M", "01-06": "S", "01-07": "S"}}, "Sanchez B.": {"g": "ROA", "c": {"12-04": "R", "12-05": "M", "12-06": "J", "12-07": "J", "12-08": "R", "12-09": "R", "12-10": "N", "12-11": "N", "12-12": "TN", "12-13": "R", "12-14": "S", "12-15": "J", "12-16": "N", "12-17": "N", "12-18": "TN", "12-19": "RF", "12-20": "ATT", "12-21": "M", "12-22": "M", "12-23": "S", "12-24": "S", "12-25": "N", "12-26": "TN", "12-27": "RF", "12-28": "ATT", "12-29": "RC", "12-30": "M", "12-31": "M", "01-01": "S", "01-02": "N", "01-03": "N", "01-04": "TN", "01-05": "ATT", "01-06": "R", "01-07": "RF"}}}, "2024": {"Belzunce": {"g": "ROA", "c": {"12-02": "S", "12-03": "N", "12-04": "N", "12-05": "TN", "12-06": "ATT", "12-07": "R", "12-08": "RF", "12-09": "M", "12-10": "S", "12-11": "S", "12-12": "J", "12-13": "J", "12-14": "ATT", "12-15": "RF", "12-16": "J", "12-17": "J", "12-18": "J", "12-19": "R", "12-20": "R", "12-21": "S", "12-22": "S", "12-23": "R", "12-24": "M", "12-25": "J", "12-26": "N", "12-27": "N", "12-28": "TN", "12-29": "RF", "12-30": "S", "12-31": "N", "01-01": "TN", "01-02": "S", "01-03": "S", "01-04": "N", "01-05": "N"}}, "Bernardin": {"g": "ROA", "c": {"12-02": "M", "12-03": "S", "12-04": "RC", "12-05": "J", "12-06": "J", "12-07": "ATT", "12-08": "RF", "12-09": "J", "12-10": "J", "12-11": "RCN", "12-12": "S", "12-13": "J", "12-14": "R", "12-15": "RF", "12-16": "R", "12-17": "M", "12-18": "J", "12-19": "N", "12-20": "N", "12-21": "TN", "12-22": "RF", "12-23": "RF", "12-24": "ATT", "12-25": "M", "12-26": "S", "12-27": "S", "12-28": "N", "12-29": "N", "12-30": "TN", "12-31": "RF", "01-01": "ATT", "01-02": "M", "01-03": "M", "01-04": "S", "01-05": "S"}}, "Fleury": {"g": "ROA", "c": {"12-02": "TN", "12-03": "RF", "12-04": "ATT", "12-05": "M", "12-06": "M", "12-07": "S", "12-08": "S", "12-09": "N", "12-10": "TN", "12-11": "RF", "12-12": "ATT", "12-13": "J", "12-14": "M", "12-15": "M", "12-16": "S", "12-17": "N", "12-18": "N", "12-19": "TN", "12-20": "ATT", "12-21": "R", "12-22": "RF", "12-23": "CA", "12-24": "CA", "12-25": "CA", "12-26": "CA", "12-27": "CA", "12-28": "ATT", "12-29": "RF", "12-30": "S", "12-31": "N", "01-01": "N", "01-02": "TN", "01-03": "R", "01-04": "N", "01-05": "N"}}, "Pagnon": {"g": "ROA", "c": {"12-02": "R", "12-03": "M", "12-04": "M", "12-05": "N", "12-06": "CA", "12-07": "TN", "12-08": "RF", "12-09": "RF", "12-10": "ATT", "12-11": "M", "12-12": "J", "12-13": "S", "12-14": "N", "12-15": "N", "12-16": "TN", "12-17": "RF", "12-18": "ATT", "12-19": "M", "12-20": "M", "12-21": "CA", "12-22": "CA", "12-23": "N", "12-24": "TN", "12-25": "RF", "12-26": "ATT", "12-27": "CA", "12-28": "CA", "12-29": "CA", "12-30": "CA", "12-31": "CA", "01-01": "CA", "01-02": "TN", "01-03": "ATT", "01-04": "R", "01-05": "RF"}}, "Rattier": {"g": "ROA", "c": {"12-02": "RF", "12-03": "ATT", "12-04": "J", "12-05": "S", "12-06": "S", "12-07": "N", "12-08": "N", "12-09": "TN", "12-10": "RF", "12-11": "CA", "12-12": "M", "12-13": "M", "12-14": "S", "12-15": "S", "12-16": "N", "12-17": "TN", "12-18": "RF", "12-19": "ATT", "12-20": "J", "12-21": "M", "12-22": "M", "12-23": "S", "12-24": "N", "12-25": "N", "12-26": "TN", "12-27": "ATT", "12-28": "R", "12-29": "RF", "12-30": "M", "12-31": "S", "01-01": "S", "01-02": "J", "01-03": "R", "01-04": "ATT", "01-05": "N"}}, "Sanchez B.": {"g": "ROA", "c": {"12-02": "N", "12-03": "TN", "12-04": "RF", "12-05": "ATT", "12-06": "J", "12-07": "M", "12-08": "M", "12-09": "S", "12-10": "N", "12-11": "N", "12-12": "TN", "12-13": "ATT", "12-14": "R", "12-15": "RF", "12-16": "M", "12-17": "S", "12-18": "S", "12-19": "J", "12-20": "J", "12-21": "ATT", "12-22": "RF", "12-23": "M", "12-24": "S", "12-25": "S", "12-26": "R", "12-27": "J", "12-28": "M", "12-29": "M", "12-30": "R", "12-31": "M", "01-01": "N", "01-02": "N", "01-03": "N", "01-04": "N", "01-05": "TN"}}, "Souriau": {"g": "ROA", "c": {"12-02": "J", "12-03": "J", "12-04": "S", "12-05": "J", "12-06": "N", "12-07": "TN", "12-08": "RF", "12-09": "R", "12-10": "M", "12-11": "J", "12-12": "N", "12-13": "N", "12-14": "TN", "12-15": "RF", "12-16": "RF", "12-17": "ATT", "12-18": "M", "12-19": "S", "12-20": "S", "12-21": "N", "12-22": "N", "12-23": "TN", "12-24": "RF", "12-25": "ATT", "12-26": "M", "12-27": "M", "12-28": "S", "12-29": "S", "12-30": "N", "12-31": "TN", "01-01": "M", "01-02": "ATT", "01-03": "J", "01-04": "M", "01-05": "M"}}}, "2025": {"Belzunce": {"g": "ROA", "c": {"12-01": "RF", "12-02": "R", "12-03": "M", "12-04": "M", "12-05": "N", "12-06": "N", "12-07": "N", "12-08": "TN", "12-09": "RF", "12-10": "R", "12-11": "R", "12-12": "M", "12-13": "S", "12-14": "S", "12-15": "N", "12-16": "N", "12-17": "TN", "12-18": "RF", "12-19": "R", "12-20": "M", "12-21": "M", "12-22": "S", "12-23": "S", "12-24": "N", "12-25": "N", "12-26": "TN", "12-27": "R", "12-28": "RF", "12-29": "M", "12-30": "M", "12-31": "S", "01-01": "S", "01-02": "S", "01-03": "R", "01-04": "RF"}}, "Bernardin": {"g": "ROA", "c": {"12-01": "TN", "12-02": "RF", "12-03": "R", "12-04": "R", "12-05": "M", "12-06": "S", "12-07": "S", "12-08": "N", "12-09": "N", "12-10": "TN", "12-11": "RF", "12-12": "R", "12-13": "M", "12-14": "M", "12-15": "S", "12-16": "S", "12-17": "N", "12-18": "N", "12-19": "TN", "12-20": "R", "12-21": "RF", "12-22": "M", "12-23": "M", "12-24": "S", "12-25": "S", "12-26": "S", "12-27": "R", "12-28": "RF", "12-29": "J", "12-30": "J", "12-31": "M", "01-01": "M", "01-02": "N", "01-03": "TN", "01-04": "RF"}}, "Motch": {"g": "ROA", "c": {"12-01": "J", "12-02": "J", "12-03": "J", "12-04": "J", "12-05": "J", "12-06": "R", "12-07": "RF", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "J", "12-12": "J", "12-13": "R", "12-14": "RF", "12-15": "RF", "12-16": "R", "12-17": "M", "12-18": "M", "12-19": "N", "12-20": "N", "12-21": "N", "12-22": "TN", "12-23": "RF", "12-24": "R", "12-25": "R", "12-26": "M", "12-27": "S", "12-28": "S", "12-29": "N", "12-30": "N", "12-31": "TN", "01-01": "RF", "01-02": "R", "01-03": "M", "01-04": "M"}}, "Pagnon": {"g": "ROA", "c": {"12-01": "S", "12-02": "S", "12-03": "N", "12-04": "N", "12-05": "TN", "12-06": "R", "12-07": "RF", "12-08": "M", "12-09": "M", "12-10": "S", "12-11": "S", "12-12": "J", "12-13": "R", "12-14": "RF", "12-15": "J", "12-16": "J", "12-17": "J", "12-18": "J", "12-19": "J", "12-20": "R", "12-21": "RF", "12-22": "J", "12-23": "J", "12-24": "J", "12-25": "J", "12-26": "J", "12-27": "R", "12-28": "RF", "12-29": "RF", "12-30": "R", "12-31": "M", "01-01": "M", "01-02": "RCN", "01-03": "N", "01-04": "N"}}, "Rattier": {"g": "ROA", "c": {"12-01": "M", "12-02": "M", "12-03": "S", "12-04": "S", "12-05": "S", "12-06": "R", "12-07": "RF", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "J", "12-12": "S", "12-13": "R", "12-14": "RF", "12-15": "J", "12-16": "J", "12-17": "J", "12-18": "J", "12-19": "J", "12-20": "R", "12-21": "RF", "12-22": "RF", "12-23": "R", "12-24": "M", "12-25": "M", "12-26": "N", "12-27": "N", "12-28": "N", "12-29": "TN", "12-30": "RF", "12-31": "R", "01-01": "R", "01-02": "M", "01-03": "S", "01-04": "S"}}, "Sanchez B.": {"g": "ROA", "c": {"12-01": "J", "12-02": "J", "12-03": "J", "12-04": "J", "12-05": "J", "12-06": "R", "12-07": "RF", "12-08": "RF", "12-09": "R", "12-10": "M", "12-11": "M", "12-12": "N", "12-13": "N", "12-14": "N", "12-15": "TN", "12-16": "RF", "12-17": "R", "12-18": "R", "12-19": "M", "12-20": "S", "12-21": "S", "12-22": "N", "12-23": "N", "12-24": "TN", "12-25": "RF", "12-26": "R", "12-27": "M", "12-28": "M", "12-29": "S", "12-30": "S", "12-31": "N", "01-01": "N", "01-02": "TN", "01-03": "R", "01-04": "RF"}}, "Souriau": {"g": "ROA", "c": {"12-01": "N", "12-02": "N", "12-03": "TN", "12-04": "RF", "12-05": "R", "12-06": "M", "12-07": "M", "12-08": "S", "12-09": "S", "12-10": "N", "12-11": "N", "12-12": "TN", "12-13": "R", "12-14": "RF", "12-15": "M", "12-16": "M", "12-17": "S", "12-18": "S", "12-19": "S", "12-20": "R", "12-21": "RF", "12-22": "M", "12-23": "M", "12-24": "S", "12-25": "S", "12-26": "S", "12-27": "R", "12-28": "RF", "12-29": "J", "12-30": "J", "12-31": "J", "01-01": "J", "01-02": "J", "01-03": "R", "01-04": "RF"}}}, "2026": {"Belzunce": {"g": "ROA", "c": {"12-07": "M", "12-08": "M", "12-09": "S", "12-10": "S", "12-11": "S", "12-12": "R", "12-13": "RF", "12-14": "RECUP", "12-15": "J", "12-16": "J", "12-17": "R", "12-18": "N", "12-19": "N", "12-20": "N", "12-21": "TN", "12-22": "R", "12-23": "CA", "12-24": "CA", "12-25": "M", "12-26": "R", "12-27": "RF", "12-28": "RF", "12-29": "R", "12-30": "CA", "12-31": "M", "01-01": "N", "01-02": "N", "01-03": "N"}}, "Bernardin": {"g": "ROA", "c": {"12-07": "J", "12-08": "J", "12-09": "RCN", "12-10": "J", "12-11": "J", "12-12": "R", "12-13": "RF", "12-14": "J", "12-15": "J", "12-16": "M", "12-17": "M", "12-18": "J", "12-19": "R", "12-20": "RF", "12-21": "S", "12-22": "R", "12-23": "M", "12-24": "M", "12-25": "N", "12-26": "N", "12-27": "N", "12-28": "TN", "12-29": "RF", "12-30": "R", "12-31": "R", "01-01": "M", "01-02": "S", "01-03": "S"}}, "Motch": {"g": "ROA", "c": {"12-07": "N", "12-08": "N", "12-09": "TN", "12-10": "RF", "12-11": "R", "12-12": "M", "12-13": "M", "12-14": "S", "12-15": "S", "12-16": "N", "12-17": "N", "12-18": "TN", "12-19": "R", "12-20": "RF", "12-21": "M", "12-22": "M", "12-23": "S", "12-24": "S", "12-25": "S", "12-26": "R", "12-27": "RF", "12-28": "S", "12-29": "S", "12-30": "N", "12-31": "N", "01-01": "TN", "01-02": "R", "01-03": "RF"}}, "Pagnon": {"g": "ROA", "c": {"12-07": "RF", "12-08": "R", "12-09": "M", "12-10": "M", "12-11": "N", "12-12": "N", "12-13": "N", "12-14": "TN", "12-15": "RF", "12-16": "R", "12-17": "R", "12-18": "M", "12-19": "S", "12-20": "S", "12-21": "CA", "12-22": "CA", "12-23": "TN", "12-24": "RF", "12-25": "R", "12-26": "CA", "12-27": "CA", "12-28": "CA", "12-29": "CA", "12-30": "CA", "12-31": "CA", "01-01": "TN", "01-02": "R", "01-03": "RF"}}, "Rattier": {"g": "ROA", "c": {"12-07": "TN", "12-08": "RF", "12-09": "R", "12-10": "R", "12-11": "M", "12-12": "S", "12-13": "S", "12-14": "N", "12-15": "N", "12-16": "TN", "12-17": "RF", "12-18": "J", "12-19": "M", "12-20": "M", "12-21": "R", "12-22": "S", "12-23": "N", "12-24": "N", "12-25": "TN", "12-26": "R", "12-27": "RF", "12-28": "M", "12-29": "M", "12-30": "S", "12-31": "S", "01-01": "S", "01-02": "R", "01-03": "RF"}}, "Sanchez B.": {"g": "ROA", "c": {"12-07": "S", "12-08": "S", "12-09": "N", "12-10": "N", "12-11": "TN", "12-12": "R", "12-13": "RF", "12-14": "M", "12-15": "M", "12-16": "S", "12-17": "S", "12-18": "S", "12-19": "R", "12-20": "RF", "12-21": "N", "12-22": "N", "12-23": "TN", "12-24": "R", "12-25": "CA", "12-26": "M", "12-27": "M", "12-28": "R", "12-29": "J", "12-30": "M", "12-31": "CA", "01-01": "CA", "01-02": "R", "01-03": "RF"}}, "Souriau": {"g": "ROA", "c": {"12-07": "J", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "J", "12-12": "R", "12-13": "RF", "12-14": "RF", "12-15": "R", "12-16": "CA", "12-17": "CA", "12-18": "CA", "12-19": "CA", "12-20": "CA", "12-21": "TN", "12-22": "RF", "12-23": "R", "12-24": "R", "12-25": "CA", "12-26": "S", "12-27": "S", "12-28": "N", "12-29": "N", "12-30": "TN", "12-31": "RF", "01-01": "R", "01-02": "M", "01-03": "M"}}}, "2026p": {"Pagnon": {"g": "ROA", "c": {"12-07": "RF", "12-08": "R", "12-09": "M", "12-10": "M", "12-11": "N", "12-12": "N", "12-13": "N", "12-14": "TN", "12-15": "RF", "12-16": "R", "12-17": "R", "12-18": "M", "12-19": "S", "12-20": "S", "12-21": "N", "12-22": "N", "12-23": "TN", "12-24": "RF", "12-25": "R", "12-26": "M", "12-27": "M", "12-28": "S", "12-29": "S", "12-30": "N", "12-31": "N", "01-01": "TN", "01-02": "R", "01-03": "RF"}}, "Rattier": {"g": "ROA", "c": {"12-07": "TN", "12-08": "RF", "12-09": "R", "12-10": "R", "12-11": "M", "12-12": "S", "12-13": "S", "12-14": "N", "12-15": "N", "12-16": "TN", "12-17": "RF", "12-18": "R", "12-19": "M", "12-20": "M", "12-21": "S", "12-22": "S", "12-23": "N", "12-24": "N", "12-25": "TN", "12-26": "R", "12-27": "RF", "12-28": "M", "12-29": "M", "12-30": "S", "12-31": "S", "01-01": "S", "01-02": "R", "01-03": "RF"}}, "Motch": {"g": "ROA", "c": {"12-07": "N", "12-08": "N", "12-09": "TN", "12-10": "RF", "12-11": "R", "12-12": "M", "12-13": "M", "12-14": "S", "12-15": "S", "12-16": "N", "12-17": "N", "12-18": "TN", "12-19": "R", "12-20": "RF", "12-21": "M", "12-22": "M", "12-23": "S", "12-24": "S", "12-25": "S", "12-26": "R", "12-27": "RF", "12-28": "J", "12-29": "J", "12-30": "J", "12-31": "J", "01-01": "J", "01-02": "R", "01-03": "RF"}}, "Sanchez B.": {"g": "ROA", "c": {"12-07": "S", "12-08": "S", "12-09": "N", "12-10": "N", "12-11": "TN", "12-12": "R", "12-13": "RF", "12-14": "M", "12-15": "M", "12-16": "S", "12-17": "S", "12-18": "S", "12-19": "R", "12-20": "RF", "12-21": "J", "12-22": "J", "12-23": "J", "12-24": "J", "12-25": "J", "12-26": "R", "12-27": "RF", "12-28": "J", "12-29": "J", "12-30": "J", "12-31": "J", "01-01": "J", "01-02": "R", "01-03": "RF"}}, "Belzunce": {"g": "ROA", "c": {"12-07": "M", "12-08": "M", "12-09": "S", "12-10": "S", "12-11": "S", "12-12": "R", "12-13": "RF", "12-14": "J", "12-15": "J", "12-16": "J", "12-17": "J", "12-18": "J", "12-19": "R", "12-20": "RF", "12-21": "J", "12-22": "J", "12-23": "J", "12-24": "J", "12-25": "J", "12-26": "R", "12-27": "RF", "12-28": "RF", "12-29": "R", "12-30": "M", "12-31": "M", "01-01": "N", "01-02": "N", "01-03": "N"}}, "Bernardin": {"g": "ROA", "c": {"12-07": "J", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "J", "12-12": "R", "12-13": "RF", "12-14": "J", "12-15": "J", "12-16": "J", "12-17": "J", "12-18": "J", "12-19": "R", "12-20": "RF", "12-21": "RF", "12-22": "R", "12-23": "M", "12-24": "M", "12-25": "N", "12-26": "N", "12-27": "N", "12-28": "TN", "12-29": "RF", "12-30": "R", "12-31": "R", "01-01": "M", "01-02": "S", "01-03": "S"}}, "Souriau": {"g": "ROA", "c": {"12-07": "J", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "J", "12-12": "R", "12-13": "RF", "12-14": "RF", "12-15": "R", "12-16": "M", "12-17": "M", "12-18": "N", "12-19": "N", "12-20": "N", "12-21": "TN", "12-22": "RF", "12-23": "R", "12-24": "R", "12-25": "M", "12-26": "S", "12-27": "S", "12-28": "N", "12-29": "N", "12-30": "TN", "12-31": "RF", "01-01": "R", "01-02": "M", "01-03": "M"}}}, "2027": {"Belzunce": {"g": "ROA", "c": {"12-06": "RF", "12-07": "R", "12-08": "M", "12-09": "M", "12-10": "N", "12-11": "N", "12-12": "N", "12-13": "TN", "12-14": "RF", "12-15": "R", "12-16": "R", "12-17": "M", "12-18": "S", "12-19": "S", "12-20": "N", "12-21": "N", "12-22": "TN", "12-23": "RF", "12-24": "R", "12-25": "M", "12-26": "M", "12-27": "S", "12-28": "S", "12-29": "N", "12-30": "N", "12-31": "TN", "01-01": "R", "01-02": "RF"}}, "Bernardin": {"g": "ROA", "c": {"12-06": "TN", "12-07": "RF", "12-08": "R", "12-09": "R", "12-10": "M", "12-11": "S", "12-12": "S", "12-13": "N", "12-14": "N", "12-15": "TN", "12-16": "RF", "12-17": "R", "12-18": "M", "12-19": "M", "12-20": "S", "12-21": "S", "12-22": "N", "12-23": "N", "12-24": "TN", "12-25": "R", "12-26": "RF", "12-27": "M", "12-28": "M", "12-29": "S", "12-30": "S", "12-31": "S", "01-01": "R", "01-02": "RF"}}, "Motch": {"g": "ROA", "c": {"12-06": "J", "12-07": "J", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "R", "12-12": "RF", "12-13": "J", "12-14": "J", "12-15": "J", "12-16": "J", "12-17": "J", "12-18": "R", "12-19": "RF", "12-20": "RF", "12-21": "R", "12-22": "M", "12-23": "M", "12-24": "N", "12-25": "N", "12-26": "N", "12-27": "TN", "12-28": "RF", "12-29": "R", "12-30": "R", "12-31": "M", "01-01": "S", "01-02": "S"}}, "Pagnon": {"g": "ROA", "c": {"12-06": "S", "12-07": "S", "12-08": "N", "12-09": "N", "12-10": "TN", "12-11": "R", "12-12": "RF", "12-13": "M", "12-14": "M", "12-15": "S", "12-16": "S", "12-17": "S", "12-18": "R", "12-19": "RF", "12-20": "J", "12-21": "J", "12-22": "J", "12-23": "J", "12-24": "J", "12-25": "R", "12-26": "RF", "12-27": "J", "12-28": "J", "12-29": "J", "12-30": "J", "12-31": "J", "01-01": "R", "01-02": "RF"}}, "Rattier": {"g": "ROA", "c": {"12-06": "M", "12-07": "M", "12-08": "S", "12-09": "S", "12-10": "S", "12-11": "R", "12-12": "RF", "12-13": "J", "12-14": "J", "12-15": "J", "12-16": "J", "12-17": "J", "12-18": "R", "12-19": "RF", "12-20": "J", "12-21": "J", "12-22": "J", "12-23": "J", "12-24": "J", "12-25": "R", "12-26": "RF", "12-27": "RF", "12-28": "R", "12-29": "M", "12-30": "M", "12-31": "N", "01-01": "N", "01-02": "N"}}, "Sanchez B.": {"g": "ROA", "c": {"12-06": "J", "12-07": "J", "12-08": "J", "12-09": "J", "12-10": "J", "12-11": "R", "12-12": "RF", "12-13": "RF", "12-14": "R", "12-15": "M", "12-16": "M", "12-17": "N", "12-18": "N", "12-19": "N", "12-20": "TN", "12-21": "RF", "12-22": "R", "12-23": "R", "12-24": "M", "12-25": "S", "12-26": "S", "12-27": "N", "12-28": "N", "12-29": "TN", "12-30": "RF", "12-31": "R", "01-01": "M", "01-02": "M"}}, "Souriau": {"g": "ROA", "c": {"12-06": "N", "12-07": "N", "12-08": "TN", "12-09": "RF", "12-10": "R", "12-11": "M", "12-12": "M", "12-13": "S", "12-14": "S", "12-15": "N", "12-16": "N", "12-17": "TN", "12-18": "R", "12-19": "RF", "12-20": "M", "12-21": "M", "12-22": "S", "12-23": "S", "12-24": "S", "12-25": "R", "12-26": "RF", "12-27": "J", "12-28": "J", "12-29": "J", "12-30": "J", "12-31": "J", "01-01": "R", "01-02": "RF"}}}}, "status": {"2020": "réalisé", "2021": "réalisé", "2022": "réalisé", "2023": "réalisé", "2024": "réalisé", "2025": "réalisé", "2026": "planifié", "2027": "théorique"}};
+const DATES=['12-24','12-25','12-31','01-01'];
+const SLOTS=[
+ {id:'v24',ev:'noel',evL:'Noël',label:'Veille',when:'24/12 · soir',d:'12-24',codes:['S'],kind:'S'},
+ {id:'n24',ev:'noel',evL:'Noël',label:'Nuit',when:'24→25 · nuit',d:'12-24',codes:['N'],kind:'N'},
+ {id:'m25',ev:'noel',evL:'Noël',label:'Matin',when:'25/12 · matin',d:'12-25',codes:['M'],kind:'M',j:true},
+ {id:'s25',ev:'noel',evL:'Noël',label:'Soir',when:'25/12 · soir',d:'12-25',codes:['S'],kind:'S'},
+ {id:'s31',ev:'na',evL:'Nouvel An',label:'Soir',when:'31/12 · soir',d:'12-31',codes:['S'],kind:'S'},
+ {id:'n31',ev:'na',evL:'Nouvel An',label:'Nuit',when:'31→01 · nuit',d:'12-31',codes:['N'],kind:'N'},
+ {id:'m01',ev:'na',evL:"Jour de l'An",label:'Matin',when:'01/01 · matin',d:'01-01',codes:['M'],kind:'M',j:true},
+ {id:'s01',ev:'na',evL:"Jour de l'An",label:'Soir',when:'01/01 · soir',d:'01-01',codes:['S'],kind:'S'},
+];
+const FULL={v24:'Veille de Noël',n24:'Nuit de Noël',m25:'Matin de Noël',s25:'Soir de Noël',s31:'Soir du Nouvel An',n31:'Nuit du Nouvel An',m01:"Matin du Jour de l'An",s01:"Soir du Jour de l'An"};
+const YEARS=[2020,2021,2022,2023,2024,2025,2026,2027];
+const STATUS={2020:'réalisé',2021:'réalisé',2022:'réalisé',2023:'réalisé',2024:'réalisé',2025:'réalisé',2026:'planifié',2027:'théorique'};
+for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
+
+const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fetes_'+k,JSON.stringify(v))}catch(e){}}};
+const S={
+  grp:'ROA', fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
+  v2026:store.get('v2026','2026'),
+  w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
+  countJ:store.get('countJ',true), me:store.get('me',''), target:store.get('target',2027)
+};
+const save=()=>{store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
+
+const yk=y=>y===2026?S.v2026:String(y);
+let VIRT={};
+// Trame ROA du théorique 2027 : 7 lignes hebdomadaires, chaque ROA avance d'une ligne par semaine (vérifié sur les 196 jours de déc. 2027)
+const TRAME=["RF R M M N N N","TN RF R R M S S","N N TN RF R M M","S S N N TN R RF","M M S S S R RF","J J J J J R RF","J J J J J R RF"].map(x=>x.split(' '));
+const TRAME_OFF={'Belzunce':0,'Bernardin':1,'Souriau':2,'Pagnon':3,'Rattier':4,'Motch':5,'Sanchez B.':6};
+const TRAME_ANCHOR=Date.UTC(2027,11,6);
+const TCACHE={};
+function trameYear(Y){
+  if(TCACHE[Y]) return TCACHE[Y];
+  const o={};
+  Object.keys(TRAME_OFF).forEach(n=>{const c={};
+    for(let i=0;i<38;i++){const t=Date.UTC(Y,11,1+i); const x=new Date(t); const k=Math.floor((t-TRAME_ANCHOR)/864e5/7); const wd=(x.getUTCDay()+6)%7;
+      c[`${String(x.getUTCMonth()+1).padStart(2,'0')}-${String(x.getUTCDate()).padStart(2,'0')}`]=TRAME[(((TRAME_OFF[n]+k)%7)+7)%7][wd]}
+    o[n]={g:'ROA',c}});
+  return TCACHE[Y]=o;
+}
+const yd=y=>VIRT[y]||DATA.years[yk(y)]||(y>=2028?trameYear(y):{});
+const has=c=>c!==null&&c!==undefined&&c!=='';
+const worked=(c,s)=>has(c)&&(s.codes.includes(c)||(S.countJ&&s.j&&c==='J'));
+const pct=x=>Math.round(x*100)+' %';
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function members(grp, yrs){
+  const last=Math.max(...yrs);
+  return Object.keys(yd(last)).filter(n=>yd(last)[n].g===grp).sort((a,b)=>a.localeCompare(b,'fr'));
+}
+function stats(name, yrs){
+  const ref=Math.max(...yrs);
+  const per={}; SLOTS.forEach(s=>per[s.id]={k:0,n:0,wk:0,wn:0,ys:[],off:0,cg:0,offYs:[]});
+  let wsum=0, bsum=0, noel=0, na=0, seasons=0;
+  for(const y of yrs){
+    const r=yd(y)[name]; if(!r||r.g!=='ROA') continue;
+    const w=Math.pow(S.decay, ref-y);
+    let sc=0, scN=0, scA=0, any=false;
+    for(const s of SLOTS){
+      const c=r.c[s.d]; if(!has(c)) continue; any=true;
+      const p=per[s.id]; p.n++; p.wn+=w;
+      if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y); const v=S.w[s.kind]; sc+=v; if(s.ev==='noel')scN+=v; else scA+=v;}
+      else if(isRest(c,s)){p.off++; p.offYs.push(y); if(isConge(c)) p.cg++;}
+    }
+    if(any){seasons++; wsum+=w; bsum+=w*sc; noel+=w*scN; na+=w*scA;}
+  }
+  const b=wsum?bsum/wsum:0;
+  return {per, seasons, burden:b, noel:wsum?noel/wsum:0, na:wsum?na/wsum:0, totalK:SLOTS.reduce((a,s)=>a+per[s.id].k,0)};
+}
+const REPOS=['R','RF','RC','RCN','ATT','TN'];
+const isConge=c=>has(c)&&!REPOS.includes(c)&&!['M','S','N','J'].includes(c);
+// au repos sur un quart = au planning, pas en poste sur ce quart, et pas pris par une nuit qui démarre le soir même
+const isRest=(c,s)=>has(c)&&!worked(c,s)&&!(s.kind==='S'&&c==='N');
+function heatG(p){const a=[32,38,59],b=[31,120,96],c=[61,220,151];const mix=(x,y,t)=>x.map((v,i)=>Math.round(v+(y[i]-v)*t));return `rgb(${(p<.5?mix(a,b,p/.5):mix(b,c,(p-.5)/.5)).join(',')})`}
+function heat(p){ // p in [0,1]
+  const a=[32,38,59], b=[107,75,214], c=[255,107,107];
+  const mix=(x,y,t)=>x.map((v,i)=>Math.round(v+(y[i]-v)*t));
+  const col=p<.5?mix(a,b,p/.5):mix(b,c,(p-.5)/.5);
+  return `rgb(${col.join(',')})`;
+}
+function selYears(){return YEARS.filter(y=>S.years.has(y))}
+
+/* ---------- render ---------- */
+function renderChips(){
+  const el=document.getElementById('yearChips');
+  el.innerHTML=YEARS.map(y=>`<button class="chip ${S.years.has(y)?'on':''}" data-y="${y}">${y}<span class="st">${STATUS[y]==='réalisé'?'réal.':STATUS[y]==='planifié'?'planif.':'théo.'}</span></button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y=+b.dataset.y; if(S.years.has(y)){if(S.years.size>1)S.years.delete(y)} else S.years.add(y); save(); render();});
+}
+function renderStats(){
+  const yrs=selYears(); const ms=members(S.grp,yrs);
+  const rows=ms.map(n=>({n,st:stats(n,yrs)}));
+  // KPIs
+  const slotAvg=SLOTS.map(s=>{let k=0,n=0;rows.forEach(r=>{k+=S.mode==='rest'?r.st.per[s.id].off:r.st.per[s.id].k;n+=r.st.per[s.id].n});return {s,v:n?k/n:0}});
+  const hardest=[...rows].sort((a,b)=>b.st.totalK-a.st.totalK)[0];
+  const lightest=[...rows].filter(r=>r.st.seasons>=3).sort((a,b)=>a.st.totalK/a.st.seasons-b.st.totalK/b.st.seasons)[0];
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><div class="k">Équipe ${S.grp}</div><div class="v">${ms.length} agents</div><div class="d">${yrs.length} saison${yrs.length>1?'s':''} · ${yrs[0]}–${yrs[yrs.length-1]}</div></div>
+   <div class="kpi"><div class="k">Plus sollicité</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' créneaux festifs sur '+hardest.st.seasons+' saisons':''}</div></div>
+   <div class="kpi"><div class="k">Moins sollicité (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' créneaux sur '+lightest.st.seasons+' saisons':''}</div></div>`;
+  // table
+  let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">Total</th></tr><tr>`;
+  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
+  h+=`</tr></thead><tbody>`;
+  rows.forEach(({n,st})=>{
+    h+=`<tr class="${n===S.me?'me':''}"><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${st.seasons} s.</span></td>`;
+    SLOTS.forEach((s,i)=>{const p=st.per[s.id];
+      if(!p.n){h+=`<td class="${i===4?'sep':''}"><div class="cell na"><b>—</b></div></td>`;return}
+      const R=S.mode==='rest', v=(R?p.off:p.k)/p.n, ys=R?p.offYs:p.ys;
+      h+=`<td class="${i===4?'sep':''}"><div class="cell" style="background:${R?heatG(v):heat(v)};color:${v>.15?'#fff':'#c3c8dc'}" title="${FULL[s.id]} : ${ys.join(', ')||'jamais'}"><b>${pct(v)}</b><small>${R?p.off:p.k}/${p.n}${R&&p.cg?' · '+p.cg+' cg':''}</small></div></td>`;
+    });
+    h+=`<td class="tot sep">${S.mode==='rest'?SLOTS.reduce((a,s)=>a+st.per[s.id].off,0):st.totalK}</td></tr>`;
+  });
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Moyenne équipe</td>`;
+  slotAvg.forEach((a,i)=>h+=`<td class="${i===4?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${pct(a.v)}</td>`);
+  h+=`<td class="sep"></td></tr></tfoot>`;
+  const R=S.mode==='rest';
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  document.getElementById('hmTitle').textContent=R?'Part des saisons au repos, par créneau':'Part des saisons en poste, par créneau';
+  document.getElementById('hmHint').textContent=R?"Pourcentage des années où le ROA n'était pas en poste sur ce quart (repos, congé ou absence). Une nuit qui démarre le soir même ne compte pas comme un soir de repos. « cg » = dont congés/absences. Touchez un nom pour son historique.":"Pourcentage des années où le ROA était au planning et a tenu ce créneau. Touchez un nom pour voir son historique détaillé.";
+  document.getElementById('hmGrad').style.background=R?'linear-gradient(90deg,#20263b,#1f7860,#3ddc97)':'';
+  document.getElementById('hmLeg').textContent=R?'« 5/7 · 1 cg » = au repos 5 saisons sur 7, dont 1 en congé':'« 2/6 » = 2 fois sur 6 saisons connues · — = donnée absente du fichier';
+  const t=document.getElementById('hm'); t.innerHTML=h;
+  renderSeason();
+  t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+const pad=n=>String(n).padStart(2,'0');
+function weekOf(Y,m,d){const dt=new Date(Y,m-1,d);const wd=(dt.getDay()+6)%7;
+  return [...Array(7)].map((_,i)=>{const x=new Date(Y,m-1,d-wd+i);return {k:`${pad(x.getMonth()+1)}-${pad(x.getDate())}`,x}})}
+const WEEKS=[{id:'wn',label:'Semaine de Noël',ev:'noel',days:Y=>weekOf(Y,12,25)},{id:'wa',label:'Semaine du Nouvel An',ev:'na',days:Y=>weekOf(Y+1,1,1)}];
+const SHIFT=['M','S','N','J'];
+const FETES=['12-24','12-25','12-31','01-01'];
+const JOURS=['lu','ma','me','je','ve','sa','di'];
+function wstats(name,yrs){
+  const o={};
+  WEEKS.forEach(w=>{const a={n:0,work:0,N:0,off:0,cg:0,full:0,fullYs:[]};
+    yrs.forEach(y=>{const r=yd(y)[name]; if(!r||r.g!=='ROA') return;
+      const cs=w.days(y).map(d=>r.c[d.k]).filter(has); if(cs.length<5) return;
+      a.n++; const wk=cs.filter(c=>SHIFT.includes(c)).length; a.work+=wk; a.N+=cs.filter(c=>c==='N').length;
+      a.off+=cs.length-wk; a.cg+=cs.filter(isConge).length; if(wk===0){a.full++;a.fullYs.push(y)}});
+    o[w.id]=a});
+  return o;
+}
+function weekBurden(n,yrs){
+  const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M};
+  let ws=0,bs=0,k=0;
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,known=0;
+    WEEKS.forEach(w=>w.days(y).forEach(d=>{const c=r.c[d.k]; if(!has(c))return; known++; if(W[c]) sc+=W[c];}));
+    if(known<10) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc; k++});
+  return {b:ws?bs/ws:0,seasons:k};
+}
+function weekRanking(yrs,ms){
+  const rows=ms.map(n=>({n,...weekBurden(n,yrs)})).sort((a,b)=>b.b-a.b);
+  const mean=rows.reduce((a,r)=>a+r.b,0)/(rows.length||1);
+  rows.forEach((r,i)=>{r.rank=i+1;r.idx=mean?r.b/mean:0});
+  const m={}; rows.forEach(r=>m[r.n]=r); return m;
+}
+function renderWeeks(){
+  const yrs=selYears(), ms=members('ROA',yrs);
+  const rows=ms.map(n=>({n,w:wstats(n,yrs)}));
+  const cols=[{k:'work',l:'En poste',sub:'jours / 7',f:a=>a.work/a.n,c:v=>heat(Math.min(1,v/5))},
+              {k:'N',l:'Nuits',sub:'nuits / 7',f:a=>a.N/a.n,c:v=>heat(Math.min(1,v/3))},
+              {k:'off',l:'Repos',sub:'jours / 7',f:a=>a.off/a.n,c:v=>heatG(Math.min(1,v/7))},
+              {k:'cg',l:'dont congés',sub:'jours / 7',f:a=>a.cg/a.n,c:v=>'#ffffff0d'},
+              {k:'full',l:'Semaine sans poste',sub:'% saisons',f:a=>a.full/a.n,c:v=>heatG(v),pct:true}];
+  const WR=weekRanking(yrs,ms); rows.sort((a,b)=>WR[a.n].rank-WR[b.n].rank);
+  let h=`<thead><tr><th class="nm" rowspan="2">ROA</th>${WEEKS.map((w,i)=>`<th colspan="${cols.length}" class="${w.ev==='noel'?'ev-noel':'ev-na sep'}">${w.label}</th>`).join('')}<th rowspan="2" class="sep">Ranking</th></tr><tr>`;
+  WEEKS.forEach((w,wi)=>cols.forEach((c,ci)=>h+=`<th class="${wi&&!ci?'sep':''}">${c.l}<br><span style="color:var(--tx3);font-weight:500">${c.sub}</span></th>`));
+  h+='</tr></thead><tbody>';
+  rows.forEach(({n,w})=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${w.wn.n} s.</span></td>`;
+    WEEKS.forEach((wk,wi)=>{const a=w[wk.id]; cols.forEach((c,ci)=>{const sep=wi&&!ci?'sep':'';
+      if(!a.n){h+=`<td class="${sep}"><div class="cell na"><b>—</b></div></td>`;return}
+      const v=c.f(a); const txt=c.pct?pct(v):fmt(v,1); const sub=c.pct?`${a.full}/${a.n}`:'';
+      h+=`<td class="${sep}"><div class="cell" style="background:${c.c(v)};color:#fff" ${c.pct?`title="${a.fullYs.join(', ')||'jamais'}"`:''}><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</div></td>`})});
+    {const r=WR[n],L=ms.length;h+=`<td class="sep"><span class="pill ${r.rank<=2?'p-bad':r.rank>L-2?'p-good':'p-mid'}" style="font-size:14px;padding:5px 11px" title="indice ${fmt(r.idx)}">${r.rank}</span></td>`}
+    h+='</tr>'});
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Moyenne équipe</td>`;
+  WEEKS.forEach((wk,wi)=>cols.forEach((c,ci)=>{let num=0,den=0;rows.forEach(r=>{const a=r.w[wk.id];if(a.n){num+=c.k==='full'?a.full:a[c.k];den+=a.n}});
+    const v=den?num/den:0;h+=`<td class="${wi&&!ci?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${c.pct?pct(v):fmt(v,1)}</td>`}));
+  h+='<td class="sep"></td></tr></tfoot>';
+  const t=document.getElementById('wkT'); t.innerHTML=h;
+  t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+  // détail jour par jour
+  const sel=document.getElementById('wkSel');
+  if(!yrs.includes(S.wkYear)) S.wkYear=yrs.filter(y=>y<=2026).pop()||yrs[yrs.length-1];
+  sel.innerHTML=yrs.map(y=>`<option value="${y}" ${y===S.wkYear?'selected':''}>Décembre ${y} (${STATUS[y]})</option>`).join('');
+  sel.onchange=()=>{S.wkYear=+sel.value;renderWeeks()};
+  const Y=S.wkYear, d=yd(Y), names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  document.getElementById('wkDays').innerHTML=WEEKS.map(w=>{const days=w.days(Y);
+    let x=`<h3 class="h3" style="color:${w.ev==='noel'?'var(--noel)':'var(--na)'}">${w.label} · ${days[0].x.getDate()}/${pad(days[0].x.getMonth()+1)} → ${days[6].x.getDate()}/${pad(days[6].x.getMonth()+1)}</h3>
+      <div class="tblwrap"><table class="hm wkd" style="min-width:560px"><thead><tr><th class="nm">ROA</th>${days.map((dd,i)=>`<th class="${FETES.includes(dd.k)?'wkh':''}">${JOURS[i]} ${dd.x.getDate()}</th>`).join('')}<th class="sep">En poste</th></tr></thead><tbody>`;
+    names.forEach(n=>{let k=0;x+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`+days.map(dd=>{const c=d[n].c[dd.k];if(SHIFT.includes(c))k++;
+      return `<td><div style="padding:3px" class="${FETES.includes(dd.k)?'fete':''}"><span class="code ${codeCls(c)}">${has(c)?esc(c):'—'}</span></div></td>`}).join('')+`<td class="tot sep">${k}/7</td></tr>`});
+    x+=`</tbody></table></div>`;return x}).join('');
+  document.querySelectorAll('#wkDays td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+const CAL=[...Array(31)].map((_,i)=>({k:`12-${pad(i+1)}`,d:i+1,m:12})).concat([...Array(7)].map((_,i)=>({k:`01-${pad(i+1)}`,d:i+1,m:1})));
+const dl=c=>`${c.d} ${c.m===12?'déc.':'janv.'}`;
+const JS=['di','lu','ma','me','je','ve','sa'];
+const dly=(c,Y)=>{const yy=c.m===12?Y:Y+1;const x=new Date(yy,c.m-1,c.d);return `${JS[x.getDay()]} ${c.d} ${c.m===12?'déc.':'janv.'} ${yy}`};
+function slStats(n,yrs,keys){
+  const a={days:0,work:0,N:0,S:0,M:0,J:0,rest:0,cg:0,seasons:0,fetes:0};
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let any=false;
+    keys.forEach(k=>{const c=r.c[k]; if(!has(c)) return; any=true; a.days++;
+      if(SHIFT.includes(c)){a.work++; a[c]++; if(FETES.includes(k)) a.fetes++;} else if(isConge(c)) a.cg++; else a.rest++;});
+    if(any) a.seasons++;});
+  return a;
+}
+function slBurden(n,yrs,keys){
+  const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,k=0;
+    keys.forEach(d=>{const c=r.c[d]; if(!has(c))return; k++; if(W[c]) sc+=W[c]});
+    if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
+  return ws?bs/ws:null;
+}
+function renderSlide(){
+  const N=CAL.length; S.ws=Math.max(0,Math.min(S.ws,N-1)); S.we=Math.max(S.ws,Math.min(S.we,N-1));
+  const len=S.we-S.ws+1, keys=CAL.slice(S.ws,S.we+1).map(c=>c.k);
+  const all=selYears(); if(S.slYear!=='all'&&!(YEARS.includes(S.slYear)||(S.slYear>=2028&&S.slYear<=S.horizon))) S.slYear='all';
+  const one=S.slYear!=='all', yrs=one?[S.slYear]:all, ms=members('ROA',yrs);
+  const ys=document.getElementById('slYear');
+  ys.innerHTML=`<option value="all" ${!one?'selected':''}>Toutes (${all[0]}–${all[all.length-1]}, moyenne)</option>`+YEARS.map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y}${STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''}</option>`).join('')+[...Array(S.horizon-2027)].map((_,i)=>2028+i).map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y} (projection trame)</option>`).join('');
+  ys.onchange=()=>{S.slYear=ys.value==='all'?'all':+ys.value;renderSlide()};
+  document.getElementById('slLabel').textContent=one?`${dly(CAL[S.ws],S.slYear)} → ${dly(CAL[S.we],S.slYear)}`:`${dl(CAL[S.ws])} → ${dl(CAL[S.we])}`;
+  const fin=CAL.slice(S.ws,S.we+1).filter(c=>FETES.includes(c.k)).map(c=>({'12-24':'veille de Noël','12-25':'Noël','12-31':'31/12','01-01':"Jour de l'An"}[c.k]));
+  document.getElementById('slSub').textContent=`${len} jour${len>1?'s':''}${fin.length?' · inclut '+fin.join(', '):''} · ${one?'saison '+S.slYear+(STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''):'moyenne de '+all.length+' saisons'}`;
+  const rg=document.getElementById('slRange'); rg.max=N-len; rg.value=S.ws;
+  rg.oninput=()=>{const l=S.we-S.ws;S.ws=+rg.value;S.we=S.ws+l;renderSlide()};
+  document.getElementById('slTrack').innerHTML=`<i style="left:${S.ws/N*100}%;width:${len/N*100}%"></i>`+FETES.map(k=>`<b style="left:${CAL.findIndex(c=>c.k===k)/N*100+50/N}%"></b>`).join('');
+  const opt=(sel)=>CAL.map((c,i)=>`<option value="${i}" ${i===sel?'selected':''}>${one?dly(c,S.slYear):dl(c)}</option>`).join('');
+  const f=document.getElementById('slFrom'), t=document.getElementById('slTo'); f.innerHTML=opt(S.ws); t.innerHTML=opt(S.we);
+  f.onchange=()=>{S.ws=+f.value;if(S.we<S.ws)S.we=S.ws;renderSlide()}; t.onchange=()=>{S.we=+t.value;if(S.ws>S.we)S.ws=S.we;renderSlide()};
+  document.querySelectorAll('#slLen button').forEach(b=>{b.classList.toggle('on',+b.dataset.l===len);b.onclick=()=>{S.we=Math.min(N-1,S.ws+ +b.dataset.l-1);S.ws=S.we-+b.dataset.l+1;renderSlide()}});
+  const shift=d=>{const l=S.we-S.ws;S.ws=Math.max(0,Math.min(N-1-l,S.ws+d));S.we=S.ws+l;renderSlide()};
+  document.getElementById('slPrev').onclick=()=>shift(-1); document.getElementById('slNext').onclick=()=>shift(1);
+  const box=document.querySelector('#slCard .slrow'); let x0=null,y0=null;
+  box.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+  box.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)) shift(dx<0?Math.max(1,Math.round(-dx/40)):-Math.max(1,Math.round(dx/40)))};
+  // tableau
+  const cols=[{k:'work',l:'En poste',f:a=>a.work/a.days,c:v=>heat(v)},
+    {k:'N',l:'Nuits',f:a=>a.N/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'S',l:'Soirs',f:a=>a.S/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'M',l:'Matins',f:a=>a.M/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'J',l:'Journées',f:a=>a.J/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'rest',l:'Repos',f:a=>a.rest/a.days,c:v=>heatG(v)},
+    {k:'cg',l:'Congés',f:a=>a.cg/a.days,c:v=>'#ffffff0d'}];
+  const rows=ms.map(n=>({n,a:slStats(n,yrs,keys),b:slBurden(n,yrs,keys)}));
+  [...rows].filter(r=>r.b!=null).sort((x,y)=>y.b-x.b).forEach((r,i)=>r.rank=i+1);
+  const L=rows.filter(r=>r.rank).length;
+  const sc=S.slSort==='rank'?{f:a=>0}:(cols.find(c=>c.k===S.slSort)||cols[0]);
+  rows.sort((x,y)=>(x.a.days?sc.f(y.a)*(y.a.days?1:0):0)-(x.a.days?sc.f(x.a):0)||x.n.localeCompare(y.n,'fr'));
+  if(S.slSort==='rank') rows.sort((x,y)=>(x.rank||99)-(y.rank||99)); else rows.sort((x,y)=>(y.a.days?sc.f(y.a):-1)-(x.a.days?sc.f(x.a):-1));
+  let h=`<thead><tr><th class="nm">ROA</th>${cols.map(c=>`<th data-k="${c.k}" class="${c.k===S.slSort?'sorted':''}">${c.l}${c.k===S.slSort?' ↓':''}</th>`).join('')}<th class="sep">Jours / saison</th><th data-k="rank" class="sep ${S.slSort==='rank'?'sorted':''}">Ranking${S.slSort==='rank'?' ↓':''}</th></tr></thead><tbody>`;
+  rows.forEach(({n,a,rank})=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${a.seasons} s.</span></td>`;
+    cols.forEach(c=>{if(!a.days){h+=`<td><div class="cell na"><b>—</b></div></td>`;return}const v=c.f(a);
+      h+=`<td><div class="cell" style="background:${c.c(v)};color:${v>.08?'#fff':'#c3c8dc'}"><b>${pct(v)}</b></div></td>`});
+    h+=`<td class="tot sep" style="font-size:13px">${a.seasons?fmt(a.work/a.seasons,1)+' en poste':'—'}</td><td class="sep">${rank?`<span class="pill ${rank<=2?'p-bad':rank>L-2?'p-good':'p-mid'}" style="font-size:14px;padding:5px 11px">${rank}</span>`:'—'}</td></tr>`});
+  let tw=0,td=0; rows.forEach(r=>{tw+=r.a.work;td+=r.a.days});
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Équipe</td>${cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a.days});return `<td style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${de?pct(nu/de):'—'}</td>`}).join('')}<td class="sep"></td><td class="sep"></td></tr></tfoot>`;
+  const T=document.getElementById('slT'); T.innerHTML=h;
+  T.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{S.slSort=th.dataset.k;renderSlide()});
+  T.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+  // calendrier
+  let c=`<thead><tr><th class="nm">ROA</th>${CAL.map((d,i)=>`<th class="${FETES.includes(d.k)?'f':''}">${d.d===1||i%2===0||FETES.includes(d.k)?d.d:''}</th>`).join('')}</tr></thead><tbody>`;
+  ms.forEach(n=>{c+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`+CAL.map((d,i)=>{let w=0,k=0;yrs.forEach(y=>{const r=yd(y)[n];if(!r||r.g!=='ROA')return;const cc=r.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});
+    const v=k?w/k:0;
+    if(one){const r=yd(S.slYear)[n];const cc=r&&r.g==='ROA'?r.c[d.k]:null;const bg=!has(cc)?'transparent':SHIFT.includes(cc)?({M:'#2f6fb0',S:'#b8682a',N:'#6b4bd6',J:'#2a9a6a'}[cc]):isConge(cc)?'#3a3f55':'#1f3a33';
+      return `<td><div class="cd code1 ${i>=S.ws&&i<=S.we?'in':''}" data-i="${i}" style="background:${bg}" title="${dly(d,S.slYear)} : ${has(cc)?cc:'pas de donnée'}">${has(cc)&&SHIFT.includes(cc)?cc:''}</div></td>`}
+    return `<td><div class="cd ${i>=S.ws&&i<=S.we?'in':''}" data-i="${i}" style="background:${k?heat(v):'transparent'}" title="${dl(d)} : ${k?pct(v)+' ('+w+'/'+k+')':'pas de donnée'}"></div></td>`}).join('')+'</tr>'});
+  c+='</tbody>';
+  document.getElementById('calHint').textContent=one?`Saison ${S.slYear} : le quart tenu chaque jour (M matin, S soir, N nuit, J journée) ; case gris foncé = congé, vert sombre = repos. Le cadre montre la période ; touchez un jour pour y placer son début.`:'Chaque case = part des saisons où le ROA était en poste ce jour-là. Le cadre montre la période choisie ; touchez un jour pour y placer le début de la période.';
+  const C=document.getElementById('slCal'); C.innerHTML=c;
+  C.querySelectorAll('.cd').forEach(e=>e.onclick=()=>{const l=S.we-S.ws;S.ws=Math.min(+e.dataset.i,N-1-l);S.we=S.ws+l;renderSlide()});
+  C.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+function renderCmp(){
+  const yrs=selYears(), ms=members('ROA',yrs);
+  if(!ms.includes(S.cA)) S.cA=ms[0]; if(!ms.includes(S.cB)||S.cB===S.cA) S.cB=ms.find(n=>n!==S.cA);
+  const fill=(id,v)=>{const e=document.getElementById(id);e.innerHTML=ms.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('');return e};
+  fill('cmpA',S.cA).onchange=e=>{S.cA=e.target.value;save();renderCmp()};
+  fill('cmpB',S.cB).onchange=e=>{S.cB=e.target.value;save();renderCmp()};
+  const {rows}=ranking(yrs,ms); const A=S.cA,B=S.cB;
+  const sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
+  const rk=n=>rows.findIndex(r=>r.n===n)+1, rr=n=>rows.find(r=>r.n===n);
+  const head=(n,st,cls)=>{const r=rr(n);const [c,l]=cat(r);return `<div class="ch ${cls}"><div class="nm2">${esc(n)}</div><div style="margin-top:6px"><span class="badge ${c}">${l}</span></div>
+    <div class="row">Rang de priorité <b>${rk(n)} / ${rows.length}</b></div><div class="row">Indice de charge <b>${fmt(r.idx)}</b></div>
+    <div class="row">Créneaux de fête <b>${st.totalK} en ${st.seasons} s.</b></div><div class="row">Par saison <b>${fmt(st.seasons?st.totalK/st.seasons:0,1)}</b></div></div>`};
+  document.getElementById('cmpHead').innerHTML=head(A,sA,'a')+head(B,sB,'b');
+  const line=(lab,va,vb,txtA,txtB,max)=>{const W=v=>Math.max(2,Math.round(Math.min(1,v/max)*100));const wa=va>vb+1e-9?'win':'',wb=vb>va+1e-9?'win':'';
+    return `<div class="bf"><div class="side l"><span class="bb" style="width:${W(va)}%"></span>${txtA}</div><div class="lab">${lab}</div><div class="side r"><span class="bb" style="width:${W(vb)}%"></span>${txtB}</div></div>`};
+  const hd=`<div class="bf hd"><div class="side l" style="color:#8fcaff">${esc(A)}</div><div class="lab"></div><div class="side r" style="color:#ffc58f">${esc(B)}</div></div>`;
+  document.getElementById('cmpBf').innerHTML=hd+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];const va=a.n?a.k/a.n:0,vb=b.n?b.k/b.n:0;
+    return line(FULL[s.id],va,vb,a.n?`${pct(va)} <small style="color:var(--tx3);font-weight:500">${a.k}/${a.n}</small>`:'—',b.n?`${pct(vb)} <small style="color:var(--tx3);font-weight:500">${b.k}/${b.n}</small>`:'—',1)}).join('');
+  const wl=[];WEEKS.forEach(w=>{const a=wA[w.id],b=wB[w.id];
+    wl.push(line(`${w.label}<br>jours en poste`,a.n?a.work/a.n:0,b.n?b.work/b.n:0,a.n?fmt(a.work/a.n,1)+' j':'—',b.n?fmt(b.work/b.n,1)+' j':'—',7));
+    wl.push(line(`${w.label}<br>nuits`,a.n?a.N/a.n:0,b.n?b.N/b.n:0,a.n?fmt(a.N/a.n,1):'—',b.n?fmt(b.N/b.n,1):'—',3));
+    wl.push(line(`${w.label}<br>sans poste`,a.n?a.full/a.n:0,b.n?b.full/b.n:0,a.n?`${a.full}/${a.n}`:'—',b.n?`${b.full}/${b.n}`:'—',1))});
+  document.getElementById('cmpWk').innerHTML=hd+wl.join('');
+  let h=`<thead><tr><th class="nm" rowspan="2">Saison</th><th colspan="4" style="color:#8fcaff;border-bottom:2px solid #4dabff">${esc(A)}</th><th colspan="4" class="sep" style="color:#ffc58f;border-bottom:2px solid #ff9f43">${esc(B)}</th></tr><tr>`+
+    [0,1].map(j=>['24/12','25/12','31/12','01/01'].map((d,i)=>`<th class="${j&&!i?'sep':''}">${d}</th>`).join('')).join('')+'</tr></thead><tbody>';
+  YEARS.filter(y=>S.years.has(y)).forEach(y=>{const ra=yd(y)[A],rb=yd(y)[B];if((!ra||ra.g!=='ROA')&&(!rb||rb.g!=='ROA'))return;
+    const cells=(r,sep)=>DATES.map((d,i)=>{const c=r&&r.g==='ROA'?r.c[d]:null;return `<td class="${sep&&!i?'sep':''}"><span class="code ${codeCls(c)}">${has(c)?esc(c):'—'}</span></td>`}).join('');
+    h+=`<tr><td class="nm">${y}${STATUS[y]!=='réalisé'?`<span class="st-tag">${STATUS[y]}</span>`:''}</td>${cells(ra,0)}${cells(rb,1)}</tr>`});
+  document.getElementById('cmpT').innerHTML=h+'</tbody>';
+}
+function renderPrint(){
+  const yrs=selYears(), ms=members('ROA',yrs), past=yrs.filter(y=>y<2027);
+  if(!past.length){document.getElementById('prtSheet').innerHTML='<p>Sélectionnez au moins une saison avant 2027.</p>';return}
+  const P=project(2028); const o7=P.out[2027], o8=P.out[2028];
+  const rc=(r,L)=>r<=2?'rb':r>L-2?'rg':'rm';
+  const slotsOf=(o,n)=>SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>FULL[s.id]).join(' + ')||'Repos';
+  const today=new Date(); const td=`${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`;
+  let h=`<h1>Fêtes de fin d'année · <span>priorités ROA</span></h1><div class="meta">Édité le ${td} · données ${past[0]}–${yrs[yrs.length-1]} (${yrs.length} saisons) · prorata des saisons de chaque ROA</div>`;
+  h+='<div class="grid2p">'+[[2027,o7],[2028,o8]].map(([Y,o])=>`<div><h2>Ordre de priorité de repos · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th><th>Créneau suggéré</th></tr></thead><tbody>`+
+    o.rows.map((r,i)=>`<tr><td class="n"><span class="rk ${rc(i+1,o.rows.length)}">${i+1}</span></td><td><b>${esc(r.n)}</b></td><td>${slotsOf(o,r.n)}</td></tr>`).join('')+`</tbody></table></div>`).join('')+'</div>';
+  h+=`<div class="note">1 = le plus chargé historiquement, à épargner en premier · ${P.ms.length} = le premier à solliciter. 2028 suppose décembre 2027 ${S.base==='theo'?'tel que prévu au planning théorique':'selon la suggestion'}.</div>`;
+  h+=`<h2>Part des saisons en poste sur chaque créneau de fête</h2><div class="tw"><table><thead><tr><th>ROA</th>${SLOTS.map(s=>`<th class="n">${FULL[s.id].replace('du Jour de l\'An',"1er janv.").replace('du Nouvel An','31 déc.').replace('de Noël','Noël')}</th>`).join('')}<th class="n">Saisons</th></tr></thead><tbody>`;
+  ms.forEach(n=>{const st=stats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+SLOTS.map(s=>{const p=st.per[s.id];if(!p.n)return '<td class="n">—</td>';const v=p.k/p.n;
+    const bg=v>=.5?'#fde2df':v>=.25?'#fff1d6':v>0?'#f1f2f6':'transparent';return `<td class="n"><span class="h" style="background:${bg}">${pct(v)}</span></td>`}).join('')+`<td class="n">${st.seasons}</td></tr>`});
+  h+='</tbody></table></div>';
+  h+=`<h2>Semaines de Noël et du Nouvel An · moyenne par saison</h2><div class="tw"><table><thead><tr><th>ROA</th><th class="n">Noël · jours en poste</th><th class="n">Noël · nuits</th><th class="n">Noël · sans poste</th><th class="n">N. An · jours en poste</th><th class="n">N. An · nuits</th><th class="n">N. An · sans poste</th><th class="n">Ranking</th></tr></thead><tbody>`;
+  const WR=weekRanking(yrs,ms);
+  [...ms].sort((a,b)=>WR[a].rank-WR[b].rank).forEach(n=>{const w=wstats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+WEEKS.map(wk=>{const a=w[wk.id];return a.n?`<td class="n">${fmt(a.work/a.n,1)} / 7</td><td class="n">${fmt(a.N/a.n,1)}</td><td class="n">${a.full}/${a.n}</td>`:'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}).join('')+`<td class="n"><span class="rk ${rc(WR[n].rank,ms.length)}">${WR[n].rank}</span></td></tr>`});
+  h+=`</tbody></table></div><div class="note">Créneaux : veille = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
+  document.getElementById('prtSheet').innerHTML=h;
+}
+function renderSeason(){
+  const sel=document.getElementById('seasonSel'); const yrs=selYears();
+  if(!yrs.includes(S.season)) S.season=yrs.filter(y=>y<=2026).pop()||yrs[yrs.length-1];
+  sel.innerHTML=yrs.map(y=>`<option value="${y}" ${y===S.season?'selected':''}>Décembre ${y} (${STATUS[y]})</option>`).join('');
+  sel.onchange=()=>{S.season=+sel.value;renderSeason()};
+  const d=yd(S.season);
+  let h=`<thead><tr><th class="nm" rowspan="2">ROA</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th></tr><tr>`;
+  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
+  h+='</tr></thead><tbody>';
+  const names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  names.forEach(n=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`;
+    SLOTS.forEach((s,i)=>{const c=d[n].c[s.d]; let cls,txt;
+      if(!has(c)){cls='st-na';txt='—'} else if(worked(c,s)){cls='st-work';txt='En poste'} else if(isConge(c)){cls='st-cg';txt=c} else if(isRest(c,s)){cls='st-rest';txt='Repos'} else {cls='st-work';txt='Nuit'}
+      h+=`<td class="${i===4?'sep':''}"><span class="st-cell ${cls}" title="code ${esc(c||'—')}">${esc(txt)}</span></td>`});
+    h+='</tr>'});
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Au repos</td>`;
+  SLOTS.forEach((s,i)=>{const c=names.filter(n=>isRest(d[n].c[s.d],s)).length;h+=`<td class="${i===4?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${c}/${names.length}</td>`});
+  h+='</tr></tfoot>';
+  const t=document.getElementById('season'); t.innerHTML=h;
+  t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+function ranking(yrs=selYears(), ms=members(S.grp,yrs)){
+  const rows=ms.map(n=>({n,st:stats(n,yrs)}));
+  const est=rows.filter(r=>r.st.seasons>=2);
+  const mean=est.reduce((a,r)=>a+r.st.burden,0)/(est.length||1);
+  const mN=est.reduce((a,r)=>a+r.st.noel,0)/(est.length||1), mA=est.reduce((a,r)=>a+r.st.na,0)/(est.length||1);
+  rows.forEach(r=>{r.idx=mean?r.st.burden/mean:0; r.iN=mN?r.st.noel/mN:0; r.iA=mA?r.st.na/mA:0; r.newbie=r.st.seasons<2});
+  rows.sort((a,b)=>b.idx-a.idx);
+  return {rows,mean};
+}
+function cat(r){ if(r.newbie) return ['b-new','Historique court']; if(r.idx>=1.15) return ['b-bad','À épargner']; if(r.idx<=0.85) return ['b-good','À solliciter']; return ['b-mid','Équilibré'];}
+function reco(r){
+  if(r.newbie) return "Peu de recul : à traiter comme la moyenne de l'équipe.";
+  const d=r.iN-r.iA;
+  if(r.idx>=1.15) return d>0.25?"Repos prioritaire à Noël ; Nouvel An possible si besoin.":d<-0.25?"Repos prioritaire au Nouvel An ; Noël possible si besoin.":"Repos prioritaire sur les deux événements.";
+  if(r.idx<=0.85) return d>0.25?"À solliciter en priorité, surtout pour le Nouvel An.":d<-0.25?"À solliciter en priorité, surtout pour Noël.":"À solliciter en priorité sur les deux événements.";
+  return d>0.35?"Plutôt chargé à Noël : préférer le Nouvel An.":d<-0.35?"Plutôt chargé au Nouvel An : préférer Noël.":"Dans la moyenne : rotation normale.";
+}
+function renderPrio(){
+  const {rows}=ranking();
+  const max=Math.max(...rows.map(r=>r.idx),1.5);
+  document.getElementById('rank').innerHTML=rows.map((r,i)=>{const [c,l]=cat(r);
+    const col=r.newbie?'var(--accent)':r.idx>=1.15?'var(--bad)':r.idx<=.85?'var(--good)':'var(--mid)';
+    return `<div class="rk" data-n="${esc(r.n)}"><div class="n" style="color:${col}">${i+1}</div>
+      <div><div class="who">${esc(r.n)}${r.n===S.me?' <span class="me">★</span>':''}</div>
+      <div class="meta">Indice ${fmt(r.idx)} · ${r.st.totalK} créneaux / ${r.st.seasons} saisons</div>
+      <div class="meter"><i style="width:${Math.min(100,r.idx/max*100)}%;background:${col}"></i><span class="avg" style="left:${100/max}%"></span></div>
+      <div class="split"><span class="hn">Noël ×${fmt(r.iN)}</span><span class="ha">Nouvel An ×${fmt(r.iA)}</span></div></div>
+      <span class="badge ${c}">${l}</span></div>`}).join('');
+  document.querySelectorAll('#rank .rk').forEach(e=>e.onclick=()=>openAgent(e.dataset.n));
+  document.getElementById('quick').innerHTML=rows.map(r=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="badge ${cat(r)[0]}" style="min-width:92px;text-align:center">${esc(r.n)}</span><span style="font-size:13.5px;color:var(--tx2)">${reco(r)}</span></div>`).join('');
+}
+function suggest(ms,hist){
+  const st={}; ms.forEach(n=>st[n]=stats(n,hist));
+  const rateOf=(n,s)=>{const p=st[n].per[s.id];return p.wn?p.wk/p.wn:0};
+  const evOf=(n,s)=>s.ev==='noel'?st[n].noel:st[n].na;
+  const meanB=(ms.reduce((a,n)=>a+st[n].burden,0)/ms.length)||1;
+  const meanE={noel:ms.reduce((a,n)=>a+st[n].noel,0)/ms.length,na:ms.reduce((a,n)=>a+st[n].na,0)/ms.length};
+  // recherche exhaustive : meilleure répartition des 4 créneaux de Noël et des 4 du Nouvel An
+  const cost=(n,s)=>rateOf(n,s)*1.5+0.6*(st[n].burden/meanB)+0.3*(evOf(n,s)/(meanE[s.ev]||1));
+  const perms=(slots)=>{const out=[];const rec=(i,used,arr,c)=>{if(i===slots.length){out.push({a:arr.slice(),c});return}
+    for(const n of ms){if(used.has(n))continue;used.add(n);arr.push(n);rec(i+1,used,arr,c+cost(n,slots[i])*S.w[slots[i].kind]);arr.pop();used.delete(n)}};
+    rec(0,new Set(),[],0);return out.sort((x,y)=>x.c-y.c).slice(0,80)};
+  const sN=SLOTS.filter(s=>s.ev==='noel'), sA=SLOTS.filter(s=>s.ev==='na');
+  const pN=perms(sN), pA=perms(sA);
+  let best=null;
+  for(const x of pN) for(const y of pA){
+    let c=x.c+y.c; for(const n of x.a) if(y.a.includes(n)) c+=0.8+1.2*(st[n].burden/meanB); // double fête = pénalité
+    if(!best||c<best.c) best={c,x,y};
+  }
+  const pick={}; if(best){sN.forEach((s,i)=>pick[s.id]=best.x.a[i]); sA.forEach((s,i)=>pick[s.id]=best.y.a[i]);}
+  const order={}; SLOTS.forEach(s=>order[s.id]=[...ms].sort((a,b)=>rateOf(a,s)-rateOf(b,s)||evOf(a,s)-evOf(b,s)||st[a].burden-st[b].burden));
+  return {st,pick,order};
+}
+function virtualYear(ms,pick){ // planning 2027 fictif construit à partir de la suggestion
+  const v={}; ms.forEach(n=>v[n]={g:'ROA',c:{'12-24':'R','12-25':'R','12-31':'R','01-01':'R'}});
+  SLOTS.forEach(s=>{const n=pick[s.id]; if(n) v[n].c[s.d]=s.codes[0]});
+  return v;
+}
+const SHORT={v24:'Veille Noël',n24:'Nuit Noël',m25:'Matin Noël',s25:'Soir Noël',s31:'Soir 31/12',n31:'Nuit 31/12',m01:'Matin 1er',s01:'Soir 1er'};
+function project(endY){
+  const past=selYears().filter(y=>y<2027);
+  const ms=Object.keys(DATA.years['2027']).filter(n=>DATA.years['2027'][n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  VIRT={}; let hist=past.slice(); const out={};
+  for(let T=2027;T<=endY;T++){
+    const sug=suggest(ms,hist); const {rows}=ranking(hist,ms);
+    out[T]={hist:hist.slice(),sug,rows};
+    if(S.fut==='trame'){ if(T>=2028) VIRT[T]=trameYear(T); out[T].plan=T===2027?DATA.years['2027']:trameYear(T); }
+    else if(!(T===2027&&S.base==='theo')) VIRT[T]=virtualYear(ms,sug.pick);
+    if(S.fut!=='trame'&&T===2027) out[T].plan=DATA.years['2027'];
+    hist.push(T);
+  }
+  const keep=VIRT; VIRT={};
+  return {ms,out,past,virt:keep};
+}
+function renderRot(){
+  const box=document.getElementById('slots');
+  const past=selYears().filter(y=>y<2027);
+  if(!past.length){box.innerHTML='';document.getElementById('proj').innerHTML='<tr><td class="hint" style="padding:14px">Sélectionnez au moins une saison avant 2027.</td></tr>';return}
+  const hs=document.getElementById('horSel');
+  hs.innerHTML=[2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040].map(y=>`<option ${y===S.horizon?'selected':''}>${y}</option>`).join('');
+  hs.onchange=()=>{S.horizon=+hs.value;if(S.target>S.horizon)S.target=S.horizon;save();renderRot()};
+  document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.base));
+  document.querySelectorAll('#futSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.f===S.fut);b.onclick=()=>{S.fut=b.dataset.f;save();renderRot()}});
+  document.getElementById('baseRow').classList.toggle('hidden',S.fut==='trame');
+  document.getElementById('futHint').innerHTML=S.fut==='trame'
+    ? "La trame du théorique 2027 (7 lignes, chacun avance d'une ligne par semaine) est prolongée telle quelle : c'est le planning <b>probable</b> si rien ne change. Hypothèses : même trame, même équipe, ni congés ni échanges."
+    : "Chaque année future applique la répartition <b>équitable</b> proposée par l'appli : c'est ce qu'il faudrait faire pour rééquilibrer.";
+  if(S.target>S.horizon) S.target=S.horizon;
+  const P=project(S.horizon), Y=Object.keys(P.out).map(Number);
+  // tableau pluriannuel
+  let h=`<thead><tr><th class="nm">ROA</th>${Y.map(y=>`<th class="yr ${y===S.target?'on':''}" data-y="${y}">${y}${y===2027?'<br><span style="font-weight:500;color:var(--tx3)">théorique</span>':S.fut==='trame'?'<br><span style="font-weight:500;color:var(--tx3)">trame</span>':''}</th>`).join('')}</tr></thead><tbody>`;
+  P.ms.forEach(n=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`;
+    Y.forEach(y=>{const o=P.out[y]; const r=o.rows.findIndex(x=>x.n===n)+1; const L=o.rows.length;
+      const cls=r<=2?'r-bad':r>L-2?'r-good':'r-mid';
+      const mine=S.fut==='trame'?SLOTS.filter(s=>o.plan&&o.plan[n]&&worked(o.plan[n].c[s.d],s)).map(s=>SHORT[s.id]):SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>SHORT[s.id]);
+      h+=`<td><div class="rkc ${cls}${mine.length>=3?' over':''}"><b>${r}</b><small>${mine.length?mine.join('<br>'):'repos'}</small></div></td>`});
+    h+='</tr>'});
+  h+='</tbody>';
+  const pt=document.getElementById('proj'); pt.innerHTML=h;
+  pt.querySelectorAll('th.yr').forEach(th=>th.onclick=()=>{S.target=+th.dataset.y;save();renderRot()});
+  pt.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+  // détail de l'année choisie
+  const T=S.target, ts=document.getElementById('tgtSel');
+  ts.innerHTML=Y.map(y=>`<option value="${y}" ${y===T?'selected':''}>Décembre ${y}</option>`).join('');
+  ts.onchange=()=>{S.target=+ts.value;save();renderRot()};
+  document.getElementById('audLegend').classList.toggle('hidden',!(T===2027||S.fut==='trame'));
+  document.getElementById('audLegend').firstElementChild.textContent=T===2027?'Planning théorique 2027 comparé à l\'ordre :':'Trame projetée comparée à l\'ordre :';
+  const o=P.out[T]; const {st,pick,order}=o.sug, rows=o.rows, ms=P.ms;
+  document.getElementById('rotTitle').textContent=`Détail · fêtes de décembre ${T}`;
+  document.getElementById('rotHint').innerHTML=S.fut==='trame'&&T>2027
+    ? `Ordre calculé sur ${past[0]}–${past[past.length-1]}, puis 2027 théorique${T>2028?` et 2028–${T-1} selon la trame`:''}. Les cartes montrent la suggestion équitable et, en bas, qui tiendrait le créneau selon la trame.`
+    : T===2027
+    ? `Calculé sur ${past[0]}–${past[past.length-1]}. Le planning théorique 2027 existe déjà : chaque carte indique où se place l'agent qui y est positionné.`
+    : `Projection : ${past[0]}–${past[past.length-1]} réels/planifiés, puis 2027 ${S.base==='theo'?'au théorique':'selon la suggestion'}${T>2028?` et 2028–${T-1} selon les suggestions de l'appli`:''}. À recalculer dès qu'un planning réel arrive.`;
+  document.getElementById('rotRank').innerHTML=rows.map((r,i)=>{const [c,l]=cat(r);const col=r.newbie?'var(--accent)':r.idx>=1.15?'var(--bad)':r.idx<=.85?'var(--good)':'var(--mid)';
+    const mine=SLOTS.filter(s=>pick[s.id]===r.n).map(s=>FULL[s.id]);
+    return `<div class="pc" data-n="${esc(r.n)}"><div class="t"><span class="n" style="color:${col}">${i+1}</span>${esc(r.n)}</div>
+      <div style="margin-top:7px"><span class="badge ${c}">${l}</span></div>
+      <div class="m">Indice ${fmt(r.idx)} · Noël ×${fmt(r.iN)} · N.An ×${fmt(r.iA)}</div>
+      <div class="m" style="color:var(--tx)">${mine.length?'→ '+mine.join(' + '):'→ repos suggéré'}</div></div>`}).join('');
+  document.querySelectorAll('#rotRank .pc').forEach(e=>e.onclick=()=>openAgent(e.dataset.n));
+  box.innerHTML=SLOTS.map(s=>{
+    const ord=order[s.id];
+    const top=[pick[s.id],...ord.filter(n=>n!==pick[s.id])].filter(Boolean).slice(0,3);
+    let aud='';
+    if(o.plan&&(T===2027||S.fut==='trame')){
+      const assigned=ms.filter(n=>o.plan[n]&&worked(o.plan[n].c[s.d],s)); const third=Math.ceil(ord.length/3);
+      aud=`<div class="audit">${T===2027?'Théorique 2027':'Trame '+T} : ${assigned.length?assigned.map(n=>{const i=ord.indexOf(n);const c=i<third?'p-good':i<2*third?'p-mid':'p-bad';return `<span class="pill ${c}">${esc(n)} · ${i+1}<sup>e</sup>/${ord.length}</span>`}).join(''):'<span>personne</span>'}</div>`;
+    }
+    return `<div class="slot"><h3><span class="dot" style="background:${s.ev==='noel'?'var(--noel)':'var(--na)'}"></span>${FULL[s.id]}</h3><div class="when">${s.when}</div>
+      <div class="cands">${top.map((n,i)=>`<div class="cand ${i===0?'top':''}"><span>${i===0?'✓ Suggéré : ':'Alt. '}${esc(n)}</span><span class="r">${st[n].per[s.id].k}/${st[n].per[s.id].n} déjà</span></div>`).join('')}</div>${aud}</div>`;
+  }).join('');
+}
+function codeCls(c){ if(!has(c))return'c-off'; if(['M','S','N','J','TN'].includes(c))return'c-'+c; if(['R','RF','ATT','RC','RCN'].includes(c))return'c-off'; return'c-abs'}
+function openAgent(n){
+  const yrs=selYears(); const st=stats(n,yrs);
+  let h=`<button class="x" onclick="closeAgent()">×</button><h2 style="font-size:20px">${esc(n)}${n===S.me?' <span style="color:var(--na)">★</span>':''}</h2>
+  <div class="hint">${st.seasons} saisons connues · ${st.totalK} créneaux festifs tenus</div>
+  <table class="tl"><tr><th>Saison</th><th>24/12</th><th>25/12</th><th>31/12</th><th>01/01</th></tr>`;
+  YEARS.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
+    h+=`<tr style="${S.years.has(y)?'':'opacity:.4'}"><td>${y}<span class="gtag">${r.g}</span>${STATUS[y]!=='réalisé'?`<span class="st-tag">${STATUS[y]}</span>`:''}</td>`+
+      DATES.map(d=>`<td><span class="code ${codeCls(r.c[d])}">${has(r.c[d])?esc(r.c[d]):'—'}</span></td>`).join('')+`</tr>`});
+  h+=`</table><div class="bars">`+SLOTS.map(s=>{const p=st.per[s.id];const v=p.n?p.k/p.n:0;return `<div>${FULL[s.id]} <b style="float:right;color:var(--tx)">${p.n?pct(v):'—'}</b><div class="meter"><i style="width:${v*100}%;background:${s.ev==='noel'?'var(--noel)':'var(--na)'}"></i></div></div>`}).join('')+`</div>
+  <div class="hint" style="margin-top:12px">M matin · S soir · N nuit · TN retour de nuit · J journée · R/RF repos · CA/FE congés. Les saisons grisées ne sont pas dans la sélection.</div>`;
+  document.getElementById('sheet').innerHTML=h; document.getElementById('ov').classList.add('on');
+}
+function closeAgent(){document.getElementById('ov').classList.remove('on')}
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeAgent()};
+
+function renderSet(){
+  [['wN','vN','N'],['wS','vS','S'],['wM','vM','M']].forEach(([i,v,k])=>{const el=document.getElementById(i);el.value=S.w[k];document.getElementById(v).textContent='×'+fmt(+S.w[k],1);el.oninput=()=>{S.w[k]=+el.value;save();render()}});
+  const d=document.getElementById('dec'); d.value=S.decay; document.getElementById('vD').textContent=fmt(S.decay); d.oninput=()=>{S.decay=+d.value;save();render()};
+  const cj=document.getElementById('cJ'); cj.checked=S.countJ; cj.onchange=()=>{S.countJ=cj.checked;save();render()};
+  const all=new Set(); Object.values(DATA.years).forEach(y=>Object.keys(y).forEach(n=>all.add(n)));
+
+}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  ['stats','wk','sl','cmp','prt','prio','rot','set'].forEach(t=>document.getElementById('t-'+t).classList.toggle('hidden',t!==S.tab));
+  document.getElementById('v2026').value=S.v2026;
+  renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,set:renderSet})[S.tab]();
+}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;renderStats()});
+document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;save();render()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+document.getElementById('v2026').onchange=e=>{S.v2026=e.target.value;save();render()};
+render();
+</script>
+<script>
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').then(r=>{
+    r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{
+      if(w.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('button');
+        b.textContent='Nouvelle version disponible · toucher pour recharger';
+        b.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99;background:#8b7cff;color:#fff;border:0;border-radius:12px;padding:12px 16px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 6px 20px #0008';
+        b.onclick=()=>location.reload();document.body.appendChild(b)}})})
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
