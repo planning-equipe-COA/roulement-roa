@@ -196,6 +196,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 .xl{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-right:4px}
 .xb{all:unset;cursor:pointer;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
 .xb:hover,.xb:focus-visible{border-color:var(--accent)}.xb b{font-size:14px}.xb small{font-size:11px;color:var(--tx2)}
+.xgo{background:#8b7cff26;border-color:#8b7cff88}.xgo b{color:#cfc8ff}
 .xb[disabled]{opacity:.5;cursor:wait}
 .xmsg{font-size:13px;color:var(--accent2);margin-top:8px;min-height:1em}
 .mailp{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
@@ -404,7 +405,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <div><label>Mémoire des années passées <span class="val" id="vD"></span></label><input type="range" id="dec" min="0.5" max="1" step="0.05"><div class="hint">1,00 = toutes les années comptent pareil · 0,80 = une saison vieille de 3 ans pèse ~50 %</div></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
-        <label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--tx2)">Adresse mail par défaut pour les envois
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--tx2)">Adresse mail par défaut pour les envois (vide = adresse de l'équipe définie dans le relais)
           <input type="email" id="mailDef" class="minput" placeholder="prenom.nom@exemple.fr" autocomplete="email"></label>
         <label class="tog"><input type="checkbox" id="cJ"> Compter une « J » (journée) le 25/12 ou le 01/01 comme un matin travaillé</label>
       </div>
@@ -872,9 +873,8 @@ function reportRot(){
 }
 const REPORTS={sl:reportSlide,wk:reportWeeks,cmp:reportCmp,rot:reportRot};
 
-async function exportPdf(r){
-  if(!canExport()){xmsg(r,NOEXP);return} xmsg(r,'Création du PDF…');
-  try{ await loadPdfLib(); const R=REPORTS[r](); const {jsPDF}=window.jspdf;
+async function buildPdf(r){
+    await loadPdfLib(); const R=REPORTS[r](); const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}); const W=doc.internal.pageSize.getWidth();
     const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(22,24,31);doc.text(pdfTxt(R.title),14,16);
       doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,96,112);doc.text(pdfTxt(R.sub),14,23);doc.text('Édité le '+today(),W-14,16,{align:'right'})};
@@ -896,8 +896,40 @@ async function exportPdf(r){
       }
     });
     doc.setFontSize(8.5);doc.setTextColor(90,96,112);doc.setFont('helvetica','normal');if(y>190){doc.addPage();head();y=29}doc.text(pdfTxt(R.note),14,y,{maxWidth:W-28});
-    await deliver(r,doc.output('blob'),R.file+'.pdf');
-  }catch(e){console.warn(e);xmsg(r,'Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
+    return {R,blob:doc.output('blob'),name:R.file+'.pdf'};
+}
+async function exportPdf(r){
+  if(!canExport()){xmsg(r,NOEXP);return} xmsg(r,'Création du PDF…');
+  try{const P=await buildPdf(r);await deliver(r,P.blob,P.name)}
+  catch(e){console.warn(e);xmsg(r,'Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
+}
+/* ---------- envoi direct du PDF par mail (relais Google Apps Script) ---------- */
+const MAIL_RELAY='';   // adresse du script Google (déploiement « Application Web »)
+const MAIL_KEY='fetes-roa-mrs';
+const blob64=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(b)});
+function reportHtml(R,r){
+  const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sec=R.sections.find(x=>x.png)||R.sections[0];
+  const td='padding:6px 9px;border:1px solid #e3e6ee;font:13px Arial,sans-serif;text-align:center;vertical-align:top';
+  return `<div style="font:14px Arial,sans-serif;color:#16181f"><h2 style="margin:0 0 4px;font-size:18px">${e(R.title)}</h2><div style="color:#5a6070;margin-bottom:12px">${e(R.sub)}</div>
+  <table style="border-collapse:collapse"><tr>${sec.head.map(h=>`<th style="${td};background:#16181f;color:#fff">${e(h)}</th>`).join('')}</tr>`+
+  sec.rows.map((row,ri)=>`<tr>${row.map((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);return `<td style="${td}${f?`;background:rgb(${f.join(',')})`:''}${k<=1?';font-weight:bold':''}">${e(v).replace(/\n/g,'<br>')}</td>`}).join('')}</tr>`).join('')+
+  `</table><p style="color:#5a6070;font-size:12px">${e(R.note)}</p><p><a href="${e(shareUrl(r))}">Ouvrir dans l'appli (même période, mêmes réglages)</a></p><p style="color:#5a6070;font-size:12px">PDF complet en pièce jointe · envoyé depuis Fêtes &amp; Rotation · ROA MRS</p></div>`;
+}
+async function sendPdfDirect(r,to){
+  if(!MAIL_RELAY){xmsg(r,"L'envoi direct n'est pas encore activé (relais Google à installer).");return}
+  if(!CAN_FILE){xmsg(r,"L'envoi direct marche depuis l'appli installée (planning-equipe-coa.github.io/roulement-roa).");return}
+  if(to&&to!=='default'&&!okMail(to)){xmsg(r,'Adresse mail invalide.');return}
+  const btns=document.querySelectorAll(`.xwrap[data-r="${r}"] [data-x="direct"],.xwrap[data-r="${r}"] [data-x="sendpdf"]`);btns.forEach(b=>b.disabled=true);
+  xmsg(r,'Envoi du PDF en cours…');
+  try{const P=await buildPdf(r);
+    const res=await fetch(MAIL_RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({key:MAIL_KEY,to:to||'default',subject:`${P.R.title} · ${P.R.sub}`,html:reportHtml(P.R,r),text:P.R.text+'\n\n'+shareUrl(r),filename:P.name,pdf:await blob64(P.blob)})});
+    const j=await res.json();
+    if(j.ok) xmsg(r,`✓ PDF envoyé${to&&to!=='default'?' à '+to:' à l\'adresse par défaut'}.`);
+    else xmsg(r,'Envoi refusé : '+(j.err==='adresse'?'cette adresse n\'est pas autorisée par le relais.':j.err==='quota'?'limite d\'envois du jour atteinte.':j.err||'erreur inconnue'));
+  }catch(e){xmsg(r,navigator.onLine?'Envoi impossible : le relais ne répond pas.':'Pas de réseau : envoi impossible hors ligne.')}
+  finally{btns.forEach(b=>b.disabled=false)}
 }
 function exportCsv(r){
   if(!canExport()){xmsg(r,NOEXP);return} const R=REPORTS[r]();
@@ -977,17 +1009,20 @@ function buildXbars(){
       <button class="xb" data-x="png"><b>Image</b><small>aperçu WhatsApp</small></button>
       <button class="xb" data-x="csv"><b>Excel</b><small>fichier CSV</small></button>
       <button class="xb" data-x="txt"><b>Copier</b><small>résumé + lien</small></button>
-      <button class="xb" data-x="mail"><b>Mail</b><small>adresse par défaut ou autre</small></button>
+      <button class="xb xgo" data-x="direct"><b>Envoyer le PDF</b><small>direct · adresse par défaut</small></button>
+      <button class="xb" data-x="mail"><b>Autre adresse</b><small>ou mail texte</small></button>
       ${r==='rot'?`<span style="display:flex;gap:6px;align-items:center"><select class="xsel icsWho" aria-label="ROA pour l'agenda"><option value="all">Toute l'équipe</option>${ms.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="xb" data-x="ics"><b>Agenda</b><small>fichier .ics</small></button></span>`:''}
       </div>
       <div class="mailp"><input class="minput" type="email" placeholder="adresse@exemple.fr" autocomplete="email" aria-label="Adresse mail du destinataire">
         <label><input type="checkbox" class="mdef"> par défaut</label>
-        <button class="mbtn" data-x="send">Préparer le mail</button><button class="mbtn alt" data-x="attach">Joindre le PDF</button></div>
+        <button class="mbtn" data-x="sendpdf">Envoyer le PDF</button><button class="mbtn alt" data-x="send">Mail texte</button><button class="mbtn alt" data-x="attach">Partager le PDF</button></div>
       <div class="xmsg" role="status"></div>`;
     w.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
       if(x==='pdf')exportPdf(r);else if(x==='png')exportPng(r);else if(x==='csv')exportCsv(r);else if(x==='txt')exportTxt(r);else if(x==='ics')exportIcs(r);
       else if(x==='mail'){const p=w.querySelector('.mailp');p.classList.toggle('on');const i=p.querySelector('.minput');if(!i.value)i.value=S.mailDef||'';p.querySelector('.mdef').checked=!S.mailDef;if(p.classList.contains('on'))i.focus()}
-      else if(x==='send')sendMail(r);else if(x==='attach')sharePdfMail(r)});
+      else if(x==='send')sendMail(r);else if(x==='attach')sharePdfMail(r);
+      else if(x==='direct')sendPdfDirect(r,S.mailDef||'default');
+      else if(x==='sendpdf'){const p=w.querySelector('.mailp');const v=p.querySelector('.minput').value.trim();if(v&&p.querySelector('.mdef').checked&&okMail(v)){S.mailDef=v;save()}sendPdfDirect(r,v||'default')}});
   });
 }
 function applyUrl(){
