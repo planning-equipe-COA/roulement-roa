@@ -403,9 +403,12 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="card">
       <h2>Réglages du calcul de priorité</h2>
       <div class="set">
-        <div><label>Poids d'une nuit <span class="val" id="vN"></span></label><input type="range" id="wN" min="0" max="3" step="0.1"></div>
-        <div><label>Poids d'un soir <span class="val" id="vS"></span></label><input type="range" id="wS" min="0" max="3" step="0.1"></div>
-        <div><label>Poids d'un matin <span class="val" id="vM"></span></label><input type="range" id="wM" min="0" max="3" step="0.1"></div>
+        <div style="grid-column:1/-1"><label>Coefficients des 12 vacations de fête</label>
+          <table class="hm" id="gridT" style="max-width:520px;min-width:0"></table>
+          <div class="hint">Plus le coefficient est élevé, plus la vacation pèse dans les rankings et les priorités. Une journée « J » prend le coefficient du matin. <button class="mbtn alt" id="gridReset" style="display:inline-flex;min-height:32px;margin-left:6px">Valeurs par défaut</button></div></div>
+        <div><label>Hors jours de fête · poids d'une nuit <span class="val" id="vN"></span></label><input type="range" id="wN" min="0" max="3" step="0.1"></div>
+        <div><label>Hors jours de fête · poids d'un soir <span class="val" id="vS"></span></label><input type="range" id="wS" min="0" max="3" step="0.1"></div>
+        <div><label>Hors jours de fête · poids d'un matin <span class="val" id="vM"></span></label><input type="range" id="wM" min="0" max="3" step="0.1"></div>
         <div><label>Malus « doublé » (Noël et Nouvel An travaillés la même saison) <span class="val" id="vDb"></span></label><input type="range" id="dB" min="0" max="1" step="0.1"><div class="hint">S'applique au ranking cumulé de la période glissante · 0 = simple somme</div></div>
         <div><label>Poids des jours de fête (ranking Semaines) <span class="val" id="vF"></span></label><input type="range" id="fB" min="2" max="10" step="1"><div class="hint">Mode « Fêtes ×N » : un jour de fête pèse N fois un jour ordinaire</div></div>
         <div><label>Mémoire des années passées <span class="val" id="vD"></span></label><input type="range" id="dec" min="0.5" max="1" step="0.05"><div class="hint">1,00 = toutes les années comptent pareil · 0,80 = une saison vieille de 3 ans pèse ~50 %</div></div>
@@ -430,6 +433,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <li><b>Projection selon la trame</b> : le théorique 2027 suit une trame de 7 lignes hebdomadaires (chaque ROA avance d'une ligne par semaine ; vérifié sur les 196 jours de décembre 2027). Elle est prolongée jour par jour pour 2028 et après, sans congés ni échanges.</li>
         <li><b>Au repos</b> sur un créneau = au planning mais pas en poste sur ce quart (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
         <li><b>Projection 2028 et au-delà</b> : décembre 2027 est pris tel que prévu au théorique ou tel que suggéré (au choix), puis chaque année suivante est simulée avec la suggestion de l'appli. L'équipe est supposée stable.</li>
+        <li><b>Coefficients par vacation</b> : chaque quart des 24, 25, 31/12 et 1er/01 a son propre poids (grille ci-dessus). Les poids « hors jours de fête » ne servent que pour les autres jours.</li>
         <li><b>Priorité</b> : chaque saison, charge = Σ (créneaux tenus × poids). On fait la moyenne sur les saisons de l'agent, pondérée par la mémoire, puis on la compare à la moyenne de l'équipe.</li>
       </ul>
     </div>
@@ -459,14 +463,15 @@ const STATUS={2020:'réalisé',2021:'réalisé',2022:'réalisé',2023:'réalisé
 for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
 
 const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fetes_'+k,JSON.stringify(v))}catch(e){}}};
+const GRID_DEF={'12-24':{M:.5,S:1.5,N:2},'12-25':{M:1.5,S:1,N:.8},'12-31':{M:.5,S:1.5,N:2},'01-01':{M:1.5,S:1,N:.8}};
 const S={
-  grp:'ROA', dbl:store.get('dbl',0.5), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  grp:'ROA', grid:store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))), dbl:store.get('dbl',0.5), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
   countJ:store.get('countJ',true), me:store.get('me',''), target:store.get('target',2027)
 };
-const save=()=>{store.set('dbl',S.dbl);store.set('fMode',S.fMode);store.set('fBoost',S.fBoost);store.set('mailDef',S.mailDef);store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
+const save=()=>{store.set('grid',S.grid);store.set('dbl',S.dbl);store.set('fMode',S.fMode);store.set('fBoost',S.fBoost);store.set('mailDef',S.mailDef);store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
 
 const yk=y=>y===2026?S.v2026:String(y);
 let VIRT={};
@@ -490,6 +495,8 @@ const has=c=>c!==null&&c!==undefined&&c!=='';
 const NEUTRE=['MAL','MAT','AT','AM','AMA','CMO','CLM','CLD','PAT','MP','ACC','MALADIE','MATERNITE','PATERNITE'];
 const isNeutre=c=>has(c)&&NEUTRE.includes(String(c).toUpperCase());
 const hasC=c=>has(c)&&!isNeutre(c);
+// Coefficients des 12 vacations de fête (jour × quart). Une « J » prend le coefficient du matin du jour.
+const wq=(day,code)=>{const k=code==='J'?'M':code;if(!['M','S','N'].includes(k))return 0;const g=S.grid&&S.grid[day];return g?g[k]:S.w[k]};
 const worked=(c,s)=>has(c)&&(s.codes.includes(c)||(S.countJ&&s.j&&c==='J'));
 const pct=x=>Math.round(x*100)+' %';
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
@@ -510,7 +517,7 @@ function stats(name, yrs){
     for(const s of SLOTS){
       const c=r.c[s.d]; if(!hasC(c)) continue; any=true;
       const p=per[s.id]; p.n++; p.wn+=w;
-      if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y); const v=S.w[s.kind]; sc+=v; if(s.ev==='noel')scN+=v; else scA+=v;}
+      if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y); const v=wq(s.d,s.kind); sc+=v; if(s.ev==='noel')scN+=v; else scA+=v;}
       else if(isRest(c,s)){p.off++; p.offYs.push(y); if(isConge(c)) p.cg++;}
     }
     if(any){seasons++; wsum+=w; bsum+=w*sc; noel+=w*scN; na+=w*scA;}
@@ -600,7 +607,7 @@ function weekBurden(n,yrs){
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M};
   let ws=0,bs=0,k=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,known=0;
-    WEEKS.forEach(w=>w.days(y).forEach(d=>{const c=r.c[d.k]; if(!hasC(c))return; known++; if(W[c]) sc+=W[c]*dayW(d.k);}));
+    WEEKS.forEach(w=>w.days(y).forEach(d=>{const c=r.c[d.k]; if(!hasC(c))return; known++; if(W[c]) sc+=(FETES.includes(d.k)?wq(d.k,c):W[c])*dayW(d.k);}));
     if(known<10) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc; k++});
   return {b:ws?bs/ws:0,seasons:k};
 }
@@ -671,7 +678,7 @@ function slBurdenEv(n,yrs,keys,ev){
   if(ev==='cum'&&!kN.length&&!kA.length) return slBurden(n,yrs,keys);
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
-    const part=ks=>{let sc=0,k=0,w=0;ks.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(W[c]){sc+=W[c];w++}});return {sc,k,w}};
+    const part=ks=>{let sc=0,k=0,w=0;ks.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(W[c]){sc+=wq(d,c);w++}});return {sc,k,w}};
     const N=part(kN), A=part(kA);
     let sc,k;
     if(ev==='noel'){sc=N.sc;k=N.k} else if(ev==='na'){sc=A.sc;k=A.k}
@@ -750,7 +757,7 @@ function renderSlide(){
       cal:CAL.slice(S.ws,S.we+1).map(d=>{if(one){const rr=yd(S.slYear)[r.n];const cc=rr&&rr.g==='ROA'?rr.c[d.k]:null;return has(cc)?cc:'—'}
         let w=0,k=0;yrs.forEach(y=>{const rr=yd(y)[r.n];if(!rr||rr.g!=='ROA')return;const cc=rr.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});return k?Math.round(w/k*100)+'%':'—'})}))};
   {const fk=slFeteKeys(keys);const nm={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
-   document.getElementById('slFm').innerHTML=`<div class="fmode"><span class="pill ${fk.length?'p-mid':''}" style="font-size:12.5px">${fk.length?`Rankings calculés uniquement sur les quarts tenus le${fk.length>1?'s':''} ${fk.map(k=>nm[k]).join(', ')} (matin, soir, nuit, journée) · cumulé : +${Math.round(S.dbl*100)} % les saisons avec Noël et Nouvel An travaillés`:'Pas de jour de fête dans la période : ranking sur tous les jours'}</span></div>`}
+   document.getElementById('slFm').innerHTML=`<div class="fmode"><span class="pill ${fk.length?'p-mid':''}" style="font-size:12.5px">${fk.length?`Rankings calculés uniquement sur les quarts tenus le${fk.length>1?'s':''} ${fk.map(k=>nm[k]).join(', ')} (matin, soir, nuit, journée), pondérés par vacation (réglables) · cumulé : +${Math.round(S.dbl*100)} % les saisons avec Noël et Nouvel An travaillés`:'Pas de jour de fête dans la période : ranking sur tous les jours'}</span></div>`}
   const T=document.getElementById('slT'); T.innerHTML=h;
   T.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{S.slSort=th.dataset.k;renderSlide()});
   T.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
@@ -897,7 +904,7 @@ function reportSlide(){
   return {r:'sl',title:'Période glissante · ROA MRS',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
     file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
     sections:fetesSections(L,n)||[main,cal],
-    note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé » (Noël et Nouvel An travaillés)`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
+    note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période, pondérés par vacation (24/12 M ${S.grid['12-24'].M} S ${S.grid['12-24'].S} N ${S.grid['12-24'].N} · 25/12 M ${S.grid['12-25'].M} S ${S.grid['12-25'].S} N ${S.grid['12-25'].N} · 31/12 M ${S.grid['12-31'].M} S ${S.grid['12-31'].S} N ${S.grid['12-31'].N} · 1er/01 M ${S.grid['01-01'].M} S ${S.grid['01-01'].S} N ${S.grid['01-01'].N}) ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé »`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
     text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking cumulé (1 = à épargner en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
 }
 function reportWeeks(){
@@ -1179,7 +1186,7 @@ function suggest(ms,hist){
   // recherche exhaustive : meilleure répartition des 4 créneaux de Noël et des 4 du Nouvel An
   const cost=(n,s)=>rateOf(n,s)*1.5+0.6*(st[n].burden/meanB)+0.3*(evOf(n,s)/(meanE[s.ev]||1));
   const perms=(slots)=>{const out=[];const rec=(i,used,arr,c)=>{if(i===slots.length){out.push({a:arr.slice(),c});return}
-    for(const n of ms){if(used.has(n))continue;used.add(n);arr.push(n);rec(i+1,used,arr,c+cost(n,slots[i])*S.w[slots[i].kind]);arr.pop();used.delete(n)}};
+    for(const n of ms){if(used.has(n))continue;used.add(n);arr.push(n);rec(i+1,used,arr,c+cost(n,slots[i])*wq(slots[i].d,slots[i].kind));arr.pop();used.delete(n)}};
     rec(0,new Set(),[],0);return out.sort((x,y)=>x.c-y.c).slice(0,80)};
   const sN=SLOTS.filter(s=>s.ev==='noel'), sA=SLOTS.filter(s=>s.ev==='na');
   const pN=perms(sN), pA=perms(sA);
@@ -1288,7 +1295,15 @@ function openAgent(n){
 function closeAgent(){document.getElementById('ov').classList.remove('on')}
 document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeAgent()};
 
+function renderGrid(){
+  const L={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
+  const t=document.getElementById('gridT');
+  t.innerHTML=`<thead><tr><th class="nm">Jour</th><th>Matin</th><th>Soir</th><th>Nuit</th></tr></thead><tbody>`+FETES.map(d=>`<tr><td class="nm">${L[d]}</td>${['M','S','N'].map(k=>`<td><input type="number" class="minput gin" data-d="${d}" data-k="${k}" min="0" max="5" step="0.1" value="${S.grid[d][k]}" style="width:76px;flex:none;text-align:center" aria-label="${L[d]} ${k}"></td>`).join('')}</tr>`).join('')+'</tbody>';
+  t.querySelectorAll('.gin').forEach(i=>i.onchange=()=>{const v=Math.max(0,Math.min(5,parseFloat(String(i.value).replace(',','.'))||0));S.grid[i.dataset.d][i.dataset.k]=v;i.value=v;save()});
+  document.getElementById('gridReset').onclick=()=>{S.grid=JSON.parse(JSON.stringify(GRID_DEF));save();renderGrid()};
+}
 function renderSet(){
+  renderGrid();
   [['wN','vN','N'],['wS','vS','S'],['wM','vM','M']].forEach(([i,v,k])=>{const el=document.getElementById(i);el.value=S.w[k];document.getElementById(v).textContent='×'+fmt(+S.w[k],1);el.oninput=()=>{S.w[k]=+el.value;save();render()}});
   {const b=document.getElementById('dB');b.value=S.dbl;document.getElementById('vDb').textContent='+'+Math.round(S.dbl*100)+' %';b.oninput=()=>{S.dbl=+b.value;save();render()}}
   {const f=document.getElementById('fB');f.value=S.fBoost;document.getElementById('vF').textContent='×'+S.fBoost;f.oninput=()=>{S.fBoost=+f.value;save();render()}}
