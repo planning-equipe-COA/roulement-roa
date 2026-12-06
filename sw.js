@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre depuis le cache (instantané, hors ligne),
 // puis vérifie en arrière-plan s'il existe une nouvelle version.
-const CACHE = 'fetes-roa-a661505c84';
+const CACHE = 'fetes-roa-0362572ec4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './jspdf.umd.min.js', './jspdf.plugin.autotable.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

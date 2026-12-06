@@ -702,7 +702,8 @@ function renderSlide(){
     days:CAL.slice(S.ws,S.we+1).map(c=>({k:c.k,lab:one?dly(c,S.slYear):dl(c)})),
     scope:one?`Saison ${S.slYear}${STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''}`:`Moyenne ${all[0]}–${all[all.length-1]} (${all.length} saisons)`,
     cols:cols.map(c=>({k:c.k,l:c.l})),
-    rows:[...rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>({n:r.n,rank:r.rank,seasons:r.a.seasons,days:r.a.days,
+    team:cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a.days});return de?nu/de:null}),nRank:L,
+    rows:rows.map(r=>({n:r.n,rank:r.rank,seasons:r.a.seasons,days:r.a.days,
       vals:cols.map(c=>r.a.days?c.f(r.a):null),perSeason:r.a.seasons?r.a.work/r.a.seasons:null,
       cal:CAL.slice(S.ws,S.we+1).map(d=>{if(one){const rr=yd(S.slYear)[r.n];const cc=rr&&rr.g==='ROA'?rr.c[d.k]:null;return has(cc)?cc:'—'}
         let w=0,k=0;yrs.forEach(y=>{const rr=yd(y)[r.n];if(!rr||rr.g!=='ROA')return;const cc=rr.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});return k?Math.round(w/k*100)+'%':'—'})}))};
@@ -800,6 +801,10 @@ const pc=v=>v==null?'—':Math.round(v*100)+' %';
 const pdfTxt=t=>String(t).replace(/→/g,'-').replace(/≥/g,'>=').replace(/×/g,'x').replace(/✓/g,'');
 const today=()=>{const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
 const CODEFILL={M:[214,232,250],S:[252,226,204],N:[226,219,252],J:[212,242,226]};
+const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*Math.max(0,Math.min(1,t))));
+const heatL=p=>p<.5?mixc([255,255,255],[214,202,255],p/.5):mixc([214,202,255],[255,170,170],(p-.5)/.5);
+const greenL=p=>mixc([255,255,255],[176,236,206],p);
+const TEAMFILL=[236,238,244];
 const rkFill=(r,n)=>!r?null:r<=2?[253,226,223]:r>n-2?[220,245,232]:[255,241,214];
 const pctFill=v=>{const m=/^(\d+) ?%$/.exec(String(v));if(!m)return null;const p=+m[1]/100;return [255-Math.round(55*p),255-Math.round(110*p),255-Math.round(50*p)]};
 
@@ -814,9 +819,14 @@ function shareUrl(r){
 }
 function reportSlide(){
   renderSlide(); const L=S.slLast; const n=L.rows.filter(r=>r.rank).length;
-  const main={h:'Ranking de la période',png:true,head:['Ranking','ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison'],
-    rows:L.rows.map(r=>[r.rank||'—',r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1)]),
-    fill:(ri,ci,v)=>ci===0?rkFill(L.rows[ri].rank,n):null};
+  const sc={work:v=>heatL(v),N:v=>heatL(v*2.5),S:v=>heatL(v*2.5),M:v=>heatL(v*2.5),J:v=>heatL(v*2.5),rest:v=>greenL(v),cg:()=>null};
+  const nc=L.cols.length, last=nc+3;
+  const main={h:'Tableau de la période (tel qu\'affiché dans l\'appli)',png:true,head:['ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison','Ranking'],
+    rows:[...L.rows.map(r=>[r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1),r.rank||'—']),
+      ['Équipe','',...L.team.map(pc),'','']],
+    fill:(ri,ci,v)=>{if(ri===L.rows.length)return TEAMFILL;const r=L.rows[ri];if(ci===last)return rkFill(r.rank,n);
+      if(ci>=2&&ci<2+nc){const val=r.vals[ci-2];return val==null?null:sc[L.cols[ci-2].k](val)}return null},
+    bold:(ri,ci)=>ci===0||ci===last||ri===L.rows.length};
   const cal={h:'Calendrier jour par jour',newPage:true,small:true,head:['ROA',...L.days.map(d=>d.lab.replace(/ 20\d\d$/,''))],rows:L.rows.map(r=>[r.n,...r.cal]),
     fill:(ri,ci,v)=>ci?CODEFILL[v]||pctFill(v):null,bold:(ri,ci)=>ci&&FETES.includes(L.days[ci-1].k)};
   return {r:'sl',title:'Période glissante · ROA MRS',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
@@ -829,9 +839,16 @@ function reportWeeks(){
   renderWeeks(); const yrs=selYears(), ms=members('ROA',yrs), WR=weekRanking(yrs,ms);
   const order=[...ms].sort((a,b)=>WR[a].rank-WR[b].rank);
   const cell=(a,f)=>a.n?f(a):'—';
-  const main={h:'Moyenne par saison (prorata)',png:true,head:['Ranking','ROA','Saisons','Noël · en poste /7','Noël · nuits','Noël · congés','Noël · sans poste','N. An · en poste /7','N. An · nuits','N. An · congés','N. An · sans poste'],
-    rows:order.map(n=>{const w=wstats(n,yrs);return [WR[n].rank,n,w.wn.n,...['wn','wa'].flatMap(k=>{const a=w[k];return [cell(a,a=>fmt(a.work/a.n,1)),cell(a,a=>fmt(a.N/a.n,1)),cell(a,a=>fmt(a.cg/a.n,1)),cell(a,a=>`${a.full}/${a.n}`)]})]}),
-    fill:(ri,ci)=>ci===0?rkFill(WR[order[ri]].rank,ms.length):null};
+  const WC=[{l:'en poste /7',f:a=>a.work/a.n,t:v=>fmt(v,1),c:v=>heatL(v/5)},{l:'nuits /7',f:a=>a.N/a.n,t:v=>fmt(v,1),c:v=>heatL(v/3)},
+    {l:'repos /7',f:a=>a.off/a.n,t:v=>fmt(v,1),c:v=>greenL(v/7)},{l:'dont congés',f:a=>a.cg/a.n,t:v=>fmt(v,1),c:()=>null},
+    {l:'sans poste',f:a=>a.full/a.n,t:(v,a)=>`${pc(v)} (${a.full}/${a.n})`,c:v=>greenL(v)}];
+  const WS=order.map(n=>wstats(n,yrs));
+  const teamW=['wn','wa'].flatMap(k=>WC.map((c,ci)=>{let nu=0,de=0;WS.forEach(w=>{const a=w[k];if(a.n){nu+=[a.work,a.N,a.off,a.cg,a.full][ci];de+=a.n}});const v=de?nu/de:null;return v==null?'—':ci===4?pc(v):fmt(v,1)}));
+  const main={h:'Moyenne par saison (prorata), telle qu\'affichée dans l\'appli',png:true,
+    head:['ROA','Saisons',...WC.map(c=>'Noël · '+c.l),...WC.map(c=>'N. An · '+c.l),'Ranking'],
+    rows:[...order.map((n,i)=>{const w=WS[i];return [n,w.wn.n,...['wn','wa'].flatMap(k=>{const a=w[k];return WC.map(c=>a.n?c.t(c.f(a),a):'—')}),WR[n].rank]}),['Moyenne équipe','',...teamW,'']],
+    fill:(ri,ci)=>{if(ri===order.length)return TEAMFILL;if(ci===12)return rkFill(WR[order[ri]].rank,ms.length);if(ci>=2&&ci<12){const k=ci<7?'wn':'wa',j=(ci-2)%5,a=WS[ri][k];return a.n?WC[j].c(WC[j].f(a)):null}return null},
+    bold:(ri,ci)=>ci===0||ci===12||ri===order.length,small:true};
   const Y=S.wkYear, d=yd(Y), names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
   const daySecs=WEEKS.map(w=>{const days=w.days(Y);return {h:`${w.label} ${Y} · jour par jour`,small:true,head:['ROA',...days.map((dd,i)=>`${JOURS[i]} ${dd.x.getDate()}`),'En poste'],
     rows:names.map(n=>{const cs=days.map(dd=>d[n].c[dd.k]);return [n,...cs.map(c=>has(c)?c:'—'),cs.filter(c=>SHIFT.includes(c)).length+'/7']}),
@@ -890,8 +907,8 @@ async function buildPdf(r){
           headStyles:{fillColor:[22,24,31],textColor:255,fontSize:sec.small?7.5:9},columnStyles:{0:{halign:'center'}},
           head:[idx.map(k=>pdfTxt(sec.head[k]))],body:sec.rows.map(row=>idx.map(k=>pdfTxt(row[k]))),
           didParseCell:d=>{if(d.section!=='body')return;const k=idx[d.column.index];const v=sec.rows[d.row.index][k];
-            if(typeof v==='string'&&isNaN(parseInt(v))&&k<=1&&d.column.index<=1&&!/\d/.test(v))d.cell.styles.fontStyle='bold';
-            const f=sec.fill&&sec.fill(d.row.index,k,v);if(f)d.cell.styles.fillColor=f;if(sec.bold&&sec.bold(d.row.index,k))d.cell.styles.fontStyle='bold'}});
+            const f=sec.fill&&sec.fill(d.row.index,k,v);if(f)d.cell.styles.fillColor=f;
+            if(sec.bold?sec.bold(d.row.index,k):k===0)d.cell.styles.fontStyle='bold'}});
         y=doc.lastAutoTable.finalY+8;
       }
     });
@@ -913,7 +930,7 @@ function reportHtml(R,r){
   const td='padding:6px 9px;border:1px solid #e3e6ee;font:13px Arial,sans-serif;text-align:center;vertical-align:top';
   return `<div style="font:14px Arial,sans-serif;color:#16181f"><h2 style="margin:0 0 4px;font-size:18px">${e(R.title)}</h2><div style="color:#5a6070;margin-bottom:12px">${e(R.sub)}</div>
   <table style="border-collapse:collapse"><tr>${sec.head.map(h=>`<th style="${td};background:#16181f;color:#fff">${e(h)}</th>`).join('')}</tr>`+
-  sec.rows.map((row,ri)=>`<tr>${row.map((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);return `<td style="${td}${f?`;background:rgb(${f.join(',')})`:''}${k<=1?';font-weight:bold':''}">${e(v).replace(/\n/g,'<br>')}</td>`}).join('')}</tr>`).join('')+
+  sec.rows.map((row,ri)=>`<tr>${row.map((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);return `<td style="${td}${f?`;background:rgb(${f.join(',')})`:''}${(sec.bold?sec.bold(ri,k):k===0)?';font-weight:bold':''}">${e(v).replace(/\n/g,'<br>')}</td>`}).join('')}</tr>`).join('')+
   `</table><p style="color:#5a6070;font-size:12px">${e(R.note)}</p><p><a href="${e(shareUrl(r))}">Ouvrir dans l'appli (même période, mêmes réglages)</a></p><p style="color:#5a6070;font-size:12px">PDF complet en pièce jointe · envoyé depuis Fêtes &amp; Rotation · ROA MRS</p></div>`;
 }
 async function sendPdfDirect(r,to){
@@ -960,7 +977,7 @@ async function exportPng(r){
   sec.rows.forEach((row,ri)=>{x=24;row.forEach((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);
       cx.fillStyle=f?`rgb(${f.join(',')})`:(ri%2?'#f7f8fb':'#ffffff');cx.fillRect(x,y,colW[k],rowH[ri]);
       cx.strokeStyle='#e3e6ee';cx.strokeRect(x+.5,y+.5,colW[k],rowH[ri]);
-      cx.fillStyle='#16181f';lines(v).forEach((t,li)=>{cx.font=`${li===0&&(k<=1)?700:500} ${li?11:fs}px ${F}`;cx.fillText(t,x+padX,y+padY+lh*(li+1)-4)});
+      cx.fillStyle='#16181f';const bb=sec.bold?sec.bold(ri,k):k===0;lines(v).forEach((t,li)=>{cx.font=`${li===0&&bb?700:500} ${li?11:fs}px ${F}`;cx.fillText(t,x+padX,y+padY+lh*(li+1)-4)});
       x+=colW[k]});y+=rowH[ri]});
   cx.fillStyle='#5a6070';cx.font=`500 11px ${F}`;cx.fillText(`Édité le ${today()} · ${APP_URL.replace('https://','')}`,24,y+28);
   cv.toBlob(b=>deliver(r,b,R.file+'.png'),'image/png');
