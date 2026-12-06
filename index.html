@@ -769,6 +769,9 @@ function renderPrint(){
 }
 /* ---------- exports de la période glissante ---------- */
 const CAN_FILE=/github\.io$|^localhost$/.test(location.hostname)||location.protocol==='file:';
+let DLNS=null; try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{}); }catch(e){}
+const canExport=()=>CAN_FILE||!!DLNS;
+const NOEXP="L'export de fichier n'est pas disponible dans cette fenêtre : ouvrez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou utilisez « Copier ».";
 const xmsg=t=>{const e=document.getElementById('xMsg');e.textContent=t;clearTimeout(xmsg.t);xmsg.t=setTimeout(()=>e.textContent='',6000)};
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function loadPdfLib(){
@@ -780,6 +783,9 @@ async function loadPdfLib(){
 }
 const fileStamp=()=>{const L=S.slLast;const a=L.days[0].k.replace('-',''),b=L.days[L.days.length-1].k.replace('-','');return `Periode_ROA_${a}-${b}_${L.one?S.slYear:'moyenne'}`};
 async function deliver(blob,name){
+  if(!CAN_FILE&&DLNS){try{const r=await DLNS.save({filename:name,data:blob});if(r.status==='saved')xmsg(`Fichier « ${name} » enregistré.`)}
+    catch(e){xmsg(e&&e.code==='declined'?'Enregistrement annulé.':e&&e.code==='rate_limited'?'Une demande est déjà ouverte, réessayez dans un instant.':e&&e.code==='host_unavailable'?'Cette appli ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur.':NOEXP)}
+    return}
   const f=new File([blob],name,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});xmsg('Fichier prêt : choisissez où l\'envoyer ou l\'enregistrer.');return}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
@@ -788,7 +794,7 @@ async function deliver(blob,name){
 const pc=v=>v==null?'—':Math.round(v*100)+' %';
 const pdfTxt=t=>String(t).replace(/→/g,'-').replace(/≥/g,'>=');
 async function exportPdf(){
-  if(!CAN_FILE){xmsg("L'export de fichier ne marche pas dans la fenêtre Claude : utilisez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou « Copier ».");return}
+  if(!canExport()){xmsg(NOEXP);return}
   const btn=document.getElementById('xPdf');btn.disabled=true;xmsg('Création du PDF…');
   try{
     await loadPdfLib(); const L=S.slLast; const {jsPDF}=window.jspdf;
@@ -826,7 +832,7 @@ async function exportPdf(){
   finally{btn.disabled=false}
 }
 function exportCsv(){
-  if(!CAN_FILE){xmsg("L'export de fichier ne marche pas dans la fenêtre Claude : utilisez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou « Copier ».");return}
+  if(!canExport()){xmsg(NOEXP);return}
   const L=S.slLast; const q=v=>`"${String(v).replace(/"/g,'""')}"`; const num=v=>v==null?'':String(Math.round(v*1000)/10).replace('.',',');
   const lines=[[`Période glissante ROA MRS`],[L.label],[L.scope],[],
     ['Ranking','ROA','Saisons',...L.cols.map(c=>c.l+' (%)'),'Jours en poste / saison'],
