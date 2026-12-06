@@ -423,7 +423,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
         <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
         <li>Le Jour de l'An 2024 vient du fichier de janvier 2024 (feuille « validé »), le fichier de décembre 2023 s'arrêtant au 31/12.</li>
-        <li>Un agent absent (CA, FE, maladie…) un jour de fête compte comme « non travaillé » cette année-là.</li>
+        <li>Un agent en <b>congé</b> (CA, FE, CH, RECUP…) un jour de fête compte comme « non travaillé » : il a eu ce jour en famille. En revanche, la <b>maladie, la maternité, l'accident</b> (codes MAL, MAT, AT…) sont <b>neutres</b> : ces jours ne comptent ni comme travaillés ni dans le prorata, pour ne pas pénaliser une absence subie.</li>
         <li>Les lignes « X (Y) » sont attribuées à X (la personne qui tient la ligne de Y). Les lignes mi-temps sont fusionnées avec la ligne principale de l'agent.</li>
         <li><b>Sanchez B.</b> = Sanchez Bartolomé (ROA), à ne pas confondre avec le Sanchez du bloc COA.</li>
         <li>Seul le premier bloc (ROA) est analysé. Une saison passée par un agent sur une ligne ROA compte (ex. Motch depuis 2021, Fleury sur la ligne de Motch en 2024).</li>
@@ -486,6 +486,10 @@ function trameYear(Y){
 }
 const yd=y=>VIRT[y]||DATA.years[yk(y)]||(y>=2028?trameYear(y):{});
 const has=c=>c!==null&&c!==undefined&&c!=='';
+// absences subies (maladie, maternité, accident…) : neutres, la journée n'est pas comptée du tout (ni travaillée, ni dans le prorata)
+const NEUTRE=['MAL','MAT','AT','AM','AMA','CMO','CLM','CLD','PAT','MP','ACC','MALADIE','MATERNITE','PATERNITE'];
+const isNeutre=c=>has(c)&&NEUTRE.includes(String(c).toUpperCase());
+const hasC=c=>has(c)&&!isNeutre(c);
 const worked=(c,s)=>has(c)&&(s.codes.includes(c)||(S.countJ&&s.j&&c==='J'));
 const pct=x=>Math.round(x*100)+' %';
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
@@ -504,7 +508,7 @@ function stats(name, yrs){
     const w=Math.pow(S.decay, ref-y);
     let sc=0, scN=0, scA=0, any=false;
     for(const s of SLOTS){
-      const c=r.c[s.d]; if(!has(c)) continue; any=true;
+      const c=r.c[s.d]; if(!hasC(c)) continue; any=true;
       const p=per[s.id]; p.n++; p.wn+=w;
       if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y); const v=S.w[s.kind]; sc+=v; if(s.ev==='noel')scN+=v; else scA+=v;}
       else if(isRest(c,s)){p.off++; p.offYs.push(y); if(isConge(c)) p.cg++;}
@@ -515,9 +519,9 @@ function stats(name, yrs){
   return {per, seasons, burden:b, noel:wsum?noel/wsum:0, na:wsum?na/wsum:0, totalK:SLOTS.reduce((a,s)=>a+per[s.id].k,0)};
 }
 const REPOS=['R','RF','RC','RCN','ATT','TN'];
-const isConge=c=>has(c)&&!REPOS.includes(c)&&!['M','S','N','J'].includes(c);
+const isConge=c=>has(c)&&!isNeutre(c)&&!REPOS.includes(c)&&!['M','S','N','J'].includes(c);
 // au repos sur un quart = au planning, pas en poste sur ce quart, et pas pris par une nuit qui démarre le soir même
-const isRest=(c,s)=>has(c)&&!worked(c,s)&&!(s.kind==='S'&&c==='N');
+const isRest=(c,s)=>has(c)&&!isNeutre(c)&&!worked(c,s)&&!(s.kind==='S'&&c==='N');
 function heatG(p){const a=[32,38,59],b=[31,120,96],c=[61,220,151];const mix=(x,y,t)=>x.map((v,i)=>Math.round(v+(y[i]-v)*t));return `rgb(${(p<.5?mix(a,b,p/.5):mix(b,c,(p-.5)/.5)).join(',')})`}
 function heat(p){ // p in [0,1]
   const a=[32,38,59], b=[107,75,214], c=[255,107,107];
@@ -581,7 +585,7 @@ function wstats(name,yrs){
   const o={};
   WEEKS.forEach(w=>{const a={n:0,work:0,N:0,off:0,cg:0,full:0,fullYs:[]};
     yrs.forEach(y=>{const r=yd(y)[name]; if(!r||r.g!=='ROA') return;
-      const cs=w.days(y).map(d=>r.c[d.k]).filter(has); if(cs.length<5) return;
+      const cs=w.days(y).map(d=>r.c[d.k]).filter(hasC); if(cs.length<5) return;
       a.n++; const wk=cs.filter(c=>SHIFT.includes(c)).length; a.work+=wk; a.N+=cs.filter(c=>c==='N').length;
       a.off+=cs.length-wk; a.cg+=cs.filter(isConge).length; if(wk===0){a.full++;a.fullYs.push(y)}});
     o[w.id]=a});
@@ -596,7 +600,7 @@ function weekBurden(n,yrs){
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M};
   let ws=0,bs=0,k=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,known=0;
-    WEEKS.forEach(w=>w.days(y).forEach(d=>{const c=r.c[d.k]; if(!has(c))return; known++; if(W[c]) sc+=W[c]*dayW(d.k);}));
+    WEEKS.forEach(w=>w.days(y).forEach(d=>{const c=r.c[d.k]; if(!hasC(c))return; known++; if(W[c]) sc+=W[c]*dayW(d.k);}));
     if(known<10) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc; k++});
   return {b:ws?bs/ws:0,seasons:k};
 }
@@ -653,7 +657,7 @@ const dly=(c,Y)=>{const yy=c.m===12?Y:Y+1;const x=new Date(yy,c.m-1,c.d);return 
 function slStats(n,yrs,keys){
   const a={days:0,work:0,N:0,S:0,M:0,J:0,rest:0,cg:0,seasons:0,fetes:0,fd:0};
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let any=false;
-    keys.forEach(k=>{const c=r.c[k]; if(!has(c)) return; any=true; a.days++; if(FETES.includes(k)) a.fd++;
+    keys.forEach(k=>{const c=r.c[k]; if(!hasC(c)) return; any=true; a.days++; if(FETES.includes(k)) a.fd++;
       if(SHIFT.includes(c)){a.work++; a[c]++; if(FETES.includes(k)) a.fetes++;} else if(isConge(c)) a.cg++; else a.rest++;});
     if(any) a.seasons++;});
   return a;
@@ -667,7 +671,7 @@ function slBurdenEv(n,yrs,keys,ev){
   if(ev==='cum'&&!kN.length&&!kA.length) return slBurden(n,yrs,keys);
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
-    const part=ks=>{let sc=0,k=0,w=0;ks.forEach(d=>{const c=r.c[d];if(!has(c))return;k++;if(W[c]){sc+=W[c];w++}});return {sc,k,w}};
+    const part=ks=>{let sc=0,k=0,w=0;ks.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(W[c]){sc+=W[c];w++}});return {sc,k,w}};
     const N=part(kN), A=part(kA);
     let sc,k;
     if(ev==='noel'){sc=N.sc;k=N.k} else if(ev==='na'){sc=A.sc;k=A.k}
@@ -682,7 +686,7 @@ function slBurden(n,yrs,keys){
   const fk=slFeteKeys(keys); if(fk.length) keys=fk;   // la période touche un jour de fête : seuls ces jours comptent
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,k=0;
-    keys.forEach(d=>{const c=r.c[d]; if(!has(c))return; k++; if(W[c]) sc+=W[c]});
+    keys.forEach(d=>{const c=r.c[d]; if(!hasC(c))return; k++; if(W[c]) sc+=W[c]});
     if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
   return ws?bs/ws:null;
 }
@@ -1126,7 +1130,7 @@ function renderSeason(){
   const names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
   names.forEach(n=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`;
     SLOTS.forEach((s,i)=>{const c=d[n].c[s.d]; let cls,txt;
-      if(!has(c)){cls='st-na';txt='—'} else if(worked(c,s)){cls='st-work';txt='En poste'} else if(isConge(c)){cls='st-cg';txt=c} else if(isRest(c,s)){cls='st-rest';txt='Repos'} else {cls='st-work';txt='Nuit'}
+      if(!has(c)){cls='st-na';txt='—'} else if(isNeutre(c)){cls='st-cg';txt=c+' (neutre)'} else if(worked(c,s)){cls='st-work';txt='En poste'} else if(isConge(c)){cls='st-cg';txt=c} else if(isRest(c,s)){cls='st-rest';txt='Repos'} else {cls='st-work';txt='Nuit'}
       h+=`<td class="${i===4?'sep':''}"><span class="st-cell ${cls}" title="code ${esc(c||'—')}">${esc(txt)}</span></td>`});
     h+='</tr>'});
   h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Au repos</td>`;
