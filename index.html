@@ -857,6 +857,27 @@ function shareUrl(r){
   if(r==='rot'){q.set('annee',String(S.target));q.set('futur',S.fut)}
   return APP_URL+'?'+q.toString();
 }
+/* Export centré sur les jours de fête : si la période contient le 24, 25, 31/12 ou 1er/01, seuls ces jours sont exportés */
+function fetesSections(L,n){
+  const fk=FETES.filter(k=>L.keys.includes(k)); if(!fk.length) return null;
+  const lab={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
+  const D=L.rows.map(r=>{let N=0,tot=0;const days=fk.map(k=>{let w=0,c=0;L.yrs.forEach(y=>{const x=yd(y)[r.n];if(!x||x.g!=='ROA')return;const cc=x.c[k];if(!has(cc))return;c++;if(SHIFT.includes(cc)){w++;tot++;if(cc==='N')N++}});return {w,c}});
+    let ss=0;L.yrs.forEach(y=>{const x=yd(y)[r.n];if(x&&x.g==='ROA'&&fk.some(k=>has(x.c[k])))ss++});
+    return {r,days,N,tot,ss}});
+  const last=2+fk.length+2;
+  const main={h:`Jours de fête de la période (${fk.map(k=>lab[k]).join(', ')}) · part des saisons en poste`,png:true,
+    head:['ROA','Saisons',...fk.map(k=>lab[k]),'Quarts de fête / saison','dont nuits','Ranking Noël','Ranking N. An','Ranking cumulé'],
+    rows:D.map(d=>[d.r.n,d.ss,...d.days.map(x=>x.c?`${pc(x.w/x.c)} (${x.w}/${x.c})`:'—'),d.ss?fmt(d.tot/d.ss,1):'—',d.N,
+      d.r.rankN||'—',d.r.rankA||'—',(d.r.rank||'—')+(d.r.dbl?`\n${d.r.dbl} doublé${d.r.dbl>1?'s':''}`:'')]),
+    fill:(ri,ci,v)=>{const d=D[ri];if(ci>=2&&ci<2+fk.length){const x=d.days[ci-2];return x.c?heatL(x.w/x.c):null}
+      if(ci>=last)return rkFill([d.r.rankN,d.r.rankA,d.r.rank][ci-last],n);return null},
+    bold:(ri,ci)=>ci===0||ci>=last};
+  // détail saison par saison, uniquement les jours de fête
+  const det={h:'Détail saison par saison (jours de fête uniquement)',newPage:true,small:true,head:['ROA','Saison',...fk.map(k=>lab[k])],
+    rows:L.rows.flatMap(r=>L.yrs.filter(y=>{const x=yd(y)[r.n];return x&&x.g==='ROA'}).map((y,i)=>[i?'':r.n,y+(STATUS[y]&&STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''),...fk.map(k=>{const c=yd(y)[r.n].c[k];return has(c)?c:'—'})])),
+    fill:(ri,ci,v)=>ci>=2?CODEFILL[v]||null:null,bold:(ri,ci)=>ci===0};
+  return [main,det];
+}
 function reportSlide(){
   renderSlide(); const L=S.slLast; const n=L.rows.filter(r=>r.rank).length;
   const sc={fetes:v=>heatL(v),work:v=>heatL(v),N:v=>heatL(v*2.5),S:v=>heatL(v*2.5),M:v=>heatL(v*2.5),J:v=>heatL(v*2.5),rest:v=>greenL(v),cg:()=>null};
@@ -871,7 +892,7 @@ function reportSlide(){
     fill:(ri,ci,v)=>ci?CODEFILL[v]||pctFill(v):null,bold:(ri,ci)=>ci&&FETES.includes(L.days[ci-1].k)};
   return {r:'sl',title:'Période glissante · ROA MRS',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
     file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
-    sections:[main,cal],
+    sections:fetesSections(L,n)||[main,cal],
     note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé » (Noël et Nouvel An travaillés)`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
     text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking cumulé (1 = à épargner en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
 }
