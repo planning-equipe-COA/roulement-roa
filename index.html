@@ -192,6 +192,12 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 .sheet-p .note{color:#5a6070;font-size:11.5px;margin-top:6px}
 @media(max-width:700px){.sheet-p{padding:16px;font-size:12.5px}.sheet-p .grid2p{grid-template-columns:1fr}.sheet-p .tw{overflow-x:auto}}
 @media print{html,body{background:#fff!important}.wrap>*:not(#t-prt),header,.bar,.tabs,.noprint,.foot{display:none!important}#t-prt{display:block!important}.wrap{padding:0;max-width:none}.sheet-p{border-radius:0;padding:0;margin:0}.sheet-p h2{break-after:avoid}.sheet-p table{break-inside:avoid}}
+.xbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.xl{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-right:4px}
+.xb{all:unset;cursor:pointer;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.xb:hover,.xb:focus-visible{border-color:var(--accent)}.xb b{font-size:14px}.xb small{font-size:11px;color:var(--tx2)}
+.xb[disabled]{opacity:.5;cursor:wait}
+.xmsg{font-size:13px;color:var(--accent2);margin-top:8px;min-height:1em}
 .foot{color:var(--tx3);font-size:12px;margin-top:22px;text-align:center}
 .hidden{display:none!important}
 </style>
@@ -298,6 +304,13 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div class="tblwrap"><table class="hm" id="slT"></table></div>
       <div class="legend"><span>Pourcentages = part des jours de la période · Ranking = charge sur la période (nuits plus lourdes, années récentes plus importantes), 1 = à épargner en premier · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+      <div class="xbar">
+        <span class="xl">Exporter cette période</span>
+        <button class="xb" id="xPdf"><b>PDF</b><small>tableau + calendrier</small></button>
+        <button class="xb" id="xCsv"><b>Excel</b><small>fichier CSV</small></button>
+        <button class="xb" id="xTxt"><b>Copier</b><small>résumé WhatsApp / mail</small></button>
+      </div>
+      <div class="xmsg" id="xMsg" role="status"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Vue calendrier</h2>
@@ -679,6 +692,14 @@ function renderSlide(){
     h+=`<td class="tot sep" style="font-size:13px">${a.seasons?fmt(a.work/a.seasons,1)+' en poste':'—'}</td><td class="sep">${rank?`<span class="pill ${rank<=2?'p-bad':rank>L-2?'p-good':'p-mid'}" style="font-size:14px;padding:5px 11px">${rank}</span>`:'—'}</td></tr>`});
   let tw=0,td=0; rows.forEach(r=>{tw+=r.a.work;td+=r.a.days});
   h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Équipe</td>${cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a.days});return `<td style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${de?pct(nu/de):'—'}</td>`}).join('')}<td class="sep"></td><td class="sep"></td></tr></tfoot>`;
+  S.slLast={label:document.getElementById('slLabel').textContent,sub:document.getElementById('slSub').textContent,one,yrs,keys,
+    days:CAL.slice(S.ws,S.we+1).map(c=>({k:c.k,lab:one?dly(c,S.slYear):dl(c)})),
+    scope:one?`Saison ${S.slYear}${STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''}`:`Moyenne ${all[0]}–${all[all.length-1]} (${all.length} saisons)`,
+    cols:cols.map(c=>({k:c.k,l:c.l})),
+    rows:[...rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>({n:r.n,rank:r.rank,seasons:r.a.seasons,days:r.a.days,
+      vals:cols.map(c=>r.a.days?c.f(r.a):null),perSeason:r.a.seasons?r.a.work/r.a.seasons:null,
+      cal:CAL.slice(S.ws,S.we+1).map(d=>{if(one){const rr=yd(S.slYear)[r.n];const cc=rr&&rr.g==='ROA'?rr.c[d.k]:null;return has(cc)?cc:'—'}
+        let w=0,k=0;yrs.forEach(y=>{const rr=yd(y)[r.n];if(!rr||rr.g!=='ROA')return;const cc=rr.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});return k?Math.round(w/k*100)+'%':'—'})}))};
   const T=document.getElementById('slT'); T.innerHTML=h;
   T.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{S.slSort=th.dataset.k;renderSlide()});
   T.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
@@ -745,6 +766,81 @@ function renderPrint(){
   [...ms].sort((a,b)=>WR[a].rank-WR[b].rank).forEach(n=>{const w=wstats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+WEEKS.map(wk=>{const a=w[wk.id];return a.n?`<td class="n">${fmt(a.work/a.n,1)} / 7</td><td class="n">${fmt(a.N/a.n,1)}</td><td class="n">${a.full}/${a.n}</td>`:'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}).join('')+`<td class="n"><span class="rk ${rc(WR[n].rank,ms.length)}">${WR[n].rank}</span></td></tr>`});
   h+=`</tbody></table></div><div class="note">Créneaux : veille = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
   document.getElementById('prtSheet').innerHTML=h;
+}
+/* ---------- exports de la période glissante ---------- */
+const CAN_FILE=/github\.io$|^localhost$/.test(location.hostname)||location.protocol==='file:';
+const xmsg=t=>{const e=document.getElementById('xMsg');e.textContent=t;clearTimeout(xmsg.t);xmsg.t=setTimeout(()=>e.textContent='',6000)};
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function loadPdfLib(){
+  if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable) return;
+  const local=CAN_FILE&&location.protocol!=='file:';
+  try{ if(local){await loadScript('jspdf.umd.min.js');await loadScript('jspdf.plugin.autotable.min.js');return} }catch(e){}
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+}
+const fileStamp=()=>{const L=S.slLast;const a=L.days[0].k.replace('-',''),b=L.days[L.days.length-1].k.replace('-','');return `Periode_ROA_${a}-${b}_${L.one?S.slYear:'moyenne'}`};
+async function deliver(blob,name){
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});xmsg('Fichier prêt : choisissez où l\'envoyer ou l\'enregistrer.');return}catch(e){if(e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  xmsg(`Fichier « ${name} » téléchargé.`);
+}
+const pc=v=>v==null?'—':Math.round(v*100)+' %';
+const pdfTxt=t=>String(t).replace(/→/g,'-').replace(/≥/g,'>=');
+async function exportPdf(){
+  if(!CAN_FILE){xmsg("L'export de fichier ne marche pas dans la fenêtre Claude : utilisez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou « Copier ».");return}
+  const btn=document.getElementById('xPdf');btn.disabled=true;xmsg('Création du PDF…');
+  try{
+    await loadPdfLib(); const L=S.slLast; const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}); const W=doc.internal.pageSize.getWidth();
+    const head=(t)=>{doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(22,24,31);doc.text(pdfTxt(t),14,16);
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,96,112);
+      doc.text(pdfTxt(`${L.label}  ·  ${L.days.length} jours  ·  ${L.scope}`),14,23);
+      const d=new Date();doc.text(`Édité le ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,W-14,16,{align:'right'})};
+    head('Période glissante · ROA MRS');
+    const rkCol=(r,n)=>r<=2?[253,226,223]:r>n-2?[220,245,232]:[255,241,214];
+    const n=L.rows.filter(r=>r.rank).length;
+    doc.autoTable({startY:29,theme:'grid',styles:{fontSize:10,cellPadding:2.2,halign:'center',lineColor:[220,223,230]},
+      headStyles:{fillColor:[22,24,31],textColor:255,fontStyle:'bold'},columnStyles:{1:{halign:'left',fontStyle:'bold'}},
+      head:[['Ranking','ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison']],
+      body:L.rows.map(r=>[r.rank||'—',r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1)]),
+      didParseCell:d=>{if(d.section==='body'&&d.column.index===0){const r=L.rows[d.row.index].rank;if(r){d.cell.styles.fillColor=rkCol(r,n);d.cell.styles.fontStyle='bold'}}}});
+    let y=doc.lastAutoTable.finalY+6; doc.setFontSize(8.5);doc.setTextColor(90,96,112);
+    doc.text(pdfTxt("Ranking : charge sur la période (nuit ×"+fmt(S.w.N,1)+", soir ×"+fmt(S.w.S,1)+", matin/journée ×"+fmt(S.w.M,1)+"), au prorata des saisons de chaque ROA ; 1 = le plus chargé, à épargner en premier. Pourcentages = part des jours de la période."),14,y,{maxWidth:W-28});
+    // calendrier
+    doc.addPage(); head('Période glissante · calendrier jour par jour');
+    const chunk=16; for(let i=0;i<L.days.length;i+=chunk){const ds=L.days.slice(i,i+chunk);
+      doc.autoTable({startY:i?doc.lastAutoTable.finalY+6:29,theme:'grid',styles:{fontSize:8.5,cellPadding:1.6,halign:'center',lineColor:[220,223,230]},
+        headStyles:{fillColor:[22,24,31],textColor:255,fontSize:7.5},columnStyles:{0:{halign:'left',fontStyle:'bold',cellWidth:28}},
+        head:[['ROA',...ds.map(d=>pdfTxt(d.lab).replace(/ 20\d\d$/,''))]],
+        body:L.rows.map(r=>[r.n,...r.cal.slice(i,i+chunk)]),
+        didParseCell:d=>{if(d.section!=='body'||!d.column.index)return;const v=String(d.cell.raw);
+          const C={M:[214,232,250],S:[252,226,204],N:[226,219,252],J:[212,242,226]};
+          if(C[v])d.cell.styles.fillColor=C[v];else if(/%$/.test(v)){const p=parseInt(v)/100;d.cell.styles.fillColor=[255-Math.round(70*p),255-Math.round(120*p),255-Math.round(60*p)]}
+          const day=L.days[i+d.column.index-1];if(day&&FETES.includes(day.k))d.cell.styles.fontStyle='bold'}});
+    }
+    y=doc.lastAutoTable.finalY+6;doc.setFontSize(8.5);doc.setTextColor(90,96,112);
+    doc.text(pdfTxt(L.one?'Codes : M matin · S soir · N nuit · J journée · TN retour de nuit · R/RF repos · CA/FE congés. Jours de fête en gras.':'Chaque case = part des saisons où le ROA était en poste ce jour-là. Jours de fête en gras.'),14,y);
+    await deliver(doc.output('blob'),fileStamp()+'.pdf');
+  }catch(e){xmsg('Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
+  finally{btn.disabled=false}
+}
+function exportCsv(){
+  if(!CAN_FILE){xmsg("L'export de fichier ne marche pas dans la fenêtre Claude : utilisez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou « Copier ».");return}
+  const L=S.slLast; const q=v=>`"${String(v).replace(/"/g,'""')}"`; const num=v=>v==null?'':String(Math.round(v*1000)/10).replace('.',',');
+  const lines=[[`Période glissante ROA MRS`],[L.label],[L.scope],[],
+    ['Ranking','ROA','Saisons',...L.cols.map(c=>c.l+' (%)'),'Jours en poste / saison'],
+    ...L.rows.map(r=>[r.rank||'',r.n,r.seasons,...r.vals.map(num),r.perSeason==null?'':String(Math.round(r.perSeason*10)/10).replace('.',',')]),
+    [],['Calendrier',...L.days.map(d=>d.lab)],...L.rows.map(r=>[r.n,...r.cal])];
+  const csv='﻿'+lines.map(l=>l.map(q).join(';')).join('\r\n');
+  deliver(new Blob([csv],{type:'text/csv;charset=utf-8'}),fileStamp()+'.csv');
+}
+async function exportTxt(){
+  const L=S.slLast;
+  const t=`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking (1 = à épargner en premier) :\n`+
+    L.rows.map(r=>`${r.rank||'—'}. ${r.n} · ${pc(r.vals[0])} en poste${r.vals[1]?' · '+pc(r.vals[1])+' de nuits':''}`).join('\n');
+  try{await navigator.clipboard.writeText(t);xmsg('Résumé copié : collez-le dans WhatsApp ou un mail.')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');xmsg('Résumé copié.')}catch(_){xmsg('Copie impossible ici.')}ta.remove()}
 }
 function renderSeason(){
   const sel=document.getElementById('seasonSel'); const yrs=selYears();
@@ -929,6 +1025,7 @@ function render(){
   document.getElementById('v2026').value=S.v2026;
   renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,set:renderSet})[S.tab]();
 }
+document.getElementById('xPdf').onclick=exportPdf;document.getElementById('xCsv').onclick=exportCsv;document.getElementById('xTxt').onclick=exportTxt;
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;renderStats()});
 document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;save();render()});
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
