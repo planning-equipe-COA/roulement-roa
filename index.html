@@ -215,6 +215,12 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 .xsel{font-size:14px;padding:8px}
 .fmode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--tx2)}
 .fmode .seg button{padding:7px 11px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:80;background:#1f8a63;color:#fff;font-weight:650;font-size:14px;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px #000a;transition:opacity .2s,transform .2s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.gin.mod{border-color:#ffc04d!important;background:#ffc04d1f!important;color:#ffd890!important}
+.gprev{margin-top:12px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:13px;color:var(--tx2)}
+.gprev b{color:var(--tx)}.gprev .chg{color:#ffd890;font-weight:700}
+.gstate{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
 .foot{color:var(--tx3);font-size:12px;margin-top:22px;text-align:center}
 .hidden{display:none!important}
 </style>
@@ -243,8 +249,8 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <span style="flex:1"></span>
     <span class="lbl">Version 2026</span>
     <select id="v2026">
-      <option value="2026">Quatre mi-temps (avec CA)</option>
-      <option value="2026p">Planifié « New TS ROA »</option>
+      <option value="2026">À jour, avec congés (recommandé)</option>
+      <option value="2026p">Ancienne version, sans congés</option>
     </select>
   </div>
 
@@ -411,7 +417,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="card">
       <h2>Réglages du calcul de priorité</h2>
       <div class="set">
-        <div style="grid-column:1/-1"><label>Coefficients des 12 vacations de fête</label>
+        <div style="grid-column:1/-1"><label>Coefficients des 12 vacations de fête <span id="gState"></span></label>
           <table class="hm" id="gridT" style="max-width:520px;min-width:0"></table>
           <div class="hint">Plus le coefficient est élevé, plus la vacation pèse dans les rankings et les priorités. Une journée « J » prend le coefficient du matin. <button class="mbtn alt" id="gridReset" style="display:inline-flex;min-height:32px;margin-left:6px">Valeurs par défaut</button></div></div>
         <div><label>Hors jours de fête · poids d'une nuit <span class="val" id="vN"></span></label><input type="range" id="wN" min="0" max="3" step="0.1"></div>
@@ -450,6 +456,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <div class="foot">Données extraites des 9 fichiers fournis · calculs faits dans la page, rien n'est envoyé.</div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -1303,20 +1310,33 @@ function openAgent(n){
 function closeAgent(){document.getElementById('ov').classList.remove('on')}
 document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeAgent()};
 
+let _tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2200)}
+let _prevOrder=null;
+function gridPreview(){
+  const yrs=selYears(), ms=members('ROA',yrs); const {rows}=ranking(yrs,ms); const order=rows.map(r=>r.n);
+  const was=_prevOrder; _prevOrder=order;
+  const custom=FETES.some(d=>['M','S','N'].some(k=>S.grid[d][k]!==GRID_DEF[d][k]));
+  document.getElementById('gState').innerHTML=custom?'<span class="gstate" style="background:#ffc04d22;color:#ffd890">Coefficients personnalisés</span>':'<span class="gstate" style="background:#3ddc9722;color:#7ff0bd">Valeurs par défaut</span>';
+  document.getElementById('gPrev').innerHTML='Classement des priorités avec ces coefficients (1 = à épargner en premier) :<br>'+
+    order.map((n,i)=>{const j=was?was.indexOf(n):i;const mv=was&&j!==i?` <span class="chg">${j>i?'▲':'▼'}${Math.abs(j-i)}</span>`:'';return `<b>${i+1}.</b> ${esc(n)}${mv}`}).join(' · ');
+}
 function renderGrid(){
   const L={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
   const t=document.getElementById('gridT');
   t.innerHTML=`<thead><tr><th class="nm">Jour</th><th>Matin</th><th>Soir</th><th>Nuit</th></tr></thead><tbody>`+FETES.map(d=>`<tr><td class="nm">${L[d]}</td>${['M','S','N'].map(k=>`<td><input type="number" class="minput gin" data-d="${d}" data-k="${k}" min="0" max="5" step="0.1" value="${S.grid[d][k]}" style="width:76px;flex:none;text-align:center" aria-label="${L[d]} ${k}"></td>`).join('')}</tr>`).join('')+'</tbody>';
-  t.querySelectorAll('.gin').forEach(i=>i.onchange=()=>{const v=Math.max(0,Math.min(5,parseFloat(String(i.value).replace(',','.'))||0));S.grid[i.dataset.d][i.dataset.k]=v;i.value=v;save()});
-  document.getElementById('gridReset').onclick=()=>{S.grid=JSON.parse(JSON.stringify(GRID_DEF));save();renderGrid()};
+  const mark=i=>i.classList.toggle('mod',S.grid[i.dataset.d][i.dataset.k]!==GRID_DEF[i.dataset.d][i.dataset.k]);
+  t.querySelectorAll('.gin').forEach(i=>{mark(i);i.onchange=()=>{const v=Math.max(0,Math.min(5,parseFloat(String(i.value).replace(',','.'))||0));S.grid[i.dataset.d][i.dataset.k]=v;i.value=v;save();mark(i);gridPreview();toast(`✓ ${L[i.dataset.d]} ${({M:'matin',S:'soir',N:'nuit'})[i.dataset.k]} = ${fmt(v,1)} · enregistré, rankings recalculés`)}});
+  document.getElementById('gridReset').onclick=()=>{S.grid=JSON.parse(JSON.stringify(GRID_DEF));save();renderGrid();gridPreview();toast('✓ Valeurs par défaut rétablies · rankings recalculés')};
+  if(!document.getElementById('gPrev')){t.insertAdjacentHTML('afterend','<div class="gprev" id="gPrev"></div>')}
+  _prevOrder=null; gridPreview();
 }
 function renderSet(){
   renderGrid();
-  [['wN','vN','N'],['wS','vS','S'],['wM','vM','M']].forEach(([i,v,k])=>{const el=document.getElementById(i);el.value=S.w[k];document.getElementById(v).textContent='×'+fmt(+S.w[k],1);el.oninput=()=>{S.w[k]=+el.value;save();render()}});
-  {const b=document.getElementById('dB');b.value=S.dbl;document.getElementById('vDb').textContent='+'+Math.round(S.dbl*100)+' %';b.oninput=()=>{S.dbl=+b.value;save();render()}}
-  {const f=document.getElementById('fB');f.value=S.fBoost;document.getElementById('vF').textContent='×'+S.fBoost;f.oninput=()=>{S.fBoost=+f.value;save();render()}}
-  const d=document.getElementById('dec'); d.value=S.decay; document.getElementById('vD').textContent=fmt(S.decay); d.oninput=()=>{S.decay=+d.value;save();render()};
-  const cj=document.getElementById('cJ'); cj.checked=S.countJ; cj.onchange=()=>{S.countJ=cj.checked;save();render()};
+  [['wN','vN','N'],['wS','vS','S'],['wM','vM','M']].forEach(([i,v,k])=>{const el=document.getElementById(i);el.value=S.w[k];document.getElementById(v).textContent='×'+fmt(+S.w[k],1);el.oninput=()=>{S.w[k]=+el.value;save();render()};el.onchange=()=>toast('✓ Réglage enregistré · rankings recalculés')});
+  {const b=document.getElementById('dB');b.value=S.dbl;document.getElementById('vDb').textContent='+'+Math.round(S.dbl*100)+' %';b.oninput=()=>{S.dbl=+b.value;save();render()};b.onchange=()=>toast('✓ Malus doublé : +'+Math.round(S.dbl*100)+' % · enregistré')}
+  {const f=document.getElementById('fB');f.value=S.fBoost;document.getElementById('vF').textContent='×'+S.fBoost;f.oninput=()=>{S.fBoost=+f.value;save();render()};f.onchange=()=>toast('✓ Poids des jours de fête : ×'+S.fBoost+' · enregistré')}
+  const d=document.getElementById('dec'); d.value=S.decay; document.getElementById('vD').textContent=fmt(S.decay); d.oninput=()=>{S.decay=+d.value;save();render()};d.onchange=()=>toast('✓ Mémoire des années : '+fmt(S.decay)+' · enregistré');
+  const cj=document.getElementById('cJ'); cj.checked=S.countJ; cj.onchange=()=>{S.countJ=cj.checked;save();render();toast(S.countJ?'✓ Les journées J comptent comme un matin':'✓ Les journées J ne comptent plus')};
   const all=new Set(); Object.values(DATA.years).forEach(y=>Object.keys(y).forEach(n=>all.add(n)));
 
 }
@@ -1336,7 +1356,7 @@ buildXbars();
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;renderStats()});
 document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;save();render()});
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});
-document.getElementById('v2026').onchange=e=>{S.v2026=e.target.value;save();render()};
+document.getElementById('v2026').onchange=e=>{S.v2026=e.target.value;save();render();toast(S.v2026==='2026'?'✓ 2026 : version à jour, avec congés':'2026 : ancienne version, sans congés')};
 applyUrl();
 render();
 </script>
