@@ -198,6 +198,12 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 .xb:hover,.xb:focus-visible{border-color:var(--accent)}.xb b{font-size:14px}.xb small{font-size:11px;color:var(--tx2)}
 .xb[disabled]{opacity:.5;cursor:wait}
 .xmsg{font-size:13px;color:var(--accent2);margin-top:8px;min-height:1em}
+.mailp{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.mailp.on{display:flex}.mailp label{font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.minput{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;min-width:0;flex:1 1 240px}
+.mbtn{all:unset;cursor:pointer;min-height:40px;padding:0 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:650;font-size:14px;display:flex;align-items:center}
+.mbtn.alt{background:#ffffff12;color:var(--tx)}
+.xsel{font-size:14px;padding:8px}
 .foot{color:var(--tx3);font-size:12px;margin-top:22px;text-align:center}
 .hidden{display:none!important}
 </style>
@@ -277,6 +283,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div class="hint">M matin · S soir · N nuit · J journée · TN retour de nuit · R/RF repos · CA/FE congés. Les jours de fête sont encadrés.</div>
       <div id="wkDays"></div>
+      <div class="xwrap" data-r="wk" data-l="Exporter les semaines"></div>
     </div>
   </section>
 
@@ -304,13 +311,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div class="tblwrap"><table class="hm" id="slT"></table></div>
       <div class="legend"><span>Pourcentages = part des jours de la période · Ranking = charge sur la période (nuits plus lourdes, années récentes plus importantes), 1 = à épargner en premier · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
-      <div class="xbar">
-        <span class="xl">Exporter cette période</span>
-        <button class="xb" id="xPdf"><b>PDF</b><small>tableau + calendrier</small></button>
-        <button class="xb" id="xCsv"><b>Excel</b><small>fichier CSV</small></button>
-        <button class="xb" id="xTxt"><b>Copier</b><small>résumé WhatsApp / mail</small></button>
-      </div>
-      <div class="xmsg" id="xMsg" role="status"></div>
+      <div class="xwrap" data-r="sl" data-l="Exporter cette période"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Vue calendrier</h2>
@@ -331,6 +332,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       <div class="bfly" id="cmpWk"></div>
       <h3 class="h3">Saison par saison</h3>
       <div class="tblwrap"><table class="hm" id="cmpT"></table></div>
+      <div class="xwrap" data-r="cmp" data-l="Exporter la comparaison"></div>
     </div>
   </section>
 
@@ -388,6 +390,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       <div class="hint">Un agent <b>suggéré</b> par créneau : l'appli teste toutes les répartitions possibles et garde la plus équitable (jamais deux créneaux du même événement pour un agent ; s'il faut doubler, c'est le moins chargé qui double). Puis 2 alternatives.</div>
       <div class="legend" id="audLegend" style="margin-top:8px"><span>Planning théorique 2027 comparé à l'ordre :</span><span class="pill p-good">bon tiers</span><span class="pill p-mid">milieu</span><span class="pill p-bad">devrait être épargné</span></div>
       <div class="slots" id="slots"></div>
+      <div class="xwrap" data-r="rot" data-l="Exporter les priorités"></div>
     </div>
   </section>
 
@@ -401,6 +404,8 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <div><label>Mémoire des années passées <span class="val" id="vD"></span></label><input type="range" id="dec" min="0.5" max="1" step="0.05"><div class="hint">1,00 = toutes les années comptent pareil · 0,80 = une saison vieille de 3 ans pèse ~50 %</div></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--tx2)">Adresse mail par défaut pour les envois
+          <input type="email" id="mailDef" class="minput" placeholder="prenom.nom@exemple.fr" autocomplete="email"></label>
         <label class="tog"><input type="checkbox" id="cJ"> Compter une « J » (journée) le 25/12 ou le 01/01 comme un matin travaillé</label>
       </div>
     </div>
@@ -448,13 +453,13 @@ for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
 
 const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fetes_'+k,JSON.stringify(v))}catch(e){}}};
 const S={
-  grp:'ROA', fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  grp:'ROA', mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
   countJ:store.get('countJ',true), me:store.get('me',''), target:store.get('target',2027)
 };
-const save=()=>{store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
+const save=()=>{store.set('mailDef',S.mailDef);store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
 
 const yk=y=>y===2026?S.v2026:String(y);
 let VIRT={};
@@ -767,86 +772,234 @@ function renderPrint(){
   h+=`</tbody></table></div><div class="note">Créneaux : veille = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
   document.getElementById('prtSheet').innerHTML=h;
 }
-/* ---------- exports de la période glissante ---------- */
+/* ---------- exports (tous onglets) ---------- */
+const APP_URL='https://planning-equipe-coa.github.io/roulement-roa/';
 const CAN_FILE=/github\.io$|^localhost$/.test(location.hostname)||location.protocol==='file:';
 let DLNS=null; try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{}); }catch(e){}
 const canExport=()=>CAN_FILE||!!DLNS;
 const NOEXP="L'export de fichier n'est pas disponible dans cette fenêtre : ouvrez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou utilisez « Copier ».";
-const xmsg=t=>{const e=document.getElementById('xMsg');e.textContent=t;clearTimeout(xmsg.t);xmsg.t=setTimeout(()=>e.textContent='',6000)};
+const xmsg=(r,t)=>{const e=document.querySelector(`.xwrap[data-r="${r}"] .xmsg`);if(!e)return;e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',7000)};
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function loadPdfLib(){
   if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable) return;
-  const local=CAN_FILE&&location.protocol!=='file:';
-  try{ if(local){await loadScript('jspdf.umd.min.js');await loadScript('jspdf.plugin.autotable.min.js');return} }catch(e){}
+  try{ if(CAN_FILE&&location.protocol!=='file:'){await loadScript('jspdf.umd.min.js');await loadScript('jspdf.plugin.autotable.min.js');return} }catch(e){}
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
 }
-const fileStamp=()=>{const L=S.slLast;const a=L.days[0].k.replace('-',''),b=L.days[L.days.length-1].k.replace('-','');return `Periode_ROA_${a}-${b}_${L.one?S.slYear:'moyenne'}`};
-async function deliver(blob,name){
-  if(!CAN_FILE&&DLNS){try{const r=await DLNS.save({filename:name,data:blob});if(r.status==='saved')xmsg(`Fichier « ${name} » enregistré.`)}
-    catch(e){xmsg(e&&e.code==='declined'?'Enregistrement annulé.':e&&e.code==='rate_limited'?'Une demande est déjà ouverte, réessayez dans un instant.':e&&e.code==='host_unavailable'?'Cette appli ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur.':NOEXP)}
+async function deliver(r,blob,name){
+  if(!CAN_FILE&&DLNS){try{const x=await DLNS.save({filename:name,data:blob});if(x.status==='saved')xmsg(r,`Fichier « ${name} » enregistré.`)}
+    catch(e){xmsg(r,e&&e.code==='declined'?'Enregistrement annulé.':e&&e.code==='rate_limited'?'Une demande est déjà ouverte, réessayez dans un instant.':e&&e.code==='host_unavailable'?'Cette appli ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur.':NOEXP)}
     return}
   const f=new File([blob],name,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});xmsg('Fichier prêt : choisissez où l\'envoyer ou l\'enregistrer.');return}catch(e){if(e.name==='AbortError')return}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});xmsg(r,'Fichier prêt : choisissez où l\'envoyer ou l\'enregistrer.');return}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  xmsg(`Fichier « ${name} » téléchargé.`);
+  xmsg(r,`Fichier « ${name} » téléchargé.`);
 }
 const pc=v=>v==null?'—':Math.round(v*100)+' %';
-const pdfTxt=t=>String(t).replace(/→/g,'-').replace(/≥/g,'>=');
-async function exportPdf(){
-  if(!canExport()){xmsg(NOEXP);return}
-  const btn=document.getElementById('xPdf');btn.disabled=true;xmsg('Création du PDF…');
-  try{
-    await loadPdfLib(); const L=S.slLast; const {jsPDF}=window.jspdf;
+const pdfTxt=t=>String(t).replace(/→/g,'-').replace(/≥/g,'>=').replace(/×/g,'x').replace(/✓/g,'');
+const today=()=>{const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
+const CODEFILL={M:[214,232,250],S:[252,226,204],N:[226,219,252],J:[212,242,226]};
+const rkFill=(r,n)=>!r?null:r<=2?[253,226,223]:r>n-2?[220,245,232]:[255,241,214];
+const pctFill=v=>{const m=/^(\d+) ?%$/.exec(String(v));if(!m)return null;const p=+m[1]/100;return [255-Math.round(55*p),255-Math.round(110*p),255-Math.round(50*p)]};
+
+/* Un « rapport » = titre + sous-titre + sections de tableau ; chaque export (PDF, CSV, PNG, texte, mail) en est tiré */
+function shareUrl(r){
+  const q=new URLSearchParams({onglet:r});
+  if(r==='sl'){q.set('de',CAL[S.ws].k);q.set('a',CAL[S.we].k);q.set('saison',String(S.slYear))}
+  if(r==='wk') q.set('saison',String(S.wkYear));
+  if(r==='cmp'){q.set('a1',S.cA);q.set('a2',S.cB)}
+  if(r==='rot'){q.set('annee',String(S.target));q.set('futur',S.fut)}
+  return APP_URL+'?'+q.toString();
+}
+function reportSlide(){
+  renderSlide(); const L=S.slLast; const n=L.rows.filter(r=>r.rank).length;
+  const main={h:'Ranking de la période',png:true,head:['Ranking','ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison'],
+    rows:L.rows.map(r=>[r.rank||'—',r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1)]),
+    fill:(ri,ci,v)=>ci===0?rkFill(L.rows[ri].rank,n):null};
+  const cal={h:'Calendrier jour par jour',newPage:true,small:true,head:['ROA',...L.days.map(d=>d.lab.replace(/ 20\d\d$/,''))],rows:L.rows.map(r=>[r.n,...r.cal]),
+    fill:(ri,ci,v)=>ci?CODEFILL[v]||pctFill(v):null,bold:(ri,ci)=>ci&&FETES.includes(L.days[ci-1].k)};
+  return {r:'sl',title:'Période glissante · ROA MRS',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
+    file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
+    sections:[main,cal],
+    note:`Ranking : charge sur la période (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
+    text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking (1 = à épargner en premier) :\n`+L.rows.map(r=>`${r.rank||'—'}. ${r.n} · ${pc(r.vals[0])} en poste${r.vals[1]?' · '+pc(r.vals[1])+' de nuits':''}`).join('\n')};
+}
+function reportWeeks(){
+  renderWeeks(); const yrs=selYears(), ms=members('ROA',yrs), WR=weekRanking(yrs,ms);
+  const order=[...ms].sort((a,b)=>WR[a].rank-WR[b].rank);
+  const cell=(a,f)=>a.n?f(a):'—';
+  const main={h:'Moyenne par saison (prorata)',png:true,head:['Ranking','ROA','Saisons','Noël · en poste /7','Noël · nuits','Noël · congés','Noël · sans poste','N. An · en poste /7','N. An · nuits','N. An · congés','N. An · sans poste'],
+    rows:order.map(n=>{const w=wstats(n,yrs);return [WR[n].rank,n,w.wn.n,...['wn','wa'].flatMap(k=>{const a=w[k];return [cell(a,a=>fmt(a.work/a.n,1)),cell(a,a=>fmt(a.N/a.n,1)),cell(a,a=>fmt(a.cg/a.n,1)),cell(a,a=>`${a.full}/${a.n}`)]})]}),
+    fill:(ri,ci)=>ci===0?rkFill(WR[order[ri]].rank,ms.length):null};
+  const Y=S.wkYear, d=yd(Y), names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  const daySecs=WEEKS.map(w=>{const days=w.days(Y);return {h:`${w.label} ${Y} · jour par jour`,small:true,head:['ROA',...days.map((dd,i)=>`${JOURS[i]} ${dd.x.getDate()}`),'En poste'],
+    rows:names.map(n=>{const cs=days.map(dd=>d[n].c[dd.k]);return [n,...cs.map(c=>has(c)?c:'—'),cs.filter(c=>SHIFT.includes(c)).length+'/7']}),
+    fill:(ri,ci,v)=>CODEFILL[v]||null,bold:(ri,ci)=>ci>0&&ci<8&&FETES.includes(days[ci-1].k)}});
+  daySecs[0].newPage=true;
+  return {r:'wk',title:'Semaines de Noël et du Nouvel An · ROA MRS',sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · détail : décembre ${Y}`,file:`Semaines_ROA_${yrs[0]}-${yrs[yrs.length-1]}`,
+    sections:[main,...daySecs],note:'Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines, 1 = à épargner en premier.',
+    text:`Semaines de Noël et du Nouvel An · ROA\nSaisons ${yrs[0]}–${yrs[yrs.length-1]}\n\nRanking (1 = à épargner en premier) :\n`+order.map(n=>{const w=wstats(n,yrs);return `${WR[n].rank}. ${n} · Noël ${w.wn.n?fmt(w.wn.work/w.wn.n,1):'—'} j · N. An ${w.wa.n?fmt(w.wa.work/w.wa.n,1):'—'} j`}).join('\n')};
+}
+function reportCmp(){
+  renderCmp(); const yrs=selYears(), A=S.cA, B=S.cB, sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
+  const {rows}=ranking(yrs,members('ROA',yrs)); const rk=n=>rows.findIndex(r=>r.n===n)+1;
+  const sl={h:'Créneaux de fête tenus (part des saisons)',png:true,head:['',A,B],
+    rows:[['Rang de priorité',`${rk(A)} / ${rows.length}`,`${rk(B)} / ${rows.length}`],['Créneaux de fête',`${sA.totalK} en ${sA.seasons} s.`,`${sB.totalK} en ${sB.seasons} s.`],
+      ...SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return [FULL[s.id],a.n?`${pc(a.k/a.n)} (${a.k}/${a.n})`:'—',b.n?`${pc(b.k/b.n)} (${b.k}/${b.n})`:'—']}),
+      ...WEEKS.flatMap(w=>{const a=wA[w.id],b=wB[w.id];return [[`${w.label} · jours en poste`,a.n?fmt(a.work/a.n,1):'—',b.n?fmt(b.work/b.n,1):'—'],[`${w.label} · sans poste`,a.n?`${a.full}/${a.n}`:'—',b.n?`${b.full}/${b.n}`:'—']]})]};
+  const hist={h:'Saison par saison',head:['Saison',...['24/12','25/12','31/12','01/01'].map(x=>A.split(' ')[0]+' '+x),...['24/12','25/12','31/12','01/01'].map(x=>B.split(' ')[0]+' '+x)],small:true,
+    rows:YEARS.filter(y=>S.years.has(y)).filter(y=>(yd(y)[A]||{}).g==='ROA'||(yd(y)[B]||{}).g==='ROA').map(y=>[y,...[A,B].flatMap(n=>{const r=yd(y)[n];return DATES.map(d=>r&&r.g==='ROA'&&has(r.c[d])?r.c[d]:'—')})]),
+    fill:(ri,ci,v)=>CODEFILL[v]||null};
+  return {r:'cmp',title:`Comparaison ROA · ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
+    sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, à épargner en premier.',
+    text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nCréneaux de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
+}
+function rotAssign(P,T,n){const o=P.out[T];
+  const plan=S.fut==='trame'?o.plan:(T===2027&&S.base==='theo'?DATA.years['2027']:null);
+  return SLOTS.filter(s=>plan?(plan[n]&&worked(plan[n].c[s.d],s)):o.sug.pick[s.id]===n)}
+function reportRot(){
+  renderRot(); const P=project(S.horizon), Y=Object.keys(P.out).map(Number), L=P.ms.length;
+  const src=S.fut==='trame'?'selon la trame 2027':'selon la suggestion équitable';
+  const tab={h:`Ordre de priorité de repos par année (${src})`,png:true,small:Y.length>7,head:['ROA',...Y.map(String)],
+    rows:P.ms.map(n=>[n,...Y.map(y=>{const r=P.out[y].rows.findIndex(x=>x.n===n)+1;const sl=rotAssign(P,y,n).map(s=>SHORT[s.id]);return `${r}\n${sl.length?sl.join('\n'):'repos'}`})]),
+    fill:(ri,ci,v)=>ci?rkFill(parseInt(v),L):null};
+  const T=S.target, o=P.out[T];
+  const det={h:`Détail · décembre ${T}`,head:['Rang','ROA','Créneau(x)','Indice'],
+    rows:o.rows.map((r,i)=>[i+1,r.n,rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'Repos',fmt(r.idx)]),fill:(ri,ci)=>ci===0?rkFill(ri+1,L):null};
+  return {r:'rot',title:'Fêtes de fin d\'année · priorités ROA',sub:`Années ${Y[0]}–${Y[Y.length-1]} · ${src} · historique ${selYears()[0]}–2026`,file:`Priorites_ROA_${Y[0]}-${Y[Y.length-1]}_${S.fut}`,
+    sections:[tab,det],note:'Rang : 1 = le plus chargé à l\'entrée de la saison, à épargner en premier. Projection : équipe supposée stable, sans congés ni échanges.',
+    text:`Priorités ROA · décembre ${T} (${src})\n`+o.rows.map((r,i)=>`${i+1}. ${r.n} → ${rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'repos'}`).join('\n')};
+}
+const REPORTS={sl:reportSlide,wk:reportWeeks,cmp:reportCmp,rot:reportRot};
+
+async function exportPdf(r){
+  if(!canExport()){xmsg(r,NOEXP);return} xmsg(r,'Création du PDF…');
+  try{ await loadPdfLib(); const R=REPORTS[r](); const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}); const W=doc.internal.pageSize.getWidth();
-    const head=(t)=>{doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(22,24,31);doc.text(pdfTxt(t),14,16);
-      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,96,112);
-      doc.text(pdfTxt(`${L.label}  ·  ${L.days.length} jours  ·  ${L.scope}`),14,23);
-      const d=new Date();doc.text(`Édité le ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,W-14,16,{align:'right'})};
-    head('Période glissante · ROA MRS');
-    const rkCol=(r,n)=>r<=2?[253,226,223]:r>n-2?[220,245,232]:[255,241,214];
-    const n=L.rows.filter(r=>r.rank).length;
-    doc.autoTable({startY:29,theme:'grid',styles:{fontSize:10,cellPadding:2.2,halign:'center',lineColor:[220,223,230]},
-      headStyles:{fillColor:[22,24,31],textColor:255,fontStyle:'bold'},columnStyles:{1:{halign:'left',fontStyle:'bold'}},
-      head:[['Ranking','ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison']],
-      body:L.rows.map(r=>[r.rank||'—',r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1)]),
-      didParseCell:d=>{if(d.section==='body'&&d.column.index===0){const r=L.rows[d.row.index].rank;if(r){d.cell.styles.fillColor=rkCol(r,n);d.cell.styles.fontStyle='bold'}}}});
-    let y=doc.lastAutoTable.finalY+6; doc.setFontSize(8.5);doc.setTextColor(90,96,112);
-    doc.text(pdfTxt("Ranking : charge sur la période (nuit ×"+fmt(S.w.N,1)+", soir ×"+fmt(S.w.S,1)+", matin/journée ×"+fmt(S.w.M,1)+"), au prorata des saisons de chaque ROA ; 1 = le plus chargé, à épargner en premier. Pourcentages = part des jours de la période."),14,y,{maxWidth:W-28});
-    // calendrier
-    doc.addPage(); head('Période glissante · calendrier jour par jour');
-    const chunk=16; for(let i=0;i<L.days.length;i+=chunk){const ds=L.days.slice(i,i+chunk);
-      doc.autoTable({startY:i?doc.lastAutoTable.finalY+6:29,theme:'grid',styles:{fontSize:8.5,cellPadding:1.6,halign:'center',lineColor:[220,223,230]},
-        headStyles:{fillColor:[22,24,31],textColor:255,fontSize:7.5},columnStyles:{0:{halign:'left',fontStyle:'bold',cellWidth:28}},
-        head:[['ROA',...ds.map(d=>pdfTxt(d.lab).replace(/ 20\d\d$/,''))]],
-        body:L.rows.map(r=>[r.n,...r.cal.slice(i,i+chunk)]),
-        didParseCell:d=>{if(d.section!=='body'||!d.column.index)return;const v=String(d.cell.raw);
-          const C={M:[214,232,250],S:[252,226,204],N:[226,219,252],J:[212,242,226]};
-          if(C[v])d.cell.styles.fillColor=C[v];else if(/%$/.test(v)){const p=parseInt(v)/100;d.cell.styles.fillColor=[255-Math.round(70*p),255-Math.round(120*p),255-Math.round(60*p)]}
-          const day=L.days[i+d.column.index-1];if(day&&FETES.includes(day.k))d.cell.styles.fontStyle='bold'}});
-    }
-    y=doc.lastAutoTable.finalY+6;doc.setFontSize(8.5);doc.setTextColor(90,96,112);
-    doc.text(pdfTxt(L.one?'Codes : M matin · S soir · N nuit · J journée · TN retour de nuit · R/RF repos · CA/FE congés. Jours de fête en gras.':'Chaque case = part des saisons où le ROA était en poste ce jour-là. Jours de fête en gras.'),14,y);
-    await deliver(doc.output('blob'),fileStamp()+'.pdf');
-  }catch(e){xmsg('Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
-  finally{btn.disabled=false}
+    const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(22,24,31);doc.text(pdfTxt(R.title),14,16);
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,96,112);doc.text(pdfTxt(R.sub),14,23);doc.text('Édité le '+today(),W-14,16,{align:'right'})};
+    head(); let y=29;
+    R.sections.forEach((sec,si)=>{
+      if(sec.newPage&&si){doc.addPage();head();y=29}
+      const chunk=sec.head.length>19?16:sec.head.length;
+      for(let c0=1;c0<sec.head.length;c0+=chunk){
+        const idx=[0,...Array.from({length:Math.min(chunk,sec.head.length-c0)},(_,k)=>c0+k)];
+        if(y>175){doc.addPage();head();y=29}
+        doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(22,24,31);doc.text(pdfTxt(sec.h)+(c0>1?' (suite)':''),14,y);y+=2;
+        doc.autoTable({startY:y+1,theme:'grid',styles:{fontSize:sec.small?8:9.5,cellPadding:sec.small?1.5:2.1,halign:'center',valign:'middle',lineColor:[220,223,230]},
+          headStyles:{fillColor:[22,24,31],textColor:255,fontSize:sec.small?7.5:9},columnStyles:{0:{halign:'center'}},
+          head:[idx.map(k=>pdfTxt(sec.head[k]))],body:sec.rows.map(row=>idx.map(k=>pdfTxt(row[k]))),
+          didParseCell:d=>{if(d.section!=='body')return;const k=idx[d.column.index];const v=sec.rows[d.row.index][k];
+            if(typeof v==='string'&&isNaN(parseInt(v))&&k<=1&&d.column.index<=1&&!/\d/.test(v))d.cell.styles.fontStyle='bold';
+            const f=sec.fill&&sec.fill(d.row.index,k,v);if(f)d.cell.styles.fillColor=f;if(sec.bold&&sec.bold(d.row.index,k))d.cell.styles.fontStyle='bold'}});
+        y=doc.lastAutoTable.finalY+8;
+      }
+    });
+    doc.setFontSize(8.5);doc.setTextColor(90,96,112);doc.setFont('helvetica','normal');if(y>190){doc.addPage();head();y=29}doc.text(pdfTxt(R.note),14,y,{maxWidth:W-28});
+    await deliver(r,doc.output('blob'),R.file+'.pdf');
+  }catch(e){console.warn(e);xmsg(r,'Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
 }
-function exportCsv(){
-  if(!canExport()){xmsg(NOEXP);return}
-  const L=S.slLast; const q=v=>`"${String(v).replace(/"/g,'""')}"`; const num=v=>v==null?'':String(Math.round(v*1000)/10).replace('.',',');
-  const lines=[[`Période glissante ROA MRS`],[L.label],[L.scope],[],
-    ['Ranking','ROA','Saisons',...L.cols.map(c=>c.l+' (%)'),'Jours en poste / saison'],
-    ...L.rows.map(r=>[r.rank||'',r.n,r.seasons,...r.vals.map(num),r.perSeason==null?'':String(Math.round(r.perSeason*10)/10).replace('.',',')]),
-    [],['Calendrier',...L.days.map(d=>d.lab)],...L.rows.map(r=>[r.n,...r.cal])];
-  const csv='﻿'+lines.map(l=>l.map(q).join(';')).join('\r\n');
-  deliver(new Blob([csv],{type:'text/csv;charset=utf-8'}),fileStamp()+'.csv');
+function exportCsv(r){
+  if(!canExport()){xmsg(r,NOEXP);return} const R=REPORTS[r]();
+  const q=v=>`"${String(v).replace(/\n/g,' · ').replace(/"/g,'""')}"`;
+  const lines=[[R.title],[R.sub],[]];
+  R.sections.forEach(sec=>{lines.push([sec.h],sec.head,...sec.rows,[])});
+  lines.push([R.note]);
+  deliver(r,new Blob(['\ufeff'+lines.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),R.file+'.csv');
 }
-async function exportTxt(){
-  const L=S.slLast;
-  const t=`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking (1 = à épargner en premier) :\n`+
-    L.rows.map(r=>`${r.rank||'—'}. ${r.n} · ${pc(r.vals[0])} en poste${r.vals[1]?' · '+pc(r.vals[1])+' de nuits':''}`).join('\n');
-  try{await navigator.clipboard.writeText(t);xmsg('Résumé copié : collez-le dans WhatsApp ou un mail.')}
-  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');xmsg('Résumé copié.')}catch(_){xmsg('Copie impossible ici.')}ta.remove()}
+async function exportPng(r){
+  if(!canExport()){xmsg(r,NOEXP);return} const R=REPORTS[r](); const sec=R.sections.find(x=>x.png)||R.sections[0];
+  const sc=2, F='Inter,-apple-system,"Segoe UI",Roboto,sans-serif', fs=13, lh=18, padX=10, padY=8;
+  const cv=document.createElement('canvas'), cx=cv.getContext('2d');
+  const lines=v=>String(v).split('\n');
+  cx.font=`600 ${fs}px ${F}`;
+  const colW=sec.head.map((h,k)=>Math.max(cx.measureText(h).width,...sec.rows.map(row=>Math.max(...lines(row[k]).map(t=>cx.measureText(t).width))))+padX*2);
+  const rowH=sec.rows.map(row=>Math.max(...row.map(v=>lines(v).length))*lh+padY*2), headH=lh+padY*2+4;
+  const W=Math.max(colW.reduce((a,b)=>a+b,0)+48,560), H=110+headH+rowH.reduce((a,b)=>a+b,0)+70;
+  cv.width=W*sc;cv.height=H*sc;cx.scale(sc,sc);
+  cx.fillStyle='#ffffff';cx.fillRect(0,0,W,H);
+  cx.fillStyle='#16181f';cx.font=`800 22px ${F}`;cx.fillText(R.title,24,40);
+  cx.fillStyle='#5a6070';cx.font=`500 13px ${F}`;cx.fillText(R.sub,24,62);cx.fillText(sec.h,24,84);
+  let y=100,x=24;
+  cx.fillStyle='#16181f';cx.fillRect(24,y,colW.reduce((a,b)=>a+b,0),headH);
+  cx.fillStyle='#ffffff';cx.font=`700 12px ${F}`;
+  sec.head.forEach((h,k)=>{cx.fillText(h,x+padX,y+padY+lh-3);x+=colW[k]});
+  y+=headH;
+  sec.rows.forEach((row,ri)=>{x=24;row.forEach((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);
+      cx.fillStyle=f?`rgb(${f.join(',')})`:(ri%2?'#f7f8fb':'#ffffff');cx.fillRect(x,y,colW[k],rowH[ri]);
+      cx.strokeStyle='#e3e6ee';cx.strokeRect(x+.5,y+.5,colW[k],rowH[ri]);
+      cx.fillStyle='#16181f';lines(v).forEach((t,li)=>{cx.font=`${li===0&&(k<=1)?700:500} ${li?11:fs}px ${F}`;cx.fillText(t,x+padX,y+padY+lh*(li+1)-4)});
+      x+=colW[k]});y+=rowH[ri]});
+  cx.fillStyle='#5a6070';cx.font=`500 11px ${F}`;cx.fillText(`Édité le ${today()} · ${APP_URL.replace('https://','')}`,24,y+28);
+  cv.toBlob(b=>deliver(r,b,R.file+'.png'),'image/png');
+}
+async function copyText(r,t){
+  try{await navigator.clipboard.writeText(t);xmsg(r,'Résumé copié : collez-le dans WhatsApp ou un mail.')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');xmsg(r,'Résumé copié.')}catch(_){xmsg(r,'Copie impossible ici.')}ta.remove()}
+}
+function exportTxt(r){const R=REPORTS[r]();copyText(r,R.text+'\n\nOuvrir dans l\'appli : '+shareUrl(r))}
+function mailBody(r){const R=REPORTS[r]();return {subj:R.title+' · '+R.sub,body:R.text+'\n\nOuvrir dans l\'appli (même période, mêmes réglages) :\n'+shareUrl(r)+'\n\n— envoyé depuis Fêtes & Rotation · ROA MRS'}}
+const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function sendMail(r){
+  const box=document.querySelector(`.xwrap[data-r="${r}"]`); const v=box.querySelector('.minput').value.trim();
+  if(!okMail(v)){xmsg(r,'Adresse mail invalide.');return}
+  if(box.querySelector('.mdef').checked){S.mailDef=v;save()}
+  const {subj,body}=mailBody(r);
+  const href=`mailto:${encodeURIComponent(v)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  if(CAN_FILE){location.href=href;xmsg(r,`Ouverture de votre messagerie vers ${v}…`)}
+  else{copyText(r,`À : ${v}\nObjet : ${subj}\n\n${body}`);xmsg(r,`La messagerie ne s'ouvre pas depuis Claude : le mail pour ${v} est copié, collez-le dans votre messagerie.`)}
+}
+async function sharePdfMail(r){xmsg(r,'Préparation du PDF à joindre…');await exportPdf(r)}
+function exportIcs(r){
+  if(!canExport()){xmsg(r,NOEXP);return}
+  const who=document.querySelector(`.xwrap[data-r="${r}"] .icsWho`).value;
+  const P=project(S.horizon), Y=Object.keys(P.out).map(Number), src=S.fut==='trame'?'trame 2027':'suggestion équitable';
+  const esc2=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const ymd=(y,m,d)=>`${y}${pad(m)}${pad(d)}`; const now=new Date(); const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=[];
+  Y.forEach(T=>{const o=P.out[T];P.ms.filter(n=>who==='all'||n===who).forEach(n=>{const rk=o.rows.findIndex(x=>x.n===n)+1;
+    rotAssign(P,T,n).forEach(s=>{const [m,d]=s.d.split('-').map(Number);const yy=m===12?T:T+1;const nx=new Date(Date.UTC(yy,m-1,d+1));
+      ev.push(['BEGIN:VEVENT',`UID:fetes-roa-${T}-${s.id}-${n.replace(/\W/g,'')}@planning-equipe-coa`,`DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${ymd(yy,m,d)}`,`DTEND;VALUE=DATE:${ymd(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate())}`,
+        `SUMMARY:${esc2(`Fêtes ROA · ${FULL[s.id]}${who==='all'?' · '+n:''}${T>2027?' (prévision)':''}`)}`,
+        `DESCRIPTION:${esc2(`${n} · ${FULL[s.id]} (${s.when}).\nRang de priorité de repos ${T} : ${rk}/${P.ms.length}.\nSource : ${T===2027&&S.fut==='trame'?'planning théorique 2027':src}. Horaires à vérifier sur le tableau de service.\n${APP_URL}`)}`,
+        'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n'))})})});
+  if(!ev.length){xmsg(r,'Aucun créneau de fête à exporter pour ce choix.');return}
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//planning-equipe-coa//Fetes ROA//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Fêtes ROA',...ev,'END:VCALENDAR'].join('\r\n');
+  deliver(r,new Blob([ics],{type:'text/calendar;charset=utf-8'}),`Fetes_ROA_${who==='all'?'equipe':who.replace(/\W+/g,'_')}_${Y[0]}-${Y[Y.length-1]}.ics`);
+  xmsg(r,`${ev.length} créneau(x) exporté(s) vers l'agenda.`);
+}
+function buildXbars(){
+  document.querySelectorAll('.xwrap').forEach(w=>{const r=w.dataset.r;
+    const ms=Object.keys(DATA.years['2027']).filter(n=>DATA.years['2027'][n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+    w.innerHTML=`<div class="xbar"><span class="xl">${esc(w.dataset.l)}</span>
+      <button class="xb" data-x="pdf"><b>PDF</b><small>à imprimer / envoyer</small></button>
+      <button class="xb" data-x="png"><b>Image</b><small>aperçu WhatsApp</small></button>
+      <button class="xb" data-x="csv"><b>Excel</b><small>fichier CSV</small></button>
+      <button class="xb" data-x="txt"><b>Copier</b><small>résumé + lien</small></button>
+      <button class="xb" data-x="mail"><b>Mail</b><small>adresse par défaut ou autre</small></button>
+      ${r==='rot'?`<span style="display:flex;gap:6px;align-items:center"><select class="xsel icsWho" aria-label="ROA pour l'agenda"><option value="all">Toute l'équipe</option>${ms.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="xb" data-x="ics"><b>Agenda</b><small>fichier .ics</small></button></span>`:''}
+      </div>
+      <div class="mailp"><input class="minput" type="email" placeholder="adresse@exemple.fr" autocomplete="email" aria-label="Adresse mail du destinataire">
+        <label><input type="checkbox" class="mdef"> par défaut</label>
+        <button class="mbtn" data-x="send">Préparer le mail</button><button class="mbtn alt" data-x="attach">Joindre le PDF</button></div>
+      <div class="xmsg" role="status"></div>`;
+    w.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
+      if(x==='pdf')exportPdf(r);else if(x==='png')exportPng(r);else if(x==='csv')exportCsv(r);else if(x==='txt')exportTxt(r);else if(x==='ics')exportIcs(r);
+      else if(x==='mail'){const p=w.querySelector('.mailp');p.classList.toggle('on');const i=p.querySelector('.minput');if(!i.value)i.value=S.mailDef||'';p.querySelector('.mdef').checked=!S.mailDef;if(p.classList.contains('on'))i.focus()}
+      else if(x==='send')sendMail(r);else if(x==='attach')sharePdfMail(r)});
+  });
+}
+function applyUrl(){
+  try{const q=new URLSearchParams(location.search); const t=q.get('onglet'); if(!t) return;
+    if(['stats','wk','sl','cmp','prt','prio','rot','set'].includes(t)) S.tab=t;
+    const ix=k=>CAL.findIndex(c=>c.k===k);
+    if(q.get('de')&&ix(q.get('de'))>=0){S.ws=ix(q.get('de'));S.we=Math.max(S.ws,ix(q.get('a')||q.get('de')))}
+    const sa=q.get('saison'); if(sa){if(t==='sl')S.slYear=sa==='all'?'all':+sa; if(t==='wk')S.wkYear=+sa}
+    if(q.get('a1'))S.cA=q.get('a1'); if(q.get('a2'))S.cB=q.get('a2');
+    if(q.get('annee')){S.target=+q.get('annee');if(S.target>S.horizon)S.horizon=Math.min(2040,S.target)}
+    if(q.get('futur'))S.fut=q.get('futur')==='sugg'?'sugg':'trame';
+  }catch(e){}
 }
 function renderSeason(){
   const sel=document.getElementById('seasonSel'); const yrs=selYears();
@@ -1031,11 +1184,13 @@ function render(){
   document.getElementById('v2026').value=S.v2026;
   renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,set:renderSet})[S.tab]();
 }
-document.getElementById('xPdf').onclick=exportPdf;document.getElementById('xCsv').onclick=exportCsv;document.getElementById('xTxt').onclick=exportTxt;
+buildXbars();
+{const md=document.getElementById('mailDef');md.value=S.mailDef||'';md.onchange=()=>{const v=md.value.trim();if(!v||okMail(v)){S.mailDef=v;save()}}}
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;renderStats()});
 document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;save();render()});
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
 document.getElementById('v2026').onchange=e=>{S.v2026=e.target.value;save();render()};
+applyUrl();
 render();
 </script>
 <script>
