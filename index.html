@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fêtes &amp; Rotation · ROA MRS</title>
+<title>Priorité ROA</title>
 <style>
 :root{
   --bg:#0b0d14; --bg2:#121521; --card:#171b2a; --card2:#1d2234; --line:#272d44;
@@ -217,13 +217,13 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fêtes ROA">
+<meta name="apple-mobile-web-app-title" content="Priorité ROA">
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>Fêtes de fin d'année · <span>équité &amp; rotation</span></h1>
+      <h1>Priorité ROA · <span>fêtes de fin d'année</span></h1>
       <div class="sub">ROA · plannings de décembre 2020 → 2027 · Marseille-Provence</div>
     </div>
     <div class="seg"><button class="on" style="cursor:default">ROA</button></div>
@@ -901,7 +901,7 @@ function reportSlide(){
     bold:(ri,ci)=>ci===0||ci>=last||ri===L.rows.length};
   const cal={h:'Calendrier jour par jour',newPage:true,small:true,head:['ROA',...L.days.map(d=>d.lab.replace(/ 20\d\d$/,''))],rows:L.rows.map(r=>[r.n,...r.cal]),
     fill:(ri,ci,v)=>ci?CODEFILL[v]||pctFill(v):null,bold:(ri,ci)=>ci&&FETES.includes(L.days[ci-1].k)};
-  return {r:'sl',title:'Période glissante · ROA MRS',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
+  return {r:'sl',title:'Priorité ROA · Période glissante',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
     file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
     sections:fetesSections(L,n)||[main,cal],
     note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période, pondérés par vacation (24/12 M ${S.grid['12-24'].M} S ${S.grid['12-24'].S} N ${S.grid['12-24'].N} · 25/12 M ${S.grid['12-25'].M} S ${S.grid['12-25'].S} N ${S.grid['12-25'].N} · 31/12 M ${S.grid['12-31'].M} S ${S.grid['12-31'].S} N ${S.grid['12-31'].N} · 1er/01 M ${S.grid['01-01'].M} S ${S.grid['01-01'].S} N ${S.grid['01-01'].N}) ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé »`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
@@ -926,7 +926,7 @@ function reportWeeks(){
     rows:names.map(n=>{const cs=days.map(dd=>d[n].c[dd.k]);return [n,...cs.map(c=>has(c)?c:'—'),cs.filter(c=>SHIFT.includes(c)).length+'/7']}),
     fill:(ri,ci,v)=>CODEFILL[v]||null,bold:(ri,ci)=>ci>0&&ci<8&&FETES.includes(days[ci-1].k)}});
   daySecs[0].newPage=true;
-  return {r:'wk',title:'Semaines de Noël et du Nouvel An · ROA MRS',sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · détail : décembre ${Y}`,file:`Semaines_ROA_${yrs[0]}-${yrs[yrs.length-1]}`,
+  return {r:'wk',title:'Priorité ROA · Semaines de Noël et du Nouvel An',sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · détail : décembre ${Y}`,file:`Semaines_ROA_${yrs[0]}-${yrs[yrs.length-1]}`,
     sections:[main,...daySecs],note:`Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (${FMODE_TXT()}), 1 = à épargner en premier.`,
     text:`Semaines de Noël et du Nouvel An · ROA\nSaisons ${yrs[0]}–${yrs[yrs.length-1]}\n\nRanking (1 = à épargner en premier) :\n`+order.map(n=>{const w=wstats(n,yrs);return `${WR[n].rank}. ${n} · Noël ${w.wn.n?fmt(w.wn.work/w.wn.n,1):'—'} j · N. An ${w.wa.n?fmt(w.wa.work/w.wa.n,1):'—'} j`}).join('\n')};
 }
@@ -940,7 +940,7 @@ function reportCmp(){
   const hist={h:'Saison par saison',head:['Saison',...['24/12','25/12','31/12','01/01'].map(x=>A.split(' ')[0]+' '+x),...['24/12','25/12','31/12','01/01'].map(x=>B.split(' ')[0]+' '+x)],small:true,
     rows:YEARS.filter(y=>S.years.has(y)).filter(y=>(yd(y)[A]||{}).g==='ROA'||(yd(y)[B]||{}).g==='ROA').map(y=>[y,...[A,B].flatMap(n=>{const r=yd(y)[n];return DATES.map(d=>r&&r.g==='ROA'&&has(r.c[d])?r.c[d]:'—')})]),
     fill:(ri,ci,v)=>CODEFILL[v]||null};
-  return {r:'cmp',title:`Comparaison ROA · ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
+  return {r:'cmp',title:`Priorité ROA · Comparaison ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
     sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, à épargner en premier.',
     text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nCréneaux de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
 }
@@ -956,7 +956,7 @@ function reportRot(){
   const T=S.target, o=P.out[T];
   const det={h:`Détail · décembre ${T}`,head:['Rang','ROA','Créneau(x)','Indice'],
     rows:o.rows.map((r,i)=>[i+1,r.n,rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'Repos',fmt(r.idx)]),fill:(ri,ci)=>ci===0?rkFill(ri+1,L):null};
-  return {r:'rot',title:'Fêtes de fin d\'année · priorités ROA',sub:`Années ${Y[0]}–${Y[Y.length-1]} · ${src} · historique ${selYears()[0]}–2026`,file:`Priorites_ROA_${Y[0]}-${Y[Y.length-1]}_${S.fut}`,
+  return {r:'rot',title:'Priorité ROA · Fêtes de fin d\'année',sub:`Années ${Y[0]}–${Y[Y.length-1]} · ${src} · historique ${selYears()[0]}–2026`,file:`Priorites_ROA_${Y[0]}-${Y[Y.length-1]}_${S.fut}`,
     sections:[tab,det],note:'Rang : 1 = le plus chargé à l\'entrée de la saison, à épargner en premier. Projection : équipe supposée stable, sans congés ni échanges.',
     text:`Priorités ROA · décembre ${T} (${src})\n`+o.rows.map((r,i)=>`${i+1}. ${r.n} → ${rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'repos'}`).join('\n')};
 }
@@ -1003,7 +1003,7 @@ function reportHtml(R,r){
   return `<div style="font:14px Arial,sans-serif;color:#16181f"><h2 style="margin:0 0 4px;font-size:18px">${e(R.title)}</h2><div style="color:#5a6070;margin-bottom:12px">${e(R.sub)}</div>
   <table style="border-collapse:collapse"><tr>${sec.head.map(h=>`<th style="${td};background:#16181f;color:#fff">${e(h)}</th>`).join('')}</tr>`+
   sec.rows.map((row,ri)=>`<tr>${row.map((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);return `<td style="${td}${f?`;background:rgb(${f.join(',')})`:''}${(sec.bold?sec.bold(ri,k):k===0)?';font-weight:bold':''}">${e(v).replace(/\n/g,'<br>')}</td>`}).join('')}</tr>`).join('')+
-  `</table><p style="color:#5a6070;font-size:12px">${e(R.note)}</p><p><a href="${e(shareUrl(r))}">Ouvrir dans l'appli (même période, mêmes réglages)</a></p><p style="color:#5a6070;font-size:12px">PDF complet en pièce jointe · envoyé depuis Fêtes &amp; Rotation · ROA MRS</p></div>`;
+  `</table><p style="color:#5a6070;font-size:12px">${e(R.note)}</p><p><a href="${e(shareUrl(r))}">Ouvrir dans l'appli (même période, mêmes réglages)</a></p><p style="color:#5a6070;font-size:12px">PDF complet en pièce jointe · envoyé depuis Priorité ROA</p></div>`;
 }
 async function sendPdfDirect(r,to){
   if(!MAIL_RELAY){xmsg(r,"L'envoi direct n'est pas encore activé (relais Google à installer).");return}
@@ -1059,7 +1059,7 @@ async function copyText(r,t){
   catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');xmsg(r,'Résumé copié.')}catch(_){xmsg(r,'Copie impossible ici.')}ta.remove()}
 }
 function exportTxt(r){const R=REPORTS[r]();copyText(r,R.text+'\n\nOuvrir dans l\'appli : '+shareUrl(r))}
-function mailBody(r){const R=REPORTS[r]();return {subj:R.title+' · '+R.sub,body:R.text+'\n\nOuvrir dans l\'appli (même période, mêmes réglages) :\n'+shareUrl(r)+'\n\n— envoyé depuis Fêtes & Rotation · ROA MRS'}}
+function mailBody(r){const R=REPORTS[r]();return {subj:R.title+' · '+R.sub,body:R.text+'\n\nOuvrir dans l\'appli (même période, mêmes réglages) :\n'+shareUrl(r)+'\n\n— envoyé depuis Priorité ROA'}}
 const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 function sendMail(r){
   const box=document.querySelector(`.xwrap[data-r="${r}"]`); const v=box.querySelector('.minput').value.trim();
@@ -1082,12 +1082,12 @@ function exportIcs(r){
     rotAssign(P,T,n).forEach(s=>{const [m,d]=s.d.split('-').map(Number);const yy=m===12?T:T+1;const nx=new Date(Date.UTC(yy,m-1,d+1));
       ev.push(['BEGIN:VEVENT',`UID:fetes-roa-${T}-${s.id}-${n.replace(/\W/g,'')}@planning-equipe-coa`,`DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${ymd(yy,m,d)}`,`DTEND;VALUE=DATE:${ymd(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate())}`,
-        `SUMMARY:${esc2(`Fêtes ROA · ${FULL[s.id]}${who==='all'?' · '+n:''}${T>2027?' (prévision)':''}`)}`,
+        `SUMMARY:${esc2(`Priorité ROA · ${FULL[s.id]}${who==='all'?' · '+n:''}${T>2027?' (prévision)':''}`)}`,
         `DESCRIPTION:${esc2(`${n} · ${FULL[s.id]} (${s.when}).\nRang de priorité de repos ${T} : ${rk}/${P.ms.length}.\nSource : ${T===2027&&S.fut==='trame'?'planning théorique 2027':src}. Horaires à vérifier sur le tableau de service.\n${APP_URL}`)}`,
         'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n'))})})});
   if(!ev.length){xmsg(r,'Aucun créneau de fête à exporter pour ce choix.');return}
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//planning-equipe-coa//Fetes ROA//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Fêtes ROA',...ev,'END:VCALENDAR'].join('\r\n');
-  deliver(r,new Blob([ics],{type:'text/calendar;charset=utf-8'}),`Fetes_ROA_${who==='all'?'equipe':who.replace(/\W+/g,'_')}_${Y[0]}-${Y[Y.length-1]}.ics`);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//planning-equipe-coa//Priorite ROA//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Priorité ROA',...ev,'END:VCALENDAR'].join('\r\n');
+  deliver(r,new Blob([ics],{type:'text/calendar;charset=utf-8'}),`Priorite_ROA_${who==='all'?'equipe':who.replace(/\W+/g,'_')}_${Y[0]}-${Y[Y.length-1]}.ics`);
   xmsg(r,`${ev.length} créneau(x) exporté(s) vers l'agenda.`);
 }
 function buildXbars(){

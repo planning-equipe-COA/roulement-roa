@@ -1,4 +1,4 @@
-# Fêtes & Rotation · ROA MRS
+# Priorité ROA
 
 Appli web (installable, fonctionne hors ligne) : pourcentages, ranking et rotation des ROA
 pour Noël et le Nouvel An, à partir des plannings de décembre 2020 → 2027, avec projection
