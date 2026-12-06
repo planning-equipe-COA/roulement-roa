@@ -315,7 +315,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div id="slFm"></div>
       <div class="tblwrap"><table class="hm" id="slT"></table></div>
-      <div class="legend"><span>Pourcentages = part des jours de la période · Ranking = charge sur la période, les 24, 25, 31/12 et 1er/01 pesant le plus (réglable), nuits plus lourdes, années récentes plus importantes ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+      <div class="legend"><span>Pourcentages = part des jours de la période · Ranking = quarts tenus les 24, 25, 31/12 et 1er/01 compris dans la période (tous les jours si la période n'en contient aucun), nuits plus lourdes, années récentes plus importantes ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
       <div class="xwrap" data-r="sl" data-l="Exporter cette période"></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -657,10 +657,12 @@ function slStats(n,yrs,keys){
     if(any) a.seasons++;});
   return a;
 }
+const slFeteKeys=keys=>keys.filter(k=>FETES.includes(k));
 function slBurden(n,yrs,keys){
+  const fk=slFeteKeys(keys); if(fk.length) keys=fk;   // la période touche un jour de fête : seuls ces jours comptent
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,k=0;
-    keys.forEach(d=>{const c=r.c[d]; if(!has(c))return; const dw=dayW(d); k+=dw; if(W[c]) sc+=W[c]*dw});
+    keys.forEach(d=>{const c=r.c[d]; if(!has(c))return; k++; if(W[c]) sc+=W[c]});
     if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
   return ws?bs/ws:null;
 }
@@ -720,7 +722,8 @@ function renderSlide(){
       vals:cols.map(c=>r.a.days?c.f(r.a):null),perSeason:r.a.seasons?r.a.work/r.a.seasons:null,
       cal:CAL.slice(S.ws,S.we+1).map(d=>{if(one){const rr=yd(S.slYear)[r.n];const cc=rr&&rr.g==='ROA'?rr.c[d.k]:null;return has(cc)?cc:'—'}
         let w=0,k=0;yrs.forEach(y=>{const rr=yd(y)[r.n];if(!rr||rr.g!=='ROA')return;const cc=rr.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});return k?Math.round(w/k*100)+'%':'—'})}))};
-  {const e=document.getElementById('slFm');e.innerHTML=fmodeSeg('sl');bindFmode(e)}
+  {const fk=slFeteKeys(keys);const nm={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
+   document.getElementById('slFm').innerHTML=`<div class="fmode"><span class="pill ${fk.length?'p-mid':''}" style="font-size:12.5px">${fk.length?`Ranking calculé uniquement sur les quarts tenus le${fk.length>1?'s':''} ${fk.map(k=>nm[k]).join(', ')} (matin, soir, nuit, journée)`:'Pas de jour de fête dans la période : ranking sur tous les jours'}</span></div>`}
   const T=document.getElementById('slT'); T.innerHTML=h;
   T.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{S.slSort=th.dataset.k;renderSlide()});
   T.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
@@ -846,7 +849,7 @@ function reportSlide(){
   return {r:'sl',title:'Période glissante · ROA MRS',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
     file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
     sections:[main,cal],
-    note:`Ranking : charge sur la période (${FMODE_TXT()} ; nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
+    note:`Ranking : ${slFeteKeys(L.keys).length?'uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période':'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
     text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking (1 = à épargner en premier) :\n`+L.rows.map(r=>`${r.rank||'—'}. ${r.n} · ${pc(r.vals[0])} en poste${r.vals[1]?' · '+pc(r.vals[1])+' de nuits':''}`).join('\n')};
 }
 function reportWeeks(){
