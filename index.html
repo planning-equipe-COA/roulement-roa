@@ -993,7 +993,7 @@ async function exportPdf(r){
   catch(e){console.warn(e);xmsg(r,'Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
 }
 /* ---------- envoi direct du PDF par mail (relais Google Apps Script) ---------- */
-const MAIL_RELAY='';   // adresse du script Google (déploiement « Application Web »)
+const MAIL_RELAY='https://script.google.com/macros/s/AKfycbx5uSew_qiJkdTw1SNBh5vHZro6N68w1gjrxg3Dfa4b1aGTNxlEKqZ5VcWgYixCEttY/exec';   // adresse du script Google (déploiement « Application Web »)
 const MAIL_KEY='fetes-roa-mrs';
 const blob64=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(b)});
 function reportHtml(R,r){
