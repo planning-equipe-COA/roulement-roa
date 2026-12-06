@@ -31,9 +31,17 @@ h1 span{background:linear-gradient(90deg,var(--noel),var(--na));-webkit-backgrou
 .chip .st{font-size:10px;font-weight:600;padding:1px 5px;border-radius:6px;background:#ffffff14;color:var(--tx3)}
 .chip.on .st{color:var(--accent2)}
 select{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:inherit;font-size:13px}
-.tabs{display:flex;gap:6px;margin:6px 0 14px;overflow-x:auto;scrollbar-width:none}
-.tabs button{all:unset;cursor:pointer;white-space:nowrap;padding:9px 14px;border-radius:11px;font-weight:650;font-size:14px;color:var(--tx2);border:1px solid transparent}
-.tabs button.on{color:var(--tx);background:var(--card);border-color:var(--line)}
+.tabs{position:sticky;top:8px;z-index:30;display:flex;gap:4px;margin:6px 0 18px;padding:6px;overflow-x:auto;scrollbar-width:none;
+  background:rgba(23,27,42,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #3a4163;border-radius:16px;
+  box-shadow:0 10px 28px #000a,inset 0 1px 0 #ffffff10}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;min-height:24px;padding:10px 14px;border-radius:11px;font-weight:650;font-size:14px;color:var(--tx2);transition:background .15s,color .15s}
+.tabs button svg{width:16px;height:16px;flex:none;opacity:.8}
+.tabs button:hover{background:#ffffff0d;color:var(--tx)}
+.tabs button:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+.tabs button.on{background:linear-gradient(135deg,#8b7cff,#6b5ce7);color:#fff;box-shadow:0 4px 16px #8b7cff66}
+.tabs button.on svg{opacity:1}
+@media(max-width:700px){.tabs{top:6px;margin-left:-4px;margin-right:-4px}.tabs button{padding:10px 12px;font-size:13.5px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .card h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
 .card .hint{color:var(--tx2);font-size:13px;margin-top:3px}
@@ -1319,10 +1327,15 @@ function render(){
   renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,set:renderSet})[S.tab]();
 }
 buildXbars();
+{const I={stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',wk:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  sl:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',cmp:'<path d="M12 3v18M5 8h4M5 12h4M15 8h4M15 16h4"/>',prt:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
+  prio:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',rot:'<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+  document.querySelectorAll('#tabs button').forEach(b=>{const p=I[b.dataset.t];if(p)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`)})}
 {const md=document.getElementById('mailDef');md.value=S.mailDef||'';md.onchange=()=>{const v=md.value.trim();if(!v||okMail(v)){S.mailDef=v;save()}}}
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;renderStats()});
 document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;save();render()});
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});
 document.getElementById('v2026').onchange=e=>{S.v2026=e.target.value;save();render()};
 applyUrl();
 render();
