@@ -47,6 +47,7 @@ git add -A && git commit -m "…" && git push
   matin / soir / nuit, J = matin si réglé), jours neutres retirés et score ramené à une saison complète (prorata), malus
   « doublé » `S.dbl` si Noël ET Nouvel An travaillés. Moyenne des saisons pondérée par la mémoire des années (`S.decay`, 0,85),
   indice = charge / moyenne de l'équipe. Avant le 9 déc., Priorités ne comptait que 8 créneaux et différait de la Période glissante.
+- **Congés (CA, FE…) posés sur les fêtes = repos** (non travaillé) : décision confirmée par Raph le 9 déc. 2026 (« ce sont des vacances »). Ne pas les neutraliser.
 - Les 8 créneaux (`SLOTS` : 24 soir, 24 nuit, 25 matin, 25 soir, 31 soir, 31 nuit, 1er matin, 1er soir) ne servent plus qu'aux
   statistiques descriptives (onglet Stats, barres de la fiche agent) et aux suggestions d'affectation.
 - Période glissante : ranking uniquement sur les vacations des 24/25/31/1 comprises dans la fenêtre, 3 rankings (Noël 24-25,
