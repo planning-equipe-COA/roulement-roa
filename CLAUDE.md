@@ -1,0 +1,73 @@
+# Priorité ROA · mémo de reprise (9 déc. 2026)
+
+Appli de Raph (coordinateur des opérations aériennes à MRS) : pourcentage de fêtes travaillées par chaque **ROA** (1er bloc
+du tableau de service) et **ordre de priorité** de repos pour Noël / Nouvel An (n°1 = le plus chargé = épargné en premier).
+Construite avec Claude (claude.ai, session cloud) du 4 au 7 déc. 2026, reprise ensuite avec Claude Code sur le Mac.
+
+**Travailler avec Raph** : en français, explications courtes, étape par étape, une vérification « ✅ » après chaque action,
+une explication très courte de chaque terme technique. Il utilise surtout l'iPhone (appli installée), parfois le Mac.
+
+## En ligne
+- PWA hors connexion (GitHub Pages, ce dépôt, branche `main`) : https://planning-equipe-coa.github.io/roulement-roa/
+  Push sur `main` = en ligne en ~1 min. Les téléphones voient « Nouvelle version disponible · toucher pour recharger ».
+- Copie en artefact claude.ai « Priorité ROA » (slug 7d260841-558c-4eaf-b8f8-2507dbc73b7b) : ne se met à jour que depuis claude.ai.
+  L'envoi direct du PDF par mail ne marche que depuis la PWA (le CSP de l'artefact bloque l'appel).
+
+## Fichiers
+- `index.html`, `sw.js`, `manifest.webmanifest`, icônes, `jspdf*.js`, `xlsx.mini.min.js` : **fichiers publiés, générés**.
+  Ne pas modifier `index.html` à la main.
+- `dev/app_template.html` : **la source de l'appli** (HTML + CSS + JS dans un seul fichier, `__DATA__` = emplacement des données).
+- `dev/holidays.json` : données ROA, tous les jours du 1er déc. au 7 janv., années 2020 à 2027 (+ `2026p` = ancienne version 2026).
+- `dev/scripts/build_pwa.py` : injecte les données + manifest + service worker → écrit `index.html` et `sw.js` à la racine
+  (version du cache = empreinte du HTML). Vérifié le 9 déc. : la reconstruction redonne exactement la version en ligne.
+- `dev/scripts/parse.py` + `build_data.py` : relisent les plannings Excel → `holidays.json`. `verify.py` : contrôle indépendant
+  (0 écart sur 2020–2027 au 6 déc.). Les Excel sont **internes** : à mettre dans `dev/data/` (ignoré par git), jamais commités.
+- `dev/scripts/imp.js` : même analyse en JavaScript (utilisée par « Importer un planning » dans l'appli ; testée identique sur les 8 fichiers).
+- `dev/pwa/sw.js.tpl`, `dev/pwa/manifest.webmanifest`.
+
+## Publier une modification
+```
+cd ~/Dev/roulement-roa          # ou là où le dépôt est cloné
+# modifier dev/app_template.html (ou dev/holidays.json)
+python3 dev/scripts/build_pwa.py
+# tester : python3 -m http.server 8765  puis http://localhost:8765 (aucune erreur console, onglets OK)
+git add -A && git commit -m "…" && git push
+```
+
+## Règles de calcul (décisions de Raph)
+- **ROA seulement** (premier bloc du tableau). Toujours le **dernier onglet** de chaque fichier Excel (erreur corrigée le 6 déc. :
+  Pagnon 2025 était en CA, l'ancien onglet disait J/J/M/M).
+- Lecture : un jour = 4 sous-colonnes, la 1re compte ; ligne d'en-tête = suite de numéros de jours contenant 24 et 25 ; bloc lu
+  jusqu'à une ligne vide ou « Contrôle ». Noms : « X (Y) » → X ; ligne « 1/2 T » prioritaire à la fusion ; « Sanchez » du bloc ROA
+  → « Sanchez B. » ; suffixes 80 %, 32, M1… retirés.
+- Codes : vacations M, S, N, J (J compte comme un matin si réglé) ; repos R, RF, RC, RCN, ATT, TN ; congés CA, FE… ;
+  **neutres** (ni pour ni contre, exclus du prorata) : maladie, maternité, AT, etc. (`NEUTRE`).
+- **Prorata simple**, pas de lissage. 8 créneaux de fête : 24 soir, 24 nuit, 25 matin, 25 soir, 31 soir, 31 nuit, 1er matin, 1er soir.
+- **Grille de 12 coefficients** (matin / soir / nuit des 24, 25, 31 déc. et 1er janv.), `GRID_DEF`, modifiable dans Réglages.
+- Période glissante : ranking uniquement sur les vacations des 24/25/31/1 comprises dans la fenêtre, 3 rankings (Noël 24-25,
+  Nouvel An 31-1, cumulé avec malus « doublé » si les deux sont faits). Exports limités à ces 4 jours.
+- Trame 2027 (projection des années sans planning) : 7 lignes hebdomadaires, ancre lundi 06/12/2027, décalages Belzunce 0,
+  Bernardin 1, Souriau 2, Pagnon 3, Rattier 4, Motch 5, Sanchez B. 6. Projections jusqu'à 2035/2040.
+
+## Fonctions en place
+Onglets Priorités, Anticiper (suggestion Noël / NA par permutations + projection pluriannuelle), Repos, Semaines, Période
+glissante (glisser au doigt, dates, sélecteur d'année y compris futures), Comparer, Imprimer, Réglages. Exports PDF / PNG /
+CSV / copie / mail / ICS sur tous les onglets ; **envoi direct du PDF** à l'adresse par défaut via un relais Google Apps Script
+(compte Gmail d'équipe ; `MAIL_RELAY` + `MAIL_KEY` dans le template ; quota 40/jour, domaine mrs.aero seulement).
+Ajouté le 6 déc. : confirmations (toasts) dans Réglages, cases modifiées en orange, aperçu du classement en direct ;
+**import Excel** dans Réglages (reste sur l'appareil, `localStorage fetes_imp`) ; **simulateur d'échange** ; **fiche
+« Pourquoi n°X ? »** ; **fiabilité** (points de couleur) ; **souhaits** Noël / Nouvel An (Anticiper, `S.pref`) ; **équité de
+l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé dans `localStorage` (préfixe `fetes_`).
+
+## Où on en est / à suivre
+- Raph testait les 6 nouveautés du 6 déc. : attendre ses retours (surtout import Excel et simulateur d'échange).
+- Quand le planning de **décembre 2027** (ou 2028) sort : soit Raph l'importe dans l'appli (seulement sur son appareil), soit
+  le mettre dans `dev/data/`, ajouter le fichier dans `FILES` de `parse.py`, relancer `build_data.py` + `verify.py` +
+  `build_pwa.py`, puis publier pour tout le monde.
+
+## Autre dossier en cours (Boîte à outils COA, dépôt planning-equipe-COA/Outil-COA)
+Le 7 déc., des tuiles **A380 / B777-300ER / Antonov An-124** ont été préparées pour la Boîte à outils mais **pas publiées**
+(chiffrement et publication bloqués dans la session cloud). Raph a reçu 3 fichiers : `Note_reprise_gros_porteurs.md`
+(marche à suivre), `Tuiles_gros_porteurs.patch` (à appliquer avec `git am` dans Outil-COA) et `Fiches_gros_porteurs.zip`
+(sources internes, à chiffrer avec `tools/proc_add.py`, jamais dans le dépôt). Suivre la note et le CLAUDE.md d'Outil-COA.
+Le code MUA est tapé par Raph au moment du chiffrement : ne jamais l'écrire dans un fichier.

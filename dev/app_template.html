@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priorité ROA</title>
+<style>
+:root{
+  --bg:#0b0d14; --bg2:#121521; --card:#171b2a; --card2:#1d2234; --line:#272d44;
+  --tx:#eef0f7; --tx2:#a3a9c2; --tx3:#6e7594;
+  --accent:#8b7cff; --accent2:#b9afff;
+  --noel:#ff6b6b; --na:#ffc04d;
+  --good:#3ddc97; --mid:#ffc04d; --bad:#ff6b6b;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 10% -10%,#2a1f5c55,transparent 60%),radial-gradient(900px 400px at 110% 0%,#5c1f2f40,transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:26px;font-weight:750;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--noel),var(--na));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--tx2);font-size:13.5px;margin-top:4px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--tx2)}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 4px 14px #8b7cff55}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.bar .lbl{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-right:2px}
+.chip{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--tx2);display:inline-flex;align-items:center;gap:5px}
+.chip.on{background:#8b7cff22;border-color:var(--accent);color:var(--tx)}
+.chip .st{font-size:10px;font-weight:600;padding:1px 5px;border-radius:6px;background:#ffffff14;color:var(--tx3)}
+.chip.on .st{color:var(--accent2)}
+select{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font:inherit;font-size:13px}
+.tabs{position:sticky;top:8px;z-index:30;display:flex;gap:4px;margin:6px 0 18px;padding:6px;overflow-x:auto;scrollbar-width:none;
+  background:rgba(23,27,42,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #3a4163;border-radius:16px;
+  box-shadow:0 10px 28px #000a,inset 0 1px 0 #ffffff10}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;min-height:24px;padding:10px 14px;border-radius:11px;font-weight:650;font-size:14px;color:var(--tx2);transition:background .15s,color .15s}
+.tabs button svg{width:16px;height:16px;flex:none;opacity:.8}
+.tabs button:hover{background:#ffffff0d;color:var(--tx)}
+.tabs button:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+.tabs button.on{background:linear-gradient(135deg,#8b7cff,#6b5ce7);color:#fff;box-shadow:0 4px 16px #8b7cff66}
+.tabs button.on svg{opacity:1}
+@media(max-width:700px){.tabs{top:6px;margin-left:-4px;margin-right:-4px}.tabs button{padding:10px 12px;font-size:13.5px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.card .hint{color:var(--tx2);font-size:13px;margin-top:3px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .k{font-size:12px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:22px;font-weight:750;margin-top:2px;letter-spacing:-.02em}
+.kpi .d{font-size:12.5px;color:var(--tx2)}
+/* heatmap */
+.tblwrap{overflow-x:auto;margin-top:12px;border-radius:12px;border:1px solid var(--line)}
+table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
+.hm th,.hm td{padding:0;text-align:center}
+.hm thead th{background:var(--bg2);font-size:11.5px;color:var(--tx2);font-weight:650;padding:8px 4px;border-bottom:1px solid var(--line)}
+.hm thead tr:first-child th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;padding:7px}
+.hm thead th.ev-noel{color:var(--noel);border-bottom:2px solid var(--noel)}
+.hm thead th.ev-na{color:var(--na);border-bottom:2px solid var(--na)}
+.hm .nm{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;padding:8px 12px;font-weight:650;white-space:nowrap;border-right:1px solid var(--line);cursor:pointer}
+.hm thead .nm{background:var(--bg2);z-index:3}
+.hm tbody tr:hover .nm{color:var(--accent2)}
+.hm tbody td{border-bottom:1px solid #ffffff08}
+.cell{margin:3px;border-radius:9px;padding:6px 2px;min-width:62px;cursor:default}
+.cell b{display:block;font-size:14.5px;font-weight:750;font-variant-numeric:tabular-nums}
+.cell small{display:block;font-size:10.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.cell.na{opacity:.35}
+.sep{border-left:2px solid var(--line)!important}
+.me .nm::after{content:" ★";color:var(--na)}
+.tot{font-weight:750;font-variant-numeric:tabular-nums;padding:0 10px!important}
+.yrs{color:var(--tx3);font-size:11.5px;font-weight:500;margin-left:6px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin-top:10px;flex-wrap:wrap}
+.legend .grad{width:140px;height:8px;border-radius:5px;background:linear-gradient(90deg,#20263b,#6b4bd6,#ff6b6b)}
+/* ranking */
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
+.rank{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rk{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.rk:hover{border-color:var(--accent)}
+.rk .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;background:#ffffff0d}
+.rk .who{font-weight:700}
+.rk .who .me{color:var(--na)}
+.rk .meta{font-size:12px;color:var(--tx2);margin-top:1px}
+.meter{height:6px;border-radius:4px;background:#ffffff10;margin-top:6px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.meter .avg{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff8}
+.badge{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.b-bad{background:#ff6b6b22;color:#ff9b9b}
+.b-mid{background:#ffffff12;color:var(--tx2)}
+.b-good{background:#3ddc9722;color:#7ff0bd}
+.b-new{background:#8b7cff22;color:var(--accent2)}
+.split{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.split span{font-size:11.5px;color:var(--tx2);background:#ffffff08;padding:2px 7px;border-radius:6px}
+.split .hn{color:#ff9b9b}.split .ha{color:#ffd37f}
+/* rotation */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.slot{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.slot h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.slot .when{font-size:12px;color:var(--tx3)}
+.cands{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.cand{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:6px 9px;border-radius:9px;background:#ffffff06}
+.cand.top{background:#3ddc9714;outline:1px solid #3ddc9740}
+.cand .r{font-variant-numeric:tabular-nums;color:var(--tx2);font-size:12px}
+.audit{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--tx2);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pill{font-size:12px;font-weight:650;padding:3px 8px;border-radius:7px}
+.p-good{background:#3ddc9722;color:#7ff0bd}.p-mid{background:#ffc04d22;color:#ffd37f}.p-bad{background:#ff6b6b22;color:#ff9b9b}
+/* settings */
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
+.set label{display:block;font-size:13px;color:var(--tx2);margin-bottom:6px;font-weight:600}
+.set input[type=range]{width:100%;accent-color:var(--accent)}
+.val{float:right;color:var(--tx);font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer}
+.tog input{accent-color:var(--accent);width:18px;height:18px}
+.method{color:var(--tx2);font-size:13.5px;margin-top:10px}
+.method li{margin:6px 0 6px 18px}
+.method b{color:var(--tx)}
+/* modal */
+.ov{position:fixed;inset:0;background:#05060acc;backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.on{display:flex}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:18px}
+@media(min-width:700px){.sheet{border-radius:20px}}
+.sheet .x{all:unset;cursor:pointer;float:right;font-size:22px;color:var(--tx2);padding:0 6px}
+.tl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.tl th{color:var(--tx3);font-weight:600;font-size:11.5px;padding:6px 4px;text-align:center}
+.tl td{padding:4px;text-align:center;border-top:1px solid #ffffff08}
+.tl td:first-child{text-align:left;font-weight:650;white-space:nowrap}
+.code{display:inline-block;min-width:38px;padding:4px 6px;border-radius:7px;font-weight:700;font-size:12.5px}
+.c-M{background:#4dabff26;color:#8fcaff}.c-S{background:#ff9f4326;color:#ffc58f}.c-N{background:#8b7cff33;color:#c6bdff}
+.c-J{background:#3ddc9722;color:#7ff0bd}.c-TN{background:#8b7cff18;color:#a89cff}
+.c-off{background:#ffffff08;color:var(--tx3)}.c-abs{background:#ffffff08;color:#9aa0b8;font-style:italic}
+.gtag{font-size:10px;font-weight:700;color:var(--tx3);margin-left:4px}
+.st-tag{font-size:10px;color:var(--accent2);margin-left:4px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px}
+.bars div{font-size:12.5px;color:var(--tx2)}
+.bars .meter{margin-top:3px}
+.h3{font-size:15px;font-weight:700;margin-top:20px}
+.prio{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pc{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.pc .t{display:flex;align-items:center;gap:8px;font-weight:700}
+.pc .t .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;background:#ffffff0d}
+.pc .m{font-size:11.5px;color:var(--tx2);margin-top:6px}
+.st-cell{display:inline-block;min-width:64px;margin:3px;padding:7px 4px;border-radius:9px;font-size:12.5px;font-weight:700}
+.st-work{background:#6b4bd6;color:#fff}.st-rest{background:#3ddc9722;color:#7ff0bd}.st-cg{background:#ffffff0d;color:#9aa0b8}.st-na{color:var(--tx3)}
+.proj th.yr{cursor:pointer}.proj th.yr.on{color:#fff;background:#8b7cff33}
+.rkc{margin:3px;border-radius:9px;padding:6px 3px;min-width:84px}
+.rkc b{display:block;font-size:16px;font-weight:800}.rkc small{display:block;font-size:10.5px;opacity:.85;white-space:nowrap;line-height:1.3}.rkc.over{outline:2px solid #ff6b6b}
+.r-bad{background:#ff6b6b26;color:#ffb0b0}.r-mid{background:#ffc04d1f;color:#ffd890}.r-good{background:#3ddc971f;color:#8ff3c6}
+.wkh{color:var(--tx)!important}.fete{box-shadow:inset 0 0 0 2px #ffc04d66;border-radius:8px}
+.wkd th{min-width:58px}
+.slbox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;touch-action:pan-y}
+.slyear{display:flex;justify-content:center;margin-bottom:8px;font-size:13px;color:var(--tx2)}.slyear label{display:flex;gap:8px;align-items:center}.slyear select{font-size:16px;padding:7px 10px;font-weight:700}
+.cd.code1{display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff}
+.slrow{display:flex;align-items:center;gap:10px}
+.nav{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:#ffffff0d;color:var(--tx)}
+.nav:active{background:#8b7cff44}
+.slmid{flex:1;text-align:center}
+.slrange{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.slsub{font-size:12.5px;color:var(--tx2)}
+#slRange{width:100%;margin:12px 0 4px;accent-color:var(--accent);height:28px}
+.sltrack{position:relative;height:8px;border-radius:5px;background:#ffffff0d;margin:0 2px}
+.sltrack i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--noel),var(--na))}
+.sltrack b{position:absolute;top:-3px;width:2px;height:14px;background:#ffffff55}
+.slinputs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--tx2)}
+.slinputs select{font-size:16px;padding:7px 8px}
+#slT th[data-k]{cursor:pointer}#slT th.sorted{color:#fff}
+.cal td{padding:0!important}.cal th{font-size:10px!important;padding:6px 0!important;min-width:18px}
+.cd{width:17px;height:24px;margin:1px;border-radius:4px;cursor:pointer}
+.cd.in{outline:2px solid #fff;outline-offset:-1px}
+.cal th.f{color:var(--na)!important}
+.cmpsel{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.cmpsel select{font-size:16px;padding:8px 10px;flex:1;min-width:120px}.cmpsel span{color:var(--tx3);font-weight:700}
+.cmphead{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ch{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ch .nm2{font-size:18px;font-weight:800}.ch.a{border-top:3px solid #4dabff}.ch.b{border-top:3px solid #ff9f43}
+.ch .row{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin-top:5px}.ch .row b{color:var(--tx)}
+.bfly{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bf{display:grid;grid-template-columns:1fr 118px 1fr;gap:8px;align-items:center}
+.bf .lab{text-align:center;font-size:12.5px;color:var(--tx2);font-weight:600;line-height:1.2}
+.bf .side{min-width:0;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.bf .side.l{flex-direction:row-reverse}
+.bf .bb{height:14px;border-radius:4px;flex:none;display:block}
+.bf .l .bb{background:#4dabff}.bf .r .bb{background:#ff9f43}
+.bf .win{outline:2px solid #3ddc97;outline-offset:2px}
+.bf.hd .side{font-size:13px;color:var(--tx)}
+/* feuille d'affichage */
+.sheet-p{background:#fff;color:#16181f;border-radius:14px;padding:28px;margin-top:14px;font-size:13.5px}
+.sheet-p h1{font-size:24px;color:#16181f;letter-spacing:-.02em}.sheet-p h1 span{color:#c2362b;background:none;-webkit-text-fill-color:#c2362b}
+.sheet-p .meta{color:#5a6070;font-size:12.5px;margin-top:3px}
+.sheet-p h2{font-size:15px;margin:22px 0 8px;padding-bottom:5px;border-bottom:2px solid #16181f;color:#16181f}
+.sheet-p table{width:100%;border-collapse:collapse}
+.sheet-p th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#5a6070;text-align:left;padding:6px 6px;border-bottom:1px solid #d5d8e0}
+.sheet-p td{padding:7px 6px;border-bottom:1px solid #eceef3;vertical-align:top}
+.sheet-p td.n{font-variant-numeric:tabular-nums;text-align:center}.sheet-p th.n{text-align:center}
+.sheet-p .rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-weight:800;font-size:12.5px;border:0;padding:0;background:#eef0f5;grid-template-columns:none}
+.sheet-p .rb{background:#fde2df;color:#b3261e}.sheet-p .rm{background:#fff1d6;color:#8a5a00}.sheet-p .rg{background:#dcf5e8;color:#11643f}
+.sheet-p .h{display:inline-block;min-width:40px;padding:2px 4px;border-radius:5px;font-weight:700}
+.sheet-p .grid2p{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sheet-p .note{color:#5a6070;font-size:11.5px;margin-top:6px}
+@media(max-width:700px){.sheet-p{padding:16px;font-size:12.5px}.sheet-p .grid2p{grid-template-columns:1fr}.sheet-p .tw{overflow-x:auto}}
+@media print{html,body{background:#fff!important}.wrap>*:not(#t-prt),header,.bar,.tabs,.noprint,.foot{display:none!important}#t-prt{display:block!important}.wrap{padding:0;max-width:none}.sheet-p{border-radius:0;padding:0;margin:0}.sheet-p h2{break-after:avoid}.sheet-p table{break-inside:avoid}}
+.xbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.xl{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-right:4px}
+.xb{all:unset;cursor:pointer;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.xb:hover,.xb:focus-visible{border-color:var(--accent)}.xb b{font-size:14px}.xb small{font-size:11px;color:var(--tx2)}
+.xgo{background:#8b7cff26;border-color:#8b7cff88}.xgo b{color:#cfc8ff}
+.xb[disabled]{opacity:.5;cursor:wait}
+.xmsg{font-size:13px;color:var(--accent2);margin-top:8px;min-height:1em}
+.mailp{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.mailp.on{display:flex}.mailp label{font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.minput{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;min-width:0;flex:1 1 240px}
+.mbtn{all:unset;cursor:pointer;min-height:40px;padding:0 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:650;font-size:14px;display:flex;align-items:center}
+.mbtn.alt{background:#ffffff12;color:var(--tx)}
+.xsel{font-size:14px;padding:8px}
+.fmode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--tx2)}
+.fmode .seg button{padding:7px 11px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:80;background:#1f8a63;color:#fff;font-weight:650;font-size:14px;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px #000a;transition:opacity .2s,transform .2s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.gin.mod{border-color:#ffc04d!important;background:#ffc04d1f!important;color:#ffd890!important}
+.gprev{margin-top:12px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:13px;color:var(--tx2)}
+.gprev b{color:var(--tx)}.gprev .chg{color:#ffd890;font-weight:700}
+.gstate{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
+.rel{display:inline-flex;gap:2px;margin-left:6px;vertical-align:1px}.rel i{width:6px;height:6px;border-radius:50%;background:var(--line)}.rel.r3 i{background:var(--good)}.rel.r2 i:nth-child(-n+2){background:var(--mid)}.rel.r1 i:first-child{background:var(--bad)}
+.frm{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.frm label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3);font-weight:600;flex:1 1 120px}
+.frm select,.frm input{background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px}
+.mbtn.alt{background:var(--card2);border:1px solid var(--line);color:var(--tx)}.mbtn.sm{min-height:30px;padding:0 10px;font-size:12.5px}
+.swl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.swl>div{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.cmpk{display:grid;grid-template-columns:28px 1fr auto auto;gap:4px 10px;align-items:center;font-size:13.5px;margin-top:10px}.cmpk .u{color:var(--bad);font-weight:700}.cmpk .d{color:var(--good);font-weight:700}.cmpk .z{color:var(--tx3)}
+.eqr{display:grid;grid-template-columns:44px 1fr 46px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.eqr .b{height:12px;background:var(--bg2);border-radius:4px;overflow:hidden}.eqr .b i{display:block;height:100%;border-radius:0 4px 4px 0}
+.eqh{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin:14px 0 4px}
+.why{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;color:var(--tx2);margin:12px 0;line-height:1.55}.why b{color:var(--tx)}
+.prf{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-top:10px;font-size:14px}.prf .seg button{padding:7px 10px;font-size:12.5px}
+.impl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+.code.chg{outline:2px solid var(--mid);outline-offset:1px}
+.foot{color:var(--tx3);font-size:12px;margin-top:22px;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Priorité ROA · <span>fêtes de fin d'année</span></h1>
+      <div class="sub">ROA · plannings de décembre 2020 → 2027 · Marseille-Provence</div>
+    </div>
+    <div class="seg"><button class="on" style="cursor:default">ROA</button></div>
+  </header>
+
+  <div class="bar">
+    <span class="lbl">Saisons analysées</span>
+    <div id="yearChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <span style="flex:1"></span>
+    <span class="lbl">Version 2026</span>
+    <select id="v2026">
+      <option value="2026">À jour, avec congés (recommandé)</option>
+      <option value="2026p">Ancienne version, sans congés</option>
+    </select>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="stats" class="on">Pourcentages</button>
+    <button data-t="wk">Semaines</button>
+    <button data-t="sl">Période glissante</button>
+    <button data-t="cmp">Comparer</button>
+    <button data-t="prio">Priorités</button>
+    <button data-t="rot">Anticiper</button>
+    <button data-t="prt">Affichage</button>
+    <button data-t="set">Réglages &amp; méthode</button>
+  </div>
+
+  <section id="t-stats">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2 id="hmTitle"></h2>
+        <div class="seg" id="modeSeg"><button data-m="work">En poste</button><button data-m="rest">Au repos</button></div>
+      </div>
+      <div class="hint" id="hmHint"></div>
+      <div class="tblwrap"><table class="hm" id="hm"></table></div>
+      <div class="legend"><span>0 %</span><span class="grad" id="hmGrad"></span><span>100 %</span><span style="margin-left:12px" id="hmLeg"></span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Saison par saison : qui était en poste, qui était au repos</h2>
+        <select id="seasonSel"></select>
+      </div>
+      <div class="hint">Pour chaque ROA et chaque créneau. Violet = en poste, vert = au repos, gris = congé ou absence (code du planning).</div>
+      <div class="tblwrap"><table class="hm" id="season"></table></div>
+    </div>
+  </section>
+
+  <section id="t-wk" class="hidden">
+    <div class="card">
+      <h2>Semaines de Noël et du Nouvel An</h2>
+      <div class="hint">Semaine = du lundi au dimanche qui contient le 25/12, puis celle qui contient le 1er janvier. Moyennes <b>par saison passée au ROA</b> (prorata). En poste = M, S, N ou J ; repos = R, RF, ATT, retour de nuit ; congés = CA, FE, maladie… Le <b>ranking</b> classe la charge sur les deux semaines (nuits plus lourdes, années récentes plus importantes, mêmes réglages que les priorités) : 1 = le plus chargé, à épargner en premier. Touchez un nom pour son historique.</div>
+      <div id="wkFm"></div>
+      <div class="tblwrap"><table class="hm" id="wkT"></table></div>
+      <div class="legend"><span>« 3,4 » = 3,4 jours en moyenne sur 7 · « Semaine sans poste » = semaine entière sans aucun quart (repos ou congés), « 2/7 » = 2 saisons sur 7</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Saison par saison, jour par jour</h2>
+        <select id="wkSel"></select>
+      </div>
+      <div class="hint">M matin · S soir · N nuit · J journée · TN retour de nuit · R/RF repos · CA/FE congés. Les jours de fête sont encadrés.</div>
+      <div id="wkDays"></div>
+      <div class="xwrap" data-r="wk" data-l="Exporter les semaines"></div>
+    </div>
+  </section>
+
+  <section id="t-sl" class="hidden">
+    <div class="card" id="slCard">
+      <h2>Période glissante</h2>
+      <div class="hint">Choisissez une période entre le 1er décembre et le 7 janvier, puis faites-la glisser : les pourcentages se recalculent pour chaque ROA, en moyenne sur ses saisons (prorata).</div>
+      <div class="slbox">
+        <div class="slyear"><label>Saison <select id="slYear"></select></label></div>
+        <div class="slrow">
+          <button class="nav" id="slPrev" aria-label="Reculer d'un jour">‹</button>
+          <div class="slmid">
+            <div class="slrange" id="slLabel"></div>
+            <div class="slsub" id="slSub"></div>
+          </div>
+          <button class="nav" id="slNext" aria-label="Avancer d'un jour">›</button>
+        </div>
+        <input type="range" id="slRange" min="0" step="1" aria-label="Faire glisser la période">
+        <div class="sltrack" id="slTrack"></div>
+        <div class="slinputs">
+          <label>Du <select id="slFrom"></select></label>
+          <label>Au <select id="slTo"></select></label>
+          <div class="seg" id="slLen"><button data-l="7">7 j</button><button data-l="8">8 j</button><button data-l="14">14 j</button></div>
+        </div>
+      </div>
+      <div id="slFm"></div>
+      <div class="tblwrap"><table class="hm" id="slT"></table></div>
+      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, avec un malus pour les saisons « doublé » (les deux fêtes travaillées) ; nuits plus lourdes, années récentes plus importantes ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+      <div class="xwrap" data-r="sl" data-l="Exporter cette période"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Vue calendrier</h2>
+      <div class="hint" id="calHint"></div>
+      <div class="tblwrap"><table class="hm cal" id="slCal"></table></div>
+    </div>
+  </section>
+
+  <section id="t-cmp" class="hidden">
+    <div class="card">
+      <h2>Comparer deux ROA</h2>
+      <div class="cmpsel"><select id="cmpA"></select><span>vs</span><select id="cmpB"></select></div>
+      <div class="cmphead" id="cmpHead"></div>
+      <h3 class="h3">Créneaux de fête tenus</h3>
+      <div class="hint">Part des saisons où chacun a tenu le créneau (prorata de ses saisons ROA).</div>
+      <div class="bfly" id="cmpBf"></div>
+      <h3 class="h3">Semaines de Noël et du Nouvel An</h3>
+      <div class="bfly" id="cmpWk"></div>
+      <h3 class="h3">Saison par saison</h3>
+      <div class="tblwrap"><table class="hm" id="cmpT"></table></div>
+      <div class="xwrap" data-r="cmp" data-l="Exporter la comparaison"></div>
+    </div>
+  </section>
+
+  <section id="t-prt" class="hidden">
+    <div class="card noprint">
+      <h2>Affichage</h2>
+      <div class="hint">Une page claire et sobre, pensée pour être imprimée ou affichée en salle : ordre de priorité, créneaux suggérés et pourcentages. Elle suit les saisons et réglages choisis dans l'appli. Pour l'imprimer, utilisez la version PDF fournie dans la conversation, ou ouvrez l'appli dans un navigateur et lancez l'impression (seule cette page sort).</div>
+    </div>
+    <div class="sheet-p" id="prtSheet"></div>
+  </section>
+
+  <section id="t-prio" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <h2>Priorité de repos aux fêtes</h2>
+        <div class="hint">N°1 = l'agent le plus chargé historiquement : il doit être épargné en premier. Les derniers du classement sont les premiers à solliciter.</div>
+        <div class="rank" id="rank"></div>
+      </div>
+      <div class="card">
+        <h2>Lecture rapide</h2>
+        <div class="hint">Indice de charge = charge pondérée de l'agent ÷ moyenne de l'équipe (1,00 = dans la moyenne).</div>
+        <div id="quick" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card">
+        <h2>Simuler un échange</h2>
+        <div class="hint">Deux ROA échangent leur journée (ex. Motch donne son 24 soir à Pagnon et prend son repos). L'appli montre le classement avant / après, sans rien modifier aux plannings.</div>
+        <div id="swp"></div>
+      </div>
+      <div class="card">
+        <h2>Équité de l'équipe</h2>
+        <div class="hint">Écart moyen entre la charge de fêtes de chaque ROA et la moyenne de l'équipe, saisons cumulées. <b>Plus le chiffre baisse, plus la répartition est équitable</b> (0 % = tout le monde exactement pareil).</div>
+        <div id="eq"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-rot" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Ordre de priorité de repos, année par année</h2>
+        <label style="font-size:13px;color:var(--tx2);display:flex;gap:8px;align-items:center">Jusqu'en <select id="horSel"></select></label>
+      </div>
+      <div class="hint">Chaque case = le rang de priorité de repos du ROA cette année-là (1 = le plus chargé, à épargner en premier ; 7 = premier à solliciter), et dessous les créneaux qu'il aurait (selon la trame) ou que l'appli lui confierait (selon la suggestion). Avec 8 créneaux pour 7 ROA, presque tout le monde a un créneau chaque année : être « à épargner » veut surtout dire recevoir les quarts les plus légers (matin ou soir plutôt que nuit) et ne jamais doubler. Touchez une année pour son détail.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
+        <span style="font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">Années futures</span>
+        <div class="seg" id="futSeg"><button data-f="trame">Selon la trame 2027</button><button data-f="sugg">Selon la suggestion équitable</button></div>
+      </div>
+      <div class="hint" id="futHint" style="margin-top:6px"></div>
+      <div id="baseRow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
+        <span style="font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">Décembre 2027 pris en compte</span>
+        <div class="seg" id="baseSeg"><button data-b="theo">Planning théorique</button><button data-b="sugg">Suggestion de l'appli</button></div>
+      </div>
+      <div class="tblwrap"><table class="hm proj" id="proj"></table></div>
+      <div class="legend"><span class="pill p-bad">1–2 à épargner</span><span class="pill p-mid">3–5 équilibré</span><span class="pill p-good">6–7 à solliciter</span><span>· case cerclée de rouge = 3 créneaux ou plus la même année · projection, équipe supposée stable (7 ROA de 2027)</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Souhaits des ROA</h2>
+      <div class="hint">Quand la priorité le permet, la suggestion place chacun sur l'événement qu'il préfère <b>travailler</b>. La priorité reste toujours plus forte que le souhait. Enregistré sur cet appareil.</div>
+      <div class="prf" id="prefs"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2 id="rotTitle"></h2>
+        <select id="tgtSel"></select>
+      </div>
+      <div class="hint" id="rotHint" style="margin-top:6px"></div>
+      <h3 class="h3">Ordre de priorité de repos</h3>
+      <div class="prio" id="rotRank"></div>
+      <h3 class="h3">Créneau par créneau</h3>
+      <div class="hint">Un agent <b>suggéré</b> par créneau : l'appli teste toutes les répartitions possibles et garde la plus équitable (jamais deux créneaux du même événement pour un agent ; s'il faut doubler, c'est le moins chargé qui double). Puis 2 alternatives.</div>
+      <div class="legend" id="audLegend" style="margin-top:8px"><span>Planning théorique 2027 comparé à l'ordre :</span><span class="pill p-good">bon tiers</span><span class="pill p-mid">milieu</span><span class="pill p-bad">devrait être épargné</span></div>
+      <div class="slots" id="slots"></div>
+      <div class="xwrap" data-r="rot" data-l="Exporter les priorités"></div>
+    </div>
+  </section>
+
+  <section id="t-set" class="hidden">
+    <div class="card" style="margin-bottom:14px">
+      <h2>Mettre à jour les plannings</h2>
+      <div class="hint">Importez le fichier Excel d'un mois de décembre (.xlsx ou .xlsm) : l'appli lit le dernier onglet, extrait le bloc ROA et vous montre un aperçu avant de l'intégrer. Un planning déjà présent (ex. le théorique 2027) est remplacé. L'import reste <b>sur cet appareil</b> et peut être retiré à tout moment.</div>
+      <div id="imp" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Réglages du calcul de priorité</h2>
+      <div class="set">
+        <div style="grid-column:1/-1"><label>Coefficients des 12 vacations de fête <span id="gState"></span></label>
+          <table class="hm" id="gridT" style="max-width:520px;min-width:0"></table>
+          <div class="hint">Plus le coefficient est élevé, plus la vacation pèse dans les rankings et les priorités. Une journée « J » prend le coefficient du matin. <button class="mbtn alt" id="gridReset" style="display:inline-flex;min-height:32px;margin-left:6px">Valeurs par défaut</button></div></div>
+        <div><label>Hors jours de fête · poids d'une nuit <span class="val" id="vN"></span></label><input type="range" id="wN" min="0" max="3" step="0.1"></div>
+        <div><label>Hors jours de fête · poids d'un soir <span class="val" id="vS"></span></label><input type="range" id="wS" min="0" max="3" step="0.1"></div>
+        <div><label>Hors jours de fête · poids d'un matin <span class="val" id="vM"></span></label><input type="range" id="wM" min="0" max="3" step="0.1"></div>
+        <div><label>Malus « doublé » (Noël et Nouvel An travaillés la même saison) <span class="val" id="vDb"></span></label><input type="range" id="dB" min="0" max="1" step="0.1"><div class="hint">S'applique au ranking cumulé de la période glissante · 0 = simple somme</div></div>
+        <div><label>Poids des jours de fête (ranking Semaines) <span class="val" id="vF"></span></label><input type="range" id="fB" min="2" max="10" step="1"><div class="hint">Mode « Fêtes ×N » : un jour de fête pèse N fois un jour ordinaire</div></div>
+        <div><label>Mémoire des années passées <span class="val" id="vD"></span></label><input type="range" id="dec" min="0.5" max="1" step="0.05"><div class="hint">1,00 = toutes les années comptent pareil · 0,80 = une saison vieille de 3 ans pèse ~50 %</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--tx2)">Adresse mail par défaut pour les envois (vide = adresse de l'équipe définie dans le relais)
+          <input type="email" id="mailDef" class="minput" placeholder="prenom.nom@exemple.fr" autocomplete="email"></label>
+        <label class="tog"><input type="checkbox" id="cJ"> Compter une « J » (journée) le 25/12 ou le 01/01 comme un matin travaillé</label>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Méthode</h2>
+      <ul class="method">
+        <li><b>Veille de Noël</b> = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
+        <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
+        <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
+        <li>Le Jour de l'An 2024 vient du fichier de janvier 2024 (feuille « validé »), le fichier de décembre 2023 s'arrêtant au 31/12.</li>
+        <li>Un agent en <b>congé</b> (CA, FE, CH, RECUP…) un jour de fête compte comme « non travaillé » : il a eu ce jour en famille. En revanche, la <b>maladie, la maternité, l'accident</b> (codes MAL, MAT, AT…) sont <b>neutres</b> : ces jours ne comptent ni comme travaillés ni dans le prorata, pour ne pas pénaliser une absence subie.</li>
+        <li>Les lignes « X (Y) » sont attribuées à X (la personne qui tient la ligne de Y). Les lignes mi-temps sont fusionnées avec la ligne principale de l'agent.</li>
+        <li><b>Sanchez B.</b> = Sanchez Bartolomé (ROA), à ne pas confondre avec le Sanchez du bloc COA.</li>
+        <li>Seul le premier bloc (ROA) est analysé. Une saison passée par un agent sur une ligne ROA compte (ex. Motch depuis 2021, Fleury sur la ligne de Motch en 2024).</li>
+        <li><b>Projection selon la trame</b> : le théorique 2027 suit une trame de 7 lignes hebdomadaires (chaque ROA avance d'une ligne par semaine ; vérifié sur les 196 jours de décembre 2027). Elle est prolongée jour par jour pour 2028 et après, sans congés ni échanges.</li>
+        <li><b>Au repos</b> sur un créneau = au planning mais pas en poste sur ce quart (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
+        <li><b>Projection 2028 et au-delà</b> : décembre 2027 est pris tel que prévu au théorique ou tel que suggéré (au choix), puis chaque année suivante est simulée avec la suggestion de l'appli. L'équipe est supposée stable.</li>
+        <li><b>Coefficients par vacation</b> : chaque quart des 24, 25, 31/12 et 1er/01 a son propre poids (grille ci-dessus). Les poids « hors jours de fête » ne servent que pour les autres jours.</li>
+        <li><b>Priorité</b> : chaque saison, charge = Σ (créneaux tenus × poids). On fait la moyenne sur les saisons de l'agent, pondérée par la mémoire, puis on la compare à la moyenne de l'équipe.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">Données extraites des 9 fichiers fournis · calculs faits dans la page, rien n'est envoyé.</div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const DATA = __DATA__;
+const DATES=['12-24','12-25','12-31','01-01'];
+const SLOTS=[
+ {id:'v24',ev:'noel',evL:'Noël',label:'Veille',when:'24/12 · soir',d:'12-24',codes:['S'],kind:'S'},
+ {id:'n24',ev:'noel',evL:'Noël',label:'Nuit',when:'24→25 · nuit',d:'12-24',codes:['N'],kind:'N'},
+ {id:'m25',ev:'noel',evL:'Noël',label:'Matin',when:'25/12 · matin',d:'12-25',codes:['M'],kind:'M',j:true},
+ {id:'s25',ev:'noel',evL:'Noël',label:'Soir',when:'25/12 · soir',d:'12-25',codes:['S'],kind:'S'},
+ {id:'s31',ev:'na',evL:'Nouvel An',label:'Soir',when:'31/12 · soir',d:'12-31',codes:['S'],kind:'S'},
+ {id:'n31',ev:'na',evL:'Nouvel An',label:'Nuit',when:'31→01 · nuit',d:'12-31',codes:['N'],kind:'N'},
+ {id:'m01',ev:'na',evL:"Jour de l'An",label:'Matin',when:'01/01 · matin',d:'01-01',codes:['M'],kind:'M',j:true},
+ {id:'s01',ev:'na',evL:"Jour de l'An",label:'Soir',when:'01/01 · soir',d:'01-01',codes:['S'],kind:'S'},
+];
+const FULL={v24:'Veille de Noël',n24:'Nuit de Noël',m25:'Matin de Noël',s25:'Soir de Noël',s31:'Soir du Nouvel An',n31:'Nuit du Nouvel An',m01:"Matin du Jour de l'An",s01:"Soir du Jour de l'An"};
+const YEARS=[2020,2021,2022,2023,2024,2025,2026,2027];
+const STATUS={2020:'réalisé',2021:'réalisé',2022:'réalisé',2023:'réalisé',2024:'réalisé',2025:'réalisé',2026:'planifié',2027:'théorique'};
+for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
+
+const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fetes_'+k,JSON.stringify(v))}catch(e){}}};
+const GRID_DEF={'12-24':{M:.5,S:1.5,N:2},'12-25':{M:1.5,S:1,N:.8},'12-31':{M:.5,S:1.5,N:2},'01-01':{M:1.5,S:1,N:.8}};
+const S={
+  grp:'ROA', grid:store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))), dbl:store.get('dbl',0.5), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
+  v2026:store.get('v2026','2026'),
+  w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
+  countJ:store.get('countJ',true), pref:store.get('pref',{}), me:store.get('me',''), target:store.get('target',2027)
+};
+const save=()=>{store.set('pref',S.pref);store.set('grid',S.grid);store.set('dbl',S.dbl);store.set('fMode',S.fMode);store.set('fBoost',S.fBoost);store.set('mailDef',S.mailDef);store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
+
+// === Import d'un planning Excel (même logique que l'extraction initiale) ===
+function impNorm(raw,grp){
+  let n=String(raw).toUpperCase().trim(); const half=n.includes('1/2');
+  if(/\([A-Z]{3,}/.test(n)) n=n.replace(/\(([A-Z ]+)\)/g,'');
+  n=n.replace(/1\/2\s*T(EMPS)?/g,'').replace(/\(\d\)/g,'').replace(/\b(32|M1|M2|EN DOUBLE|BARTOLOME)\b/g,'').replace('80%','');
+  n=n.replace(/\s+/g,' ').trim().replace('GRNOUILLET','GRENOUILLET');
+  if(n==='SANCHEZ') n=grp==='ROA'?'SANCHEZ B.':'SANCHEZ';
+  n=n.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  return [n,half];
+}
+function impParseRows(rows){
+  const blocks=[]; let i=0;
+  const isNum=v=>typeof v==='number'&&isFinite(v);
+  while(i<rows.length){
+    const r=rows[i]||[]; const ints=[];
+    for(let j=1;j<Math.min(r.length,130);j++) if(isNum(r[j])) ints.push([j,r[j]]);
+    const vals=ints.map(x=>x[1]);
+    if(vals.includes(24)&&vals.includes(25)&&ints.length>=20){
+      const colmap=[]; let mon=12, prev=0;
+      for(const [j,v0] of ints){const v=Math.trunc(v0);
+        if(prev&&!(v===prev+1||(v===1&&prev>=28))) break;
+        if(prev&&v===1) mon=1; prev=v; colmap.push([j,mon,v]);}
+      const mem=[]; let k=i+1;
+      while(k<rows.length){const row=rows[k]||[]; const nm=row[0];
+        if(nm==null||String(nm).trim()===''||String(nm).trim().toLowerCase().startsWith('contr')) break;
+        const codes={}; for(const [j,m,d] of colmap){const c=row[j]; codes[`${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`]=c==null?'':String(c).trim().toUpperCase()}
+        mem.push([String(nm).trim(),codes]); k++}
+      blocks.push(mem); i=k;
+    } else i++;
+  }
+  return blocks;
+}
+function impYearData(rows){
+  const blocks=impParseRows(rows); const out={};
+  blocks.slice(0,2).forEach((mem,bi)=>{const grp=bi===0?'ROA':'COA';
+    for(const [raw,codes] of mem){const [n,half]=impNorm(raw,grp); const c={...codes};
+      if(out[n]){const prev=out[n]; const [hi,lo]=half?[c,prev.c]:[prev.c,c]; const m={};
+        new Set([...Object.keys(hi),...Object.keys(lo)]).forEach(d=>{const a=hi[d],b=lo[d]; m[d]=(a!=null&&a!==''&&a!=='X')?a:b}); prev.c=m}
+      else out[n]={g:grp,c}}});
+  const res={}; for(const n in out){for(const d in out[n].c) if(out[n].c[d]==='X') out[n].c[d]=''; if(out[n].g==='ROA') res[n]=out[n]}
+  return {roa:res,blocks:blocks.length};
+}
+function impSheetRows(XLSX,ws){
+  if(!ws['!ref']) return [];
+  const rg=XLSX.utils.decode_range(ws['!ref']); rg.s.r=0; rg.s.c=0; ws['!ref']=XLSX.utils.encode_range(rg);
+  return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true});
+}
+function impGuessYear(fname,sheet){
+  const s=(sheet+' '+fname); let m=/20(2\d|3\d)/.exec(s); if(m) return 2000+ +m[1];
+  m=/d[ée]c[a-zé]*\.?[\s_-]*(\d{2})\b/i.exec(s); if(m) return 2000+ +m[1];
+  return null;
+}
+
+const IMP=store.get('imp',{}); const ORIG=JSON.parse(JSON.stringify(DATA.years)); const STATUS0={...STATUS};
+function applyImports(){for(const y in IMP){const Y=+y;DATA.years[y]=IMP[y].d;if(!YEARS.includes(Y)){YEARS.push(Y);YEARS.sort((a,b)=>a-b)}STATUS[Y]='importé'}}
+applyImports(); if(IMP['2026']) S.v2026='2026';
+const yk=y=>y===2026?S.v2026:String(y);
+let VIRT={};
+// Trame ROA du théorique 2027 : 7 lignes hebdomadaires, chaque ROA avance d'une ligne par semaine (vérifié sur les 196 jours de déc. 2027)
+const TRAME=["RF R M M N N N","TN RF R R M S S","N N TN RF R M M","S S N N TN R RF","M M S S S R RF","J J J J J R RF","J J J J J R RF"].map(x=>x.split(' '));
+const TRAME_OFF={'Belzunce':0,'Bernardin':1,'Souriau':2,'Pagnon':3,'Rattier':4,'Motch':5,'Sanchez B.':6};
+const TRAME_ANCHOR=Date.UTC(2027,11,6);
+const TCACHE={};
+function trameYear(Y){
+  if(TCACHE[Y]) return TCACHE[Y];
+  const o={};
+  Object.keys(TRAME_OFF).forEach(n=>{const c={};
+    for(let i=0;i<38;i++){const t=Date.UTC(Y,11,1+i); const x=new Date(t); const k=Math.floor((t-TRAME_ANCHOR)/864e5/7); const wd=(x.getUTCDay()+6)%7;
+      c[`${String(x.getUTCMonth()+1).padStart(2,'0')}-${String(x.getUTCDate()).padStart(2,'0')}`]=TRAME[(((TRAME_OFF[n]+k)%7)+7)%7][wd]}
+    o[n]={g:'ROA',c}});
+  return TCACHE[Y]=o;
+}
+const yd=y=>VIRT[y]||DATA.years[yk(y)]||(y>=2028?trameYear(y):{});
+const has=c=>c!==null&&c!==undefined&&c!=='';
+// absences subies (maladie, maternité, accident…) : neutres, la journée n'est pas comptée du tout (ni travaillée, ni dans le prorata)
+const NEUTRE=['MAL','MAT','AT','AM','AMA','CMO','CLM','CLD','PAT','MP','ACC','MALADIE','MATERNITE','PATERNITE'];
+const isNeutre=c=>has(c)&&NEUTRE.includes(String(c).toUpperCase());
+const hasC=c=>has(c)&&!isNeutre(c);
+// Coefficients des 12 vacations de fête (jour × quart). Une « J » prend le coefficient du matin du jour.
+const wq=(day,code)=>{const k=code==='J'?'M':code;if(!['M','S','N'].includes(k))return 0;const g=S.grid&&S.grid[day];return g?g[k]:S.w[k]};
+const worked=(c,s)=>has(c)&&(s.codes.includes(c)||(S.countJ&&s.j&&c==='J'));
+const pct=x=>Math.round(x*100)+' %';
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function members(grp, yrs){
+  const last=Math.max(...yrs);
+  return Object.keys(yd(last)).filter(n=>yd(last)[n].g===grp).sort((a,b)=>a.localeCompare(b,'fr'));
+}
+function stats(name, yrs){
+  const ref=Math.max(...yrs);
+  const per={}; SLOTS.forEach(s=>per[s.id]={k:0,n:0,wk:0,wn:0,ys:[],off:0,cg:0,offYs:[]});
+  let wsum=0, bsum=0, noel=0, na=0, seasons=0;
+  for(const y of yrs){
+    const r=yd(y)[name]; if(!r||r.g!=='ROA') continue;
+    const w=Math.pow(S.decay, ref-y);
+    let sc=0, scN=0, scA=0, any=false;
+    for(const s of SLOTS){
+      const c=r.c[s.d]; if(!hasC(c)) continue; any=true;
+      const p=per[s.id]; p.n++; p.wn+=w;
+      if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y); const v=wq(s.d,s.kind); sc+=v; if(s.ev==='noel')scN+=v; else scA+=v;}
+      else if(isRest(c,s)){p.off++; p.offYs.push(y); if(isConge(c)) p.cg++;}
+    }
+    if(any){seasons++; wsum+=w; bsum+=w*sc; noel+=w*scN; na+=w*scA;}
+  }
+  const b=wsum?bsum/wsum:0;
+  return {per, seasons, burden:b, noel:wsum?noel/wsum:0, na:wsum?na/wsum:0, totalK:SLOTS.reduce((a,s)=>a+per[s.id].k,0)};
+}
+const REPOS=['R','RF','RC','RCN','ATT','TN'];
+const isConge=c=>has(c)&&!isNeutre(c)&&!REPOS.includes(c)&&!['M','S','N','J'].includes(c);
+// au repos sur un quart = au planning, pas en poste sur ce quart, et pas pris par une nuit qui démarre le soir même
+const isRest=(c,s)=>has(c)&&!isNeutre(c)&&!worked(c,s)&&!(s.kind==='S'&&c==='N');
+function heatG(p){const a=[32,38,59],b=[31,120,96],c=[61,220,151];const mix=(x,y,t)=>x.map((v,i)=>Math.round(v+(y[i]-v)*t));return `rgb(${(p<.5?mix(a,b,p/.5):mix(b,c,(p-.5)/.5)).join(',')})`}
+function heat(p){ // p in [0,1]
+  const a=[32,38,59], b=[107,75,214], c=[255,107,107];
+  const mix=(x,y,t)=>x.map((v,i)=>Math.round(v+(y[i]-v)*t));
+  const col=p<.5?mix(a,b,p/.5):mix(b,c,(p-.5)/.5);
+  return `rgb(${col.join(',')})`;
+}
+function selYears(){return YEARS.filter(y=>S.years.has(y))}
+
+/* ---------- render ---------- */
+function renderChips(){
+  const el=document.getElementById('yearChips');
+  el.innerHTML=YEARS.map(y=>`<button class="chip ${S.years.has(y)?'on':''}" data-y="${y}">${y}<span class="st">${STATUS[y]==='réalisé'?'réal.':STATUS[y]==='planifié'?'planif.':STATUS[y]==='importé'?'import.':'théo.'}</span></button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y=+b.dataset.y; if(S.years.has(y)){if(S.years.size>1)S.years.delete(y)} else S.years.add(y); save(); render();});
+}
+function renderStats(){
+  const yrs=selYears(); const ms=members(S.grp,yrs);
+  const rows=ms.map(n=>({n,st:stats(n,yrs)}));
+  // KPIs
+  const slotAvg=SLOTS.map(s=>{let k=0,n=0;rows.forEach(r=>{k+=S.mode==='rest'?r.st.per[s.id].off:r.st.per[s.id].k;n+=r.st.per[s.id].n});return {s,v:n?k/n:0}});
+  const hardest=[...rows].sort((a,b)=>b.st.totalK-a.st.totalK)[0];
+  const lightest=[...rows].filter(r=>r.st.seasons>=3).sort((a,b)=>a.st.totalK/a.st.seasons-b.st.totalK/b.st.seasons)[0];
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><div class="k">Équipe ${S.grp}</div><div class="v">${ms.length} agents</div><div class="d">${yrs.length} saison${yrs.length>1?'s':''} · ${yrs[0]}–${yrs[yrs.length-1]}</div></div>
+   <div class="kpi"><div class="k">Plus sollicité</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' créneaux festifs sur '+hardest.st.seasons+' saisons':''}</div></div>
+   <div class="kpi"><div class="k">Moins sollicité (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' créneaux sur '+lightest.st.seasons+' saisons':''}</div></div>`;
+  // table
+  let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">Total</th></tr><tr>`;
+  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
+  h+=`</tr></thead><tbody>`;
+  rows.forEach(({n,st})=>{
+    h+=`<tr class="${n===S.me?'me':''}"><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${st.seasons} s.</span></td>`;
+    SLOTS.forEach((s,i)=>{const p=st.per[s.id];
+      if(!p.n){h+=`<td class="${i===4?'sep':''}"><div class="cell na"><b>—</b></div></td>`;return}
+      const R=S.mode==='rest', v=(R?p.off:p.k)/p.n, ys=R?p.offYs:p.ys;
+      h+=`<td class="${i===4?'sep':''}"><div class="cell" style="background:${R?heatG(v):heat(v)};color:${v>.15?'#fff':'#c3c8dc'}" title="${FULL[s.id]} : ${ys.join(', ')||'jamais'}"><b>${pct(v)}</b><small>${R?p.off:p.k}/${p.n}${R&&p.cg?' · '+p.cg+' cg':''}</small></div></td>`;
+    });
+    h+=`<td class="tot sep">${S.mode==='rest'?SLOTS.reduce((a,s)=>a+st.per[s.id].off,0):st.totalK}</td></tr>`;
+  });
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Moyenne équipe</td>`;
+  slotAvg.forEach((a,i)=>h+=`<td class="${i===4?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${pct(a.v)}</td>`);
+  h+=`<td class="sep"></td></tr></tfoot>`;
+  const R=S.mode==='rest';
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  document.getElementById('hmTitle').textContent=R?'Part des saisons au repos, par créneau':'Part des saisons en poste, par créneau';
+  document.getElementById('hmHint').textContent=R?"Pourcentage des années où le ROA n'était pas en poste sur ce quart (repos, congé ou absence). Une nuit qui démarre le soir même ne compte pas comme un soir de repos. « cg » = dont congés/absences. Touchez un nom pour son historique.":"Pourcentage des années où le ROA était au planning et a tenu ce créneau. Touchez un nom pour voir son historique détaillé.";
+  document.getElementById('hmGrad').style.background=R?'linear-gradient(90deg,#20263b,#1f7860,#3ddc97)':'';
+  document.getElementById('hmLeg').textContent=R?'« 5/7 · 1 cg » = au repos 5 saisons sur 7, dont 1 en congé':'« 2/6 » = 2 fois sur 6 saisons connues · — = donnée absente du fichier';
+  const t=document.getElementById('hm'); t.innerHTML=h;
+  renderSeason();
+  t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+const pad=n=>String(n).padStart(2,'0');
+function weekOf(Y,m,d){const dt=new Date(Y,m-1,d);const wd=(dt.getDay()+6)%7;
+  return [...Array(7)].map((_,i)=>{const x=new Date(Y,m-1,d-wd+i);return {k:`${pad(x.getMonth()+1)}-${pad(x.getDate())}`,x}})}
+const WEEKS=[{id:'wn',label:'Semaine de Noël',ev:'noel',days:Y=>weekOf(Y,12,25)},{id:'wa',label:'Semaine du Nouvel An',ev:'na',days:Y=>weekOf(Y+1,1,1)}];
+const SHIFT=['M','S','N','J'];
+const FETES=['12-24','12-25','12-31','01-01'];
+const JOURS=['lu','ma','me','je','ve','sa','di'];
+function wstats(name,yrs){
+  const o={};
+  WEEKS.forEach(w=>{const a={n:0,work:0,N:0,off:0,cg:0,full:0,fullYs:[]};
+    yrs.forEach(y=>{const r=yd(y)[name]; if(!r||r.g!=='ROA') return;
+      const cs=w.days(y).map(d=>r.c[d.k]).filter(hasC); if(cs.length<5) return;
+      a.n++; const wk=cs.filter(c=>SHIFT.includes(c)).length; a.work+=wk; a.N+=cs.filter(c=>c==='N').length;
+      a.off+=cs.length-wk; a.cg+=cs.filter(isConge).length; if(wk===0){a.full++;a.fullYs.push(y)}});
+    o[w.id]=a});
+  return o;
+}
+// poids d'un jour dans les rankings Semaines / Période : les 24, 25, 31/12 et 1er/01 comptent davantage
+const dayW=k=>FETES.includes(k)?(S.fMode==='all'?1:S.fBoost):(S.fMode==='only'?0:1);
+const FMODE_TXT=()=>S.fMode==='all'?'tous les jours au même poids':S.fMode==='only'?'seuls les 24, 25, 31/12 et 1er/01 comptent':`jours de fête (24, 25, 31/12, 1er/01) ×${S.fBoost}`;
+function fmodeSeg(id){return `<div class="fmode"><span>Ranking :</span><div class="seg" data-fm="${id}"><button data-m="all">Tous les jours</button><button data-m="boost">Fêtes ×${S.fBoost}</button><button data-m="only">Fêtes seules</button></div></div>`}
+function bindFmode(root){root.querySelectorAll('[data-fm] button').forEach(b=>{b.classList.toggle('on',b.dataset.m===S.fMode);b.onclick=()=>{S.fMode=b.dataset.m;save();render()}})}
+function weekBurden(n,yrs){
+  const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M};
+  let ws=0,bs=0,k=0;
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,known=0;
+    WEEKS.forEach(w=>w.days(y).forEach(d=>{const c=r.c[d.k]; if(!hasC(c))return; known++; if(W[c]) sc+=(FETES.includes(d.k)?wq(d.k,c):W[c])*dayW(d.k);}));
+    if(known<10) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc; k++});
+  return {b:ws?bs/ws:0,seasons:k};
+}
+function weekRanking(yrs,ms){
+  const rows=ms.map(n=>({n,...weekBurden(n,yrs)})).sort((a,b)=>b.b-a.b);
+  const mean=rows.reduce((a,r)=>a+r.b,0)/(rows.length||1);
+  rows.forEach((r,i)=>{r.rank=i+1;r.idx=mean?r.b/mean:0});
+  const m={}; rows.forEach(r=>m[r.n]=r); return m;
+}
+function renderWeeks(){
+  const yrs=selYears(), ms=members('ROA',yrs);
+  const rows=ms.map(n=>({n,w:wstats(n,yrs)}));
+  const cols=[{k:'work',l:'En poste',sub:'jours / 7',f:a=>a.work/a.n,c:v=>heat(Math.min(1,v/5))},
+              {k:'N',l:'Nuits',sub:'nuits / 7',f:a=>a.N/a.n,c:v=>heat(Math.min(1,v/3))},
+              {k:'off',l:'Repos',sub:'jours / 7',f:a=>a.off/a.n,c:v=>heatG(Math.min(1,v/7))},
+              {k:'cg',l:'dont congés',sub:'jours / 7',f:a=>a.cg/a.n,c:v=>'#ffffff0d'},
+              {k:'full',l:'Semaine sans poste',sub:'% saisons',f:a=>a.full/a.n,c:v=>heatG(v),pct:true}];
+  const WR=weekRanking(yrs,ms); rows.sort((a,b)=>WR[a.n].rank-WR[b.n].rank);
+  let h=`<thead><tr><th class="nm" rowspan="2">ROA</th>${WEEKS.map((w,i)=>`<th colspan="${cols.length}" class="${w.ev==='noel'?'ev-noel':'ev-na sep'}">${w.label}</th>`).join('')}<th rowspan="2" class="sep">Ranking</th></tr><tr>`;
+  WEEKS.forEach((w,wi)=>cols.forEach((c,ci)=>h+=`<th class="${wi&&!ci?'sep':''}">${c.l}<br><span style="color:var(--tx3);font-weight:500">${c.sub}</span></th>`));
+  h+='</tr></thead><tbody>';
+  rows.forEach(({n,w})=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${w.wn.n} s.</span></td>`;
+    WEEKS.forEach((wk,wi)=>{const a=w[wk.id]; cols.forEach((c,ci)=>{const sep=wi&&!ci?'sep':'';
+      if(!a.n){h+=`<td class="${sep}"><div class="cell na"><b>—</b></div></td>`;return}
+      const v=c.f(a); const txt=c.pct?pct(v):fmt(v,1); const sub=c.pct?`${a.full}/${a.n}`:'';
+      h+=`<td class="${sep}"><div class="cell" style="background:${c.c(v)};color:#fff" ${c.pct?`title="${a.fullYs.join(', ')||'jamais'}"`:''}><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</div></td>`})});
+    {const r=WR[n],L=ms.length;h+=`<td class="sep"><span class="pill ${r.rank<=2?'p-bad':r.rank>L-2?'p-good':'p-mid'}" style="font-size:14px;padding:5px 11px" title="indice ${fmt(r.idx)}">${r.rank}</span></td>`}
+    h+='</tr>'});
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Moyenne équipe</td>`;
+  WEEKS.forEach((wk,wi)=>cols.forEach((c,ci)=>{let num=0,den=0;rows.forEach(r=>{const a=r.w[wk.id];if(a.n){num+=c.k==='full'?a.full:a[c.k];den+=a.n}});
+    const v=den?num/den:0;h+=`<td class="${wi&&!ci?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${c.pct?pct(v):fmt(v,1)}</td>`}));
+  h+='<td class="sep"></td></tr></tfoot>';
+  {const e=document.getElementById('wkFm');e.innerHTML=fmodeSeg('wk');bindFmode(e)}
+  const t=document.getElementById('wkT'); t.innerHTML=h;
+  t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+  // détail jour par jour
+  const sel=document.getElementById('wkSel');
+  if(!yrs.includes(S.wkYear)) S.wkYear=yrs.filter(y=>y<=2026).pop()||yrs[yrs.length-1];
+  sel.innerHTML=yrs.map(y=>`<option value="${y}" ${y===S.wkYear?'selected':''}>Décembre ${y} (${STATUS[y]})</option>`).join('');
+  sel.onchange=()=>{S.wkYear=+sel.value;renderWeeks()};
+  const Y=S.wkYear, d=yd(Y), names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  document.getElementById('wkDays').innerHTML=WEEKS.map(w=>{const days=w.days(Y);
+    let x=`<h3 class="h3" style="color:${w.ev==='noel'?'var(--noel)':'var(--na)'}">${w.label} · ${days[0].x.getDate()}/${pad(days[0].x.getMonth()+1)} → ${days[6].x.getDate()}/${pad(days[6].x.getMonth()+1)}</h3>
+      <div class="tblwrap"><table class="hm wkd" style="min-width:560px"><thead><tr><th class="nm">ROA</th>${days.map((dd,i)=>`<th class="${FETES.includes(dd.k)?'wkh':''}">${JOURS[i]} ${dd.x.getDate()}</th>`).join('')}<th class="sep">En poste</th></tr></thead><tbody>`;
+    names.forEach(n=>{let k=0;x+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`+days.map(dd=>{const c=d[n].c[dd.k];if(SHIFT.includes(c))k++;
+      return `<td><div style="padding:3px" class="${FETES.includes(dd.k)?'fete':''}"><span class="code ${codeCls(c)}">${has(c)?esc(c):'—'}</span></div></td>`}).join('')+`<td class="tot sep">${k}/7</td></tr>`});
+    x+=`</tbody></table></div>`;return x}).join('');
+  document.querySelectorAll('#wkDays td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+const CAL=[...Array(31)].map((_,i)=>({k:`12-${pad(i+1)}`,d:i+1,m:12})).concat([...Array(7)].map((_,i)=>({k:`01-${pad(i+1)}`,d:i+1,m:1})));
+const dl=c=>`${c.d} ${c.m===12?'déc.':'janv.'}`;
+const JS=['di','lu','ma','me','je','ve','sa'];
+const dly=(c,Y)=>{const yy=c.m===12?Y:Y+1;const x=new Date(yy,c.m-1,c.d);return `${JS[x.getDay()]} ${c.d} ${c.m===12?'déc.':'janv.'} ${yy}`};
+function slStats(n,yrs,keys){
+  const a={days:0,work:0,N:0,S:0,M:0,J:0,rest:0,cg:0,seasons:0,fetes:0,fd:0};
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let any=false;
+    keys.forEach(k=>{const c=r.c[k]; if(!hasC(c)) return; any=true; a.days++; if(FETES.includes(k)) a.fd++;
+      if(SHIFT.includes(c)){a.work++; a[c]++; if(FETES.includes(k)) a.fetes++;} else if(isConge(c)) a.cg++; else a.rest++;});
+    if(any) a.seasons++;});
+  return a;
+}
+const slFeteKeys=keys=>keys.filter(k=>FETES.includes(k));
+const EVK={noel:['12-24','12-25'],na:['12-31','01-01']};
+/* Ranking par événement dans la période : 'noel' (24/25), 'na' (31/1er) ou 'cum' (les deux + malus doublé) */
+function slBurdenEv(n,yrs,keys,ev){
+  const kN=keys.filter(k=>EVK.noel.includes(k)), kA=keys.filter(k=>EVK.na.includes(k));
+  if(ev==='noel'&&!kN.length||ev==='na'&&!kA.length) return null;
+  if(ev==='cum'&&!kN.length&&!kA.length) return slBurden(n,yrs,keys);
+  const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
+    const part=ks=>{let sc=0,k=0,w=0;ks.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(W[c]){sc+=wq(d,c);w++}});return {sc,k,w}};
+    const N=part(kN), A=part(kA);
+    let sc,k;
+    if(ev==='noel'){sc=N.sc;k=N.k} else if(ev==='na'){sc=A.sc;k=A.k}
+    else {sc=(N.sc+A.sc)*(N.w&&A.w?1+S.dbl:1);k=N.k+A.k}
+    if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
+  return ws?bs/ws:null;
+}
+// nombre de saisons où le ROA a tenu au moins un quart à Noël ET au Nouvel An (dans la période)
+function slDoubles(n,yrs,keys){const kN=keys.filter(k=>EVK.noel.includes(k)),kA=keys.filter(k=>EVK.na.includes(k));if(!kN.length||!kA.length)return null;
+  let d=0;yrs.forEach(y=>{const r=yd(y)[n];if(!r||r.g!=='ROA')return;const w=ks=>ks.some(k=>SHIFT.includes(r.c[k]));if(w(kN)&&w(kA))d++});return d}
+function slBurden(n,yrs,keys){
+  const fk=slFeteKeys(keys); if(fk.length) keys=fk;   // la période touche un jour de fête : seuls ces jours comptent
+  const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
+  yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,k=0;
+    keys.forEach(d=>{const c=r.c[d]; if(!hasC(c))return; k++; if(W[c]) sc+=W[c]});
+    if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
+  return ws?bs/ws:null;
+}
+function renderSlide(){
+  const N=CAL.length; S.ws=Math.max(0,Math.min(S.ws,N-1)); S.we=Math.max(S.ws,Math.min(S.we,N-1));
+  const len=S.we-S.ws+1, keys=CAL.slice(S.ws,S.we+1).map(c=>c.k);
+  const all=selYears(); if(S.slYear!=='all'&&!(YEARS.includes(S.slYear)||(S.slYear>=2028&&S.slYear<=S.horizon))) S.slYear='all';
+  const one=S.slYear!=='all', yrs=one?[S.slYear]:all, ms=members('ROA',yrs);
+  const ys=document.getElementById('slYear');
+  ys.innerHTML=`<option value="all" ${!one?'selected':''}>Toutes (${all[0]}–${all[all.length-1]}, moyenne)</option>`+YEARS.map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y}${STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''}</option>`).join('')+[...Array(S.horizon-2027)].map((_,i)=>2028+i).map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y} (projection trame)</option>`).join('');
+  ys.onchange=()=>{S.slYear=ys.value==='all'?'all':+ys.value;renderSlide()};
+  document.getElementById('slLabel').textContent=one?`${dly(CAL[S.ws],S.slYear)} → ${dly(CAL[S.we],S.slYear)}`:`${dl(CAL[S.ws])} → ${dl(CAL[S.we])}`;
+  const fin=CAL.slice(S.ws,S.we+1).filter(c=>FETES.includes(c.k)).map(c=>({'12-24':'veille de Noël','12-25':'Noël','12-31':'31/12','01-01':"Jour de l'An"}[c.k]));
+  document.getElementById('slSub').textContent=`${len} jour${len>1?'s':''}${fin.length?' · inclut '+fin.join(', '):''} · ${one?'saison '+S.slYear+(STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''):'moyenne de '+all.length+' saisons'}`;
+  const rg=document.getElementById('slRange'); rg.max=N-len; rg.value=S.ws;
+  rg.oninput=()=>{const l=S.we-S.ws;S.ws=+rg.value;S.we=S.ws+l;renderSlide()};
+  document.getElementById('slTrack').innerHTML=`<i style="left:${S.ws/N*100}%;width:${len/N*100}%"></i>`+FETES.map(k=>`<b style="left:${CAL.findIndex(c=>c.k===k)/N*100+50/N}%"></b>`).join('');
+  const opt=(sel)=>CAL.map((c,i)=>`<option value="${i}" ${i===sel?'selected':''}>${one?dly(c,S.slYear):dl(c)}</option>`).join('');
+  const f=document.getElementById('slFrom'), t=document.getElementById('slTo'); f.innerHTML=opt(S.ws); t.innerHTML=opt(S.we);
+  f.onchange=()=>{S.ws=+f.value;if(S.we<S.ws)S.we=S.ws;renderSlide()}; t.onchange=()=>{S.we=+t.value;if(S.ws>S.we)S.ws=S.we;renderSlide()};
+  document.querySelectorAll('#slLen button').forEach(b=>{b.classList.toggle('on',+b.dataset.l===len);b.onclick=()=>{S.we=Math.min(N-1,S.ws+ +b.dataset.l-1);S.ws=S.we-+b.dataset.l+1;renderSlide()}});
+  const shift=d=>{const l=S.we-S.ws;S.ws=Math.max(0,Math.min(N-1-l,S.ws+d));S.we=S.ws+l;renderSlide()};
+  document.getElementById('slPrev').onclick=()=>shift(-1); document.getElementById('slNext').onclick=()=>shift(1);
+  const box=document.querySelector('#slCard .slrow'); let x0=null,y0=null;
+  box.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+  box.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)) shift(dx<0?Math.max(1,Math.round(-dx/40)):-Math.max(1,Math.round(dx/40)))};
+  // tableau
+  const cols=[{k:'work',l:'En poste',f:a=>a.work/a.days,c:v=>heat(v)},
+    {k:'N',l:'Nuits',f:a=>a.N/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'S',l:'Soirs',f:a=>a.S/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'M',l:'Matins',f:a=>a.M/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'J',l:'Journées',f:a=>a.J/a.days,c:v=>heat(Math.min(1,v*2.5))},
+    {k:'rest',l:'Repos',f:a=>a.rest/a.days,c:v=>heatG(v)},
+    {k:'cg',l:'Congés',f:a=>a.cg/a.days,c:v=>'#ffffff0d'},
+    {k:'fetes',l:'Jours de fête',f:a=>a.fd?a.fetes/a.fd:null,c:v=>heat(v),d:'fd'}];
+  const rows=ms.map(n=>({n,a:slStats(n,yrs,keys),b:slBurdenEv(n,yrs,keys,'cum'),bN:slBurdenEv(n,yrs,keys,'noel'),bA:slBurdenEv(n,yrs,keys,'na'),dbl:slDoubles(n,yrs,keys)}));
+  const rk=(key,out)=>[...rows].filter(r=>r[key]!=null).sort((x,y)=>y[key]-x[key]).forEach((r,i)=>r[out]=i+1);
+  rk('b','rank');rk('bN','rankN');rk('bA','rankA');
+  const L=rows.filter(r=>r.rank).length;
+  const RK=['rank','rankN','rankA'];
+  const sc=RK.includes(S.slSort)?{f:a=>0}:(cols.find(c=>c.k===S.slSort)||cols[0]);
+  rows.sort((x,y)=>(x.a.days?sc.f(y.a)*(y.a.days?1:0):0)-(x.a.days?sc.f(x.a):0)||x.n.localeCompare(y.n,'fr'));
+  const sv=r=>{const v=r.a.days?sc.f(r.a):null;return v==null?-1:v};
+  if(RK.includes(S.slSort)) rows.sort((x,y)=>(x[S.slSort]||99)-(y[S.slSort]||99)); else rows.sort((x,y)=>sv(y)-sv(x));
+  let h=`<thead><tr><th class="nm">ROA</th>${cols.map(c=>`<th data-k="${c.k}" class="${c.k===S.slSort?'sorted':''}">${c.l}${c.k===S.slSort?' ↓':''}</th>`).join('')}<th class="sep">Jours / saison</th>${[['rankN','Ranking Noël','24 · 25'],['rankA','Ranking N. An','31 · 1er'],['rank','Ranking cumulé','+ doublé']].map(([k,l,sub],i)=>`<th data-k="${k}" class="${i?'':'sep'} ${S.slSort===k?'sorted':''}">${l}${S.slSort===k?' ↓':''}<br><span style="color:var(--tx3);font-weight:500">${sub}</span></th>`).join('')}</tr></thead><tbody>`;
+  const pill=r=>r?`<span class="pill ${r<=2?'p-bad':r>L-2?'p-good':'p-mid'}" style="font-size:14px;padding:5px 11px">${r}</span>`:'—';
+  rows.forEach(({n,a,rank,rankN,rankA,dbl})=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${a.seasons} s.</span></td>`;
+    cols.forEach(c=>{const v=a.days?c.f(a):null;if(v==null){h+=`<td><div class="cell na"><b>—</b></div></td>`;return}
+      h+=`<td><div class="cell" style="background:${c.c(v)};color:${v>.08?'#fff':'#c3c8dc'}"><b>${pct(v)}</b></div></td>`});
+    h+=`<td class="tot sep" style="font-size:13px">${a.seasons?fmt(a.work/a.seasons,1)+' en poste':'—'}</td><td class="sep">${pill(rankN)}</td><td>${pill(rankA)}</td><td>${pill(rank)}${dbl?`<div style="font-size:10.5px;color:var(--tx3);margin-top:3px">${dbl} doublé${dbl>1?'s':''}</div>`:''}</td></tr>`});
+  let tw=0,td=0; rows.forEach(r=>{tw+=r.a.work;td+=r.a.days});
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Équipe</td>${cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a[c.d||'days']});return `<td style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${de?pct(nu/de):'—'}</td>`}).join('')}<td class="sep"></td><td class="sep"></td><td></td><td></td></tr></tfoot>`;
+  S.slLast={label:document.getElementById('slLabel').textContent,sub:document.getElementById('slSub').textContent,one,yrs,keys,
+    days:CAL.slice(S.ws,S.we+1).map(c=>({k:c.k,lab:one?dly(c,S.slYear):dl(c)})),
+    scope:one?`Saison ${S.slYear}${STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''}`:`Moyenne ${all[0]}–${all[all.length-1]} (${all.length} saisons)`,
+    cols:cols.map(c=>({k:c.k,l:c.l})),
+    team:cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a[c.d||'days']});return de?nu/de:null}),nRank:L,
+    rows:rows.map(r=>({n:r.n,rank:r.rank,rankN:r.rankN,rankA:r.rankA,dbl:r.dbl,seasons:r.a.seasons,days:r.a.days,
+      vals:cols.map(c=>r.a.days?c.f(r.a):null),perSeason:r.a.seasons?r.a.work/r.a.seasons:null,
+      cal:CAL.slice(S.ws,S.we+1).map(d=>{if(one){const rr=yd(S.slYear)[r.n];const cc=rr&&rr.g==='ROA'?rr.c[d.k]:null;return has(cc)?cc:'—'}
+        let w=0,k=0;yrs.forEach(y=>{const rr=yd(y)[r.n];if(!rr||rr.g!=='ROA')return;const cc=rr.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});return k?Math.round(w/k*100)+'%':'—'})}))};
+  {const fk=slFeteKeys(keys);const nm={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
+   document.getElementById('slFm').innerHTML=`<div class="fmode"><span class="pill ${fk.length?'p-mid':''}" style="font-size:12.5px">${fk.length?`Rankings calculés uniquement sur les quarts tenus le${fk.length>1?'s':''} ${fk.map(k=>nm[k]).join(', ')} (matin, soir, nuit, journée), pondérés par vacation (réglables) · cumulé : +${Math.round(S.dbl*100)} % les saisons avec Noël et Nouvel An travaillés`:'Pas de jour de fête dans la période : ranking sur tous les jours'}</span></div>`}
+  const T=document.getElementById('slT'); T.innerHTML=h;
+  T.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{S.slSort=th.dataset.k;renderSlide()});
+  T.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+  // calendrier
+  let c=`<thead><tr><th class="nm">ROA</th>${CAL.map((d,i)=>`<th class="${FETES.includes(d.k)?'f':''}">${d.d===1||i%2===0||FETES.includes(d.k)?d.d:''}</th>`).join('')}</tr></thead><tbody>`;
+  ms.forEach(n=>{c+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`+CAL.map((d,i)=>{let w=0,k=0;yrs.forEach(y=>{const r=yd(y)[n];if(!r||r.g!=='ROA')return;const cc=r.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});
+    const v=k?w/k:0;
+    if(one){const r=yd(S.slYear)[n];const cc=r&&r.g==='ROA'?r.c[d.k]:null;const bg=!has(cc)?'transparent':SHIFT.includes(cc)?({M:'#2f6fb0',S:'#b8682a',N:'#6b4bd6',J:'#2a9a6a'}[cc]):isConge(cc)?'#3a3f55':'#1f3a33';
+      return `<td><div class="cd code1 ${i>=S.ws&&i<=S.we?'in':''}" data-i="${i}" style="background:${bg}" title="${dly(d,S.slYear)} : ${has(cc)?cc:'pas de donnée'}">${has(cc)&&SHIFT.includes(cc)?cc:''}</div></td>`}
+    return `<td><div class="cd ${i>=S.ws&&i<=S.we?'in':''}" data-i="${i}" style="background:${k?heat(v):'transparent'}" title="${dl(d)} : ${k?pct(v)+' ('+w+'/'+k+')':'pas de donnée'}"></div></td>`}).join('')+'</tr>'});
+  c+='</tbody>';
+  document.getElementById('calHint').textContent=one?`Saison ${S.slYear} : le quart tenu chaque jour (M matin, S soir, N nuit, J journée) ; case gris foncé = congé, vert sombre = repos. Le cadre montre la période ; touchez un jour pour y placer son début.`:'Chaque case = part des saisons où le ROA était en poste ce jour-là. Le cadre montre la période choisie ; touchez un jour pour y placer le début de la période.';
+  const C=document.getElementById('slCal'); C.innerHTML=c;
+  C.querySelectorAll('.cd').forEach(e=>e.onclick=()=>{const l=S.we-S.ws;S.ws=Math.min(+e.dataset.i,N-1-l);S.we=S.ws+l;renderSlide()});
+  C.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+function renderCmp(){
+  const yrs=selYears(), ms=members('ROA',yrs);
+  if(!ms.includes(S.cA)) S.cA=ms[0]; if(!ms.includes(S.cB)||S.cB===S.cA) S.cB=ms.find(n=>n!==S.cA);
+  const fill=(id,v)=>{const e=document.getElementById(id);e.innerHTML=ms.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('');return e};
+  fill('cmpA',S.cA).onchange=e=>{S.cA=e.target.value;save();renderCmp()};
+  fill('cmpB',S.cB).onchange=e=>{S.cB=e.target.value;save();renderCmp()};
+  const {rows}=ranking(yrs,ms); const A=S.cA,B=S.cB;
+  const sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
+  const rk=n=>rows.findIndex(r=>r.n===n)+1, rr=n=>rows.find(r=>r.n===n);
+  const head=(n,st,cls)=>{const r=rr(n);const [c,l]=cat(r);return `<div class="ch ${cls}"><div class="nm2">${esc(n)}</div><div style="margin-top:6px"><span class="badge ${c}">${l}</span></div>
+    <div class="row">Rang de priorité <b>${rk(n)} / ${rows.length}</b></div><div class="row">Indice de charge <b>${fmt(r.idx)}</b></div>
+    <div class="row">Créneaux de fête <b>${st.totalK} en ${st.seasons} s.</b></div><div class="row">Par saison <b>${fmt(st.seasons?st.totalK/st.seasons:0,1)}</b></div></div>`};
+  document.getElementById('cmpHead').innerHTML=head(A,sA,'a')+head(B,sB,'b');
+  const line=(lab,va,vb,txtA,txtB,max)=>{const W=v=>Math.max(2,Math.round(Math.min(1,v/max)*100));const wa=va>vb+1e-9?'win':'',wb=vb>va+1e-9?'win':'';
+    return `<div class="bf"><div class="side l"><span class="bb" style="width:${W(va)}%"></span>${txtA}</div><div class="lab">${lab}</div><div class="side r"><span class="bb" style="width:${W(vb)}%"></span>${txtB}</div></div>`};
+  const hd=`<div class="bf hd"><div class="side l" style="color:#8fcaff">${esc(A)}</div><div class="lab"></div><div class="side r" style="color:#ffc58f">${esc(B)}</div></div>`;
+  document.getElementById('cmpBf').innerHTML=hd+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];const va=a.n?a.k/a.n:0,vb=b.n?b.k/b.n:0;
+    return line(FULL[s.id],va,vb,a.n?`${pct(va)} <small style="color:var(--tx3);font-weight:500">${a.k}/${a.n}</small>`:'—',b.n?`${pct(vb)} <small style="color:var(--tx3);font-weight:500">${b.k}/${b.n}</small>`:'—',1)}).join('');
+  const wl=[];WEEKS.forEach(w=>{const a=wA[w.id],b=wB[w.id];
+    wl.push(line(`${w.label}<br>jours en poste`,a.n?a.work/a.n:0,b.n?b.work/b.n:0,a.n?fmt(a.work/a.n,1)+' j':'—',b.n?fmt(b.work/b.n,1)+' j':'—',7));
+    wl.push(line(`${w.label}<br>nuits`,a.n?a.N/a.n:0,b.n?b.N/b.n:0,a.n?fmt(a.N/a.n,1):'—',b.n?fmt(b.N/b.n,1):'—',3));
+    wl.push(line(`${w.label}<br>sans poste`,a.n?a.full/a.n:0,b.n?b.full/b.n:0,a.n?`${a.full}/${a.n}`:'—',b.n?`${b.full}/${b.n}`:'—',1))});
+  document.getElementById('cmpWk').innerHTML=hd+wl.join('');
+  let h=`<thead><tr><th class="nm" rowspan="2">Saison</th><th colspan="4" style="color:#8fcaff;border-bottom:2px solid #4dabff">${esc(A)}</th><th colspan="4" class="sep" style="color:#ffc58f;border-bottom:2px solid #ff9f43">${esc(B)}</th></tr><tr>`+
+    [0,1].map(j=>['24/12','25/12','31/12','01/01'].map((d,i)=>`<th class="${j&&!i?'sep':''}">${d}</th>`).join('')).join('')+'</tr></thead><tbody>';
+  YEARS.filter(y=>S.years.has(y)).forEach(y=>{const ra=yd(y)[A],rb=yd(y)[B];if((!ra||ra.g!=='ROA')&&(!rb||rb.g!=='ROA'))return;
+    const cells=(r,sep)=>DATES.map((d,i)=>{const c=r&&r.g==='ROA'?r.c[d]:null;return `<td class="${sep&&!i?'sep':''}"><span class="code ${codeCls(c)}">${has(c)?esc(c):'—'}</span></td>`}).join('');
+    h+=`<tr><td class="nm">${y}${STATUS[y]!=='réalisé'?`<span class="st-tag">${STATUS[y]}</span>`:''}</td>${cells(ra,0)}${cells(rb,1)}</tr>`});
+  document.getElementById('cmpT').innerHTML=h+'</tbody>';
+}
+function renderPrint(){
+  const yrs=selYears(), ms=members('ROA',yrs), past=yrs.filter(y=>y<2027);
+  if(!past.length){document.getElementById('prtSheet').innerHTML='<p>Sélectionnez au moins une saison avant 2027.</p>';return}
+  const P=project(2028); const o7=P.out[2027], o8=P.out[2028];
+  const rc=(r,L)=>r<=2?'rb':r>L-2?'rg':'rm';
+  const slotsOf=(o,n)=>SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>FULL[s.id]).join(' + ')||'Repos';
+  const today=new Date(); const td=`${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`;
+  let h=`<h1>Fêtes de fin d'année · <span>priorités ROA</span></h1><div class="meta">Édité le ${td} · données ${past[0]}–${yrs[yrs.length-1]} (${yrs.length} saisons) · prorata des saisons de chaque ROA</div>`;
+  h+='<div class="grid2p">'+[[2027,o7],[2028,o8]].map(([Y,o])=>`<div><h2>Ordre de priorité de repos · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th><th>Créneau suggéré</th></tr></thead><tbody>`+
+    o.rows.map((r,i)=>`<tr><td class="n"><span class="rk ${rc(i+1,o.rows.length)}">${i+1}</span></td><td><b>${esc(r.n)}</b></td><td>${slotsOf(o,r.n)}</td></tr>`).join('')+`</tbody></table></div>`).join('')+'</div>';
+  h+=`<div class="note">1 = le plus chargé historiquement, à épargner en premier · ${P.ms.length} = le premier à solliciter. 2028 suppose décembre 2027 ${S.base==='theo'?'tel que prévu au planning théorique':'selon la suggestion'}.</div>`;
+  h+=`<h2>Part des saisons en poste sur chaque créneau de fête</h2><div class="tw"><table><thead><tr><th>ROA</th>${SLOTS.map(s=>`<th class="n">${FULL[s.id].replace('du Jour de l\'An',"1er janv.").replace('du Nouvel An','31 déc.').replace('de Noël','Noël')}</th>`).join('')}<th class="n">Saisons</th></tr></thead><tbody>`;
+  ms.forEach(n=>{const st=stats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+SLOTS.map(s=>{const p=st.per[s.id];if(!p.n)return '<td class="n">—</td>';const v=p.k/p.n;
+    const bg=v>=.5?'#fde2df':v>=.25?'#fff1d6':v>0?'#f1f2f6':'transparent';return `<td class="n"><span class="h" style="background:${bg}">${pct(v)}</span></td>`}).join('')+`<td class="n">${st.seasons}</td></tr>`});
+  h+='</tbody></table></div>';
+  h+=`<h2>Semaines de Noël et du Nouvel An · moyenne par saison</h2><div class="tw"><table><thead><tr><th>ROA</th><th class="n">Noël · jours en poste</th><th class="n">Noël · nuits</th><th class="n">Noël · sans poste</th><th class="n">N. An · jours en poste</th><th class="n">N. An · nuits</th><th class="n">N. An · sans poste</th><th class="n">Ranking</th></tr></thead><tbody>`;
+  const WR=weekRanking(yrs,ms);
+  [...ms].sort((a,b)=>WR[a].rank-WR[b].rank).forEach(n=>{const w=wstats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+WEEKS.map(wk=>{const a=w[wk.id];return a.n?`<td class="n">${fmt(a.work/a.n,1)} / 7</td><td class="n">${fmt(a.N/a.n,1)}</td><td class="n">${a.full}/${a.n}</td>`:'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}).join('')+`<td class="n"><span class="rk ${rc(WR[n].rank,ms.length)}">${WR[n].rank}</span></td></tr>`});
+  h+=`</tbody></table></div><div class="note">Créneaux : veille = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
+  document.getElementById('prtSheet').innerHTML=h;
+}
+/* ---------- exports (tous onglets) ---------- */
+const APP_URL='https://planning-equipe-coa.github.io/roulement-roa/';
+const CAN_FILE=/github\.io$|^localhost$/.test(location.hostname)||location.protocol==='file:';
+let DLNS=null; try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{}); }catch(e){}
+const canExport=()=>CAN_FILE||!!DLNS;
+const NOEXP="L'export de fichier n'est pas disponible dans cette fenêtre : ouvrez l'appli installée (planning-equipe-coa.github.io/roulement-roa) ou utilisez « Copier ».";
+const xmsg=(r,t)=>{const e=document.querySelector(`.xwrap[data-r="${r}"] .xmsg`);if(!e)return;e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.textContent='',7000)};
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function loadPdfLib(){
+  if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable) return;
+  try{ if(CAN_FILE&&location.protocol!=='file:'){await loadScript('jspdf.umd.min.js');await loadScript('jspdf.plugin.autotable.min.js');return} }catch(e){}
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+}
+async function deliver(r,blob,name){
+  if(!CAN_FILE&&DLNS){try{const x=await DLNS.save({filename:name,data:blob});if(x.status==='saved')xmsg(r,`Fichier « ${name} » enregistré.`)}
+    catch(e){xmsg(r,e&&e.code==='declined'?'Enregistrement annulé.':e&&e.code==='rate_limited'?'Une demande est déjà ouverte, réessayez dans un instant.':e&&e.code==='host_unavailable'?'Cette appli ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur.':NOEXP)}
+    return}
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});xmsg(r,'Fichier prêt : choisissez où l\'envoyer ou l\'enregistrer.');return}catch(e){if(e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  xmsg(r,`Fichier « ${name} » téléchargé.`);
+}
+const pc=v=>v==null?'—':Math.round(v*100)+' %';
+const pdfTxt=t=>String(t).replace(/→/g,'-').replace(/≥/g,'>=').replace(/×/g,'x').replace(/✓/g,'');
+const today=()=>{const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
+const CODEFILL={M:[214,232,250],S:[252,226,204],N:[226,219,252],J:[212,242,226]};
+const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*Math.max(0,Math.min(1,t))));
+const heatL=p=>p<.5?mixc([255,255,255],[214,202,255],p/.5):mixc([214,202,255],[255,170,170],(p-.5)/.5);
+const greenL=p=>mixc([255,255,255],[176,236,206],p);
+const TEAMFILL=[236,238,244];
+const rkFill=(r,n)=>!r?null:r<=2?[253,226,223]:r>n-2?[220,245,232]:[255,241,214];
+const pctFill=v=>{const m=/^(\d+) ?%$/.exec(String(v));if(!m)return null;const p=+m[1]/100;return [255-Math.round(55*p),255-Math.round(110*p),255-Math.round(50*p)]};
+
+/* Un « rapport » = titre + sous-titre + sections de tableau ; chaque export (PDF, CSV, PNG, texte, mail) en est tiré */
+function shareUrl(r){
+  const q=new URLSearchParams({onglet:r});
+  if(r==='sl'){q.set('de',CAL[S.ws].k);q.set('a',CAL[S.we].k);q.set('saison',String(S.slYear))}
+  if(r==='wk') q.set('saison',String(S.wkYear));
+  if(r==='cmp'){q.set('a1',S.cA);q.set('a2',S.cB)}
+  if(r==='rot'){q.set('annee',String(S.target));q.set('futur',S.fut)}
+  return APP_URL+'?'+q.toString();
+}
+/* Export centré sur les jours de fête : si la période contient le 24, 25, 31/12 ou 1er/01, seuls ces jours sont exportés */
+function fetesSections(L,n){
+  const fk=FETES.filter(k=>L.keys.includes(k)); if(!fk.length) return null;
+  const lab={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
+  const D=L.rows.map(r=>{let N=0,tot=0;const days=fk.map(k=>{let w=0,c=0;L.yrs.forEach(y=>{const x=yd(y)[r.n];if(!x||x.g!=='ROA')return;const cc=x.c[k];if(!has(cc))return;c++;if(SHIFT.includes(cc)){w++;tot++;if(cc==='N')N++}});return {w,c}});
+    let ss=0;L.yrs.forEach(y=>{const x=yd(y)[r.n];if(x&&x.g==='ROA'&&fk.some(k=>has(x.c[k])))ss++});
+    return {r,days,N,tot,ss}});
+  const last=2+fk.length+2;
+  const main={h:`Jours de fête de la période (${fk.map(k=>lab[k]).join(', ')}) · part des saisons en poste`,png:true,
+    head:['ROA','Saisons',...fk.map(k=>lab[k]),'Quarts de fête / saison','dont nuits','Ranking Noël','Ranking N. An','Ranking cumulé'],
+    rows:D.map(d=>[d.r.n,d.ss,...d.days.map(x=>x.c?`${pc(x.w/x.c)} (${x.w}/${x.c})`:'—'),d.ss?fmt(d.tot/d.ss,1):'—',d.N,
+      d.r.rankN||'—',d.r.rankA||'—',(d.r.rank||'—')+(d.r.dbl?`\n${d.r.dbl} doublé${d.r.dbl>1?'s':''}`:'')]),
+    fill:(ri,ci,v)=>{const d=D[ri];if(ci>=2&&ci<2+fk.length){const x=d.days[ci-2];return x.c?heatL(x.w/x.c):null}
+      if(ci>=last)return rkFill([d.r.rankN,d.r.rankA,d.r.rank][ci-last],n);return null},
+    bold:(ri,ci)=>ci===0||ci>=last};
+  // détail saison par saison, uniquement les jours de fête
+  const det={h:'Détail saison par saison (jours de fête uniquement)',newPage:true,small:true,head:['ROA','Saison',...fk.map(k=>lab[k])],
+    rows:L.rows.flatMap(r=>L.yrs.filter(y=>{const x=yd(y)[r.n];return x&&x.g==='ROA'}).map((y,i)=>[i?'':r.n,y+(STATUS[y]&&STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''),...fk.map(k=>{const c=yd(y)[r.n].c[k];return has(c)?c:'—'})])),
+    fill:(ri,ci,v)=>ci>=2?CODEFILL[v]||null:null,bold:(ri,ci)=>ci===0};
+  return [main,det];
+}
+function reportSlide(){
+  renderSlide(); const L=S.slLast; const n=L.rows.filter(r=>r.rank).length;
+  const sc={fetes:v=>heatL(v),work:v=>heatL(v),N:v=>heatL(v*2.5),S:v=>heatL(v*2.5),M:v=>heatL(v*2.5),J:v=>heatL(v*2.5),rest:v=>greenL(v),cg:()=>null};
+  const nc=L.cols.length, last=nc+3;
+  const main={h:'Tableau de la période (tel qu\'affiché dans l\'appli)',png:true,head:['ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison','Ranking Noël','Ranking N. An','Ranking cumulé'],
+    rows:[...L.rows.map(r=>[r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1),r.rankN||'—',r.rankA||'—',(r.rank||'—')+(r.dbl?`\n${r.dbl} doublé${r.dbl>1?'s':''}`:'')]),
+      ['Équipe','',...L.team.map(pc),'','','','']],
+    fill:(ri,ci,v)=>{if(ri===L.rows.length)return TEAMFILL;const r=L.rows[ri];if(ci>=last)return rkFill([r.rankN,r.rankA,r.rank][ci-last],n);
+      if(ci>=2&&ci<2+nc){const val=r.vals[ci-2];return val==null?null:sc[L.cols[ci-2].k](val)}return null},
+    bold:(ri,ci)=>ci===0||ci>=last||ri===L.rows.length};
+  const cal={h:'Calendrier jour par jour',newPage:true,small:true,head:['ROA',...L.days.map(d=>d.lab.replace(/ 20\d\d$/,''))],rows:L.rows.map(r=>[r.n,...r.cal]),
+    fill:(ri,ci,v)=>ci?CODEFILL[v]||pctFill(v):null,bold:(ri,ci)=>ci&&FETES.includes(L.days[ci-1].k)};
+  return {r:'sl',title:'Priorité ROA · Période glissante',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
+    file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
+    sections:fetesSections(L,n)||[main,cal],
+    note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période, pondérés par vacation (24/12 M ${S.grid['12-24'].M} S ${S.grid['12-24'].S} N ${S.grid['12-24'].N} · 25/12 M ${S.grid['12-25'].M} S ${S.grid['12-25'].S} N ${S.grid['12-25'].N} · 31/12 M ${S.grid['12-31'].M} S ${S.grid['12-31'].S} N ${S.grid['12-31'].N} · 1er/01 M ${S.grid['01-01'].M} S ${S.grid['01-01'].S} N ${S.grid['01-01'].N}) ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé »`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
+    text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking cumulé (1 = à épargner en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
+}
+function reportWeeks(){
+  renderWeeks(); const yrs=selYears(), ms=members('ROA',yrs), WR=weekRanking(yrs,ms);
+  const order=[...ms].sort((a,b)=>WR[a].rank-WR[b].rank);
+  const cell=(a,f)=>a.n?f(a):'—';
+  const WC=[{l:'en poste /7',f:a=>a.work/a.n,t:v=>fmt(v,1),c:v=>heatL(v/5)},{l:'nuits /7',f:a=>a.N/a.n,t:v=>fmt(v,1),c:v=>heatL(v/3)},
+    {l:'repos /7',f:a=>a.off/a.n,t:v=>fmt(v,1),c:v=>greenL(v/7)},{l:'dont congés',f:a=>a.cg/a.n,t:v=>fmt(v,1),c:()=>null},
+    {l:'sans poste',f:a=>a.full/a.n,t:(v,a)=>`${pc(v)} (${a.full}/${a.n})`,c:v=>greenL(v)}];
+  const WS=order.map(n=>wstats(n,yrs));
+  const teamW=['wn','wa'].flatMap(k=>WC.map((c,ci)=>{let nu=0,de=0;WS.forEach(w=>{const a=w[k];if(a.n){nu+=[a.work,a.N,a.off,a.cg,a.full][ci];de+=a.n}});const v=de?nu/de:null;return v==null?'—':ci===4?pc(v):fmt(v,1)}));
+  const main={h:'Moyenne par saison (prorata), telle qu\'affichée dans l\'appli',png:true,
+    head:['ROA','Saisons',...WC.map(c=>'Noël · '+c.l),...WC.map(c=>'N. An · '+c.l),'Ranking'],
+    rows:[...order.map((n,i)=>{const w=WS[i];return [n,w.wn.n,...['wn','wa'].flatMap(k=>{const a=w[k];return WC.map(c=>a.n?c.t(c.f(a),a):'—')}),WR[n].rank]}),['Moyenne équipe','',...teamW,'']],
+    fill:(ri,ci)=>{if(ri===order.length)return TEAMFILL;if(ci===12)return rkFill(WR[order[ri]].rank,ms.length);if(ci>=2&&ci<12){const k=ci<7?'wn':'wa',j=(ci-2)%5,a=WS[ri][k];return a.n?WC[j].c(WC[j].f(a)):null}return null},
+    bold:(ri,ci)=>ci===0||ci===12||ri===order.length,small:true};
+  const Y=S.wkYear, d=yd(Y), names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  const daySecs=WEEKS.map(w=>{const days=w.days(Y);return {h:`${w.label} ${Y} · jour par jour`,small:true,head:['ROA',...days.map((dd,i)=>`${JOURS[i]} ${dd.x.getDate()}`),'En poste'],
+    rows:names.map(n=>{const cs=days.map(dd=>d[n].c[dd.k]);return [n,...cs.map(c=>has(c)?c:'—'),cs.filter(c=>SHIFT.includes(c)).length+'/7']}),
+    fill:(ri,ci,v)=>CODEFILL[v]||null,bold:(ri,ci)=>ci>0&&ci<8&&FETES.includes(days[ci-1].k)}});
+  daySecs[0].newPage=true;
+  return {r:'wk',title:'Priorité ROA · Semaines de Noël et du Nouvel An',sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · détail : décembre ${Y}`,file:`Semaines_ROA_${yrs[0]}-${yrs[yrs.length-1]}`,
+    sections:[main,...daySecs],note:`Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (${FMODE_TXT()}), 1 = à épargner en premier.`,
+    text:`Semaines de Noël et du Nouvel An · ROA\nSaisons ${yrs[0]}–${yrs[yrs.length-1]}\n\nRanking (1 = à épargner en premier) :\n`+order.map(n=>{const w=wstats(n,yrs);return `${WR[n].rank}. ${n} · Noël ${w.wn.n?fmt(w.wn.work/w.wn.n,1):'—'} j · N. An ${w.wa.n?fmt(w.wa.work/w.wa.n,1):'—'} j`}).join('\n')};
+}
+function reportCmp(){
+  renderCmp(); const yrs=selYears(), A=S.cA, B=S.cB, sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
+  const {rows}=ranking(yrs,members('ROA',yrs)); const rk=n=>rows.findIndex(r=>r.n===n)+1;
+  const sl={h:'Créneaux de fête tenus (part des saisons)',png:true,head:['',A,B],
+    rows:[['Rang de priorité',`${rk(A)} / ${rows.length}`,`${rk(B)} / ${rows.length}`],['Créneaux de fête',`${sA.totalK} en ${sA.seasons} s.`,`${sB.totalK} en ${sB.seasons} s.`],
+      ...SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return [FULL[s.id],a.n?`${pc(a.k/a.n)} (${a.k}/${a.n})`:'—',b.n?`${pc(b.k/b.n)} (${b.k}/${b.n})`:'—']}),
+      ...WEEKS.flatMap(w=>{const a=wA[w.id],b=wB[w.id];return [[`${w.label} · jours en poste`,a.n?fmt(a.work/a.n,1):'—',b.n?fmt(b.work/b.n,1):'—'],[`${w.label} · sans poste`,a.n?`${a.full}/${a.n}`:'—',b.n?`${b.full}/${b.n}`:'—']]})]};
+  const hist={h:'Saison par saison',head:['Saison',...['24/12','25/12','31/12','01/01'].map(x=>A.split(' ')[0]+' '+x),...['24/12','25/12','31/12','01/01'].map(x=>B.split(' ')[0]+' '+x)],small:true,
+    rows:YEARS.filter(y=>S.years.has(y)).filter(y=>(yd(y)[A]||{}).g==='ROA'||(yd(y)[B]||{}).g==='ROA').map(y=>[y,...[A,B].flatMap(n=>{const r=yd(y)[n];return DATES.map(d=>r&&r.g==='ROA'&&has(r.c[d])?r.c[d]:'—')})]),
+    fill:(ri,ci,v)=>CODEFILL[v]||null};
+  return {r:'cmp',title:`Priorité ROA · Comparaison ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
+    sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, à épargner en premier.',
+    text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nCréneaux de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
+}
+function rotAssign(P,T,n){const o=P.out[T];
+  const plan=S.fut==='trame'?o.plan:(T===2027&&S.base==='theo'?DATA.years['2027']:null);
+  return SLOTS.filter(s=>plan?(plan[n]&&worked(plan[n].c[s.d],s)):o.sug.pick[s.id]===n)}
+function reportRot(){
+  renderRot(); const P=project(S.horizon), Y=Object.keys(P.out).map(Number), L=P.ms.length;
+  const src=S.fut==='trame'?'selon la trame 2027':'selon la suggestion équitable';
+  const tab={h:`Ordre de priorité de repos par année (${src})`,png:true,small:Y.length>7,head:['ROA',...Y.map(String)],
+    rows:P.ms.map(n=>[n,...Y.map(y=>{const r=P.out[y].rows.findIndex(x=>x.n===n)+1;const sl=rotAssign(P,y,n).map(s=>SHORT[s.id]);return `${r}\n${sl.length?sl.join('\n'):'repos'}`})]),
+    fill:(ri,ci,v)=>ci?rkFill(parseInt(v),L):null};
+  const T=S.target, o=P.out[T];
+  const det={h:`Détail · décembre ${T}`,head:['Rang','ROA','Créneau(x)','Indice'],
+    rows:o.rows.map((r,i)=>[i+1,r.n,rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'Repos',fmt(r.idx)]),fill:(ri,ci)=>ci===0?rkFill(ri+1,L):null};
+  return {r:'rot',title:'Priorité ROA · Fêtes de fin d\'année',sub:`Années ${Y[0]}–${Y[Y.length-1]} · ${src} · historique ${selYears()[0]}–2026`,file:`Priorites_ROA_${Y[0]}-${Y[Y.length-1]}_${S.fut}`,
+    sections:[tab,det],note:'Rang : 1 = le plus chargé à l\'entrée de la saison, à épargner en premier. Projection : équipe supposée stable, sans congés ni échanges.',
+    text:`Priorités ROA · décembre ${T} (${src})\n`+o.rows.map((r,i)=>`${i+1}. ${r.n} → ${rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'repos'}`).join('\n')};
+}
+const REPORTS={sl:reportSlide,wk:reportWeeks,cmp:reportCmp,rot:reportRot};
+
+async function buildPdf(r){
+    await loadPdfLib(); const R=REPORTS[r](); const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}); const W=doc.internal.pageSize.getWidth();
+    const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(22,24,31);doc.text(pdfTxt(R.title),14,16);
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,96,112);doc.text(pdfTxt(R.sub),14,23);doc.text('Édité le '+today(),W-14,16,{align:'right'})};
+    head(); let y=29;
+    R.sections.forEach((sec,si)=>{
+      if(sec.newPage&&si){doc.addPage();head();y=29}
+      const chunk=sec.head.length>19?16:sec.head.length;
+      for(let c0=1;c0<sec.head.length;c0+=chunk){
+        const idx=[0,...Array.from({length:Math.min(chunk,sec.head.length-c0)},(_,k)=>c0+k)];
+        if(y>175){doc.addPage();head();y=29}
+        doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(22,24,31);doc.text(pdfTxt(sec.h)+(c0>1?' (suite)':''),14,y);y+=2;
+        doc.autoTable({startY:y+1,theme:'grid',styles:{fontSize:sec.small?8:9.5,cellPadding:sec.small?1.5:2.1,halign:'center',valign:'middle',lineColor:[220,223,230]},
+          headStyles:{fillColor:[22,24,31],textColor:255,fontSize:sec.small?7.5:9},columnStyles:{0:{halign:'center'}},
+          head:[idx.map(k=>pdfTxt(sec.head[k]))],body:sec.rows.map(row=>idx.map(k=>pdfTxt(row[k]))),
+          didParseCell:d=>{if(d.section!=='body')return;const k=idx[d.column.index];const v=sec.rows[d.row.index][k];
+            const f=sec.fill&&sec.fill(d.row.index,k,v);if(f)d.cell.styles.fillColor=f;
+            if(sec.bold?sec.bold(d.row.index,k):k===0)d.cell.styles.fontStyle='bold'}});
+        y=doc.lastAutoTable.finalY+8;
+      }
+    });
+    doc.setFontSize(8.5);doc.setTextColor(90,96,112);doc.setFont('helvetica','normal');if(y>190){doc.addPage();head();y=29}doc.text(pdfTxt(R.note),14,y,{maxWidth:W-28});
+    return {R,blob:doc.output('blob'),name:R.file+'.pdf'};
+}
+async function exportPdf(r){
+  if(!canExport()){xmsg(r,NOEXP);return} xmsg(r,'Création du PDF…');
+  try{const P=await buildPdf(r);await deliver(r,P.blob,P.name)}
+  catch(e){console.warn(e);xmsg(r,'Le PDF n\'a pas pu être créé (connexion nécessaire la première fois).')}
+}
+/* ---------- envoi direct du PDF par mail (relais Google Apps Script) ---------- */
+const MAIL_RELAY='https://script.google.com/macros/s/AKfycbx5uSew_qiJkdTw1SNBh5vHZro6N68w1gjrxg3Dfa4b1aGTNxlEKqZ5VcWgYixCEttY/exec';   // adresse du script Google (déploiement « Application Web »)
+const MAIL_KEY='fetes-roa-mrs';
+const blob64=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(b)});
+function reportHtml(R,r){
+  const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sec=R.sections.find(x=>x.png)||R.sections[0];
+  const td='padding:6px 9px;border:1px solid #e3e6ee;font:13px Arial,sans-serif;text-align:center;vertical-align:top';
+  return `<div style="font:14px Arial,sans-serif;color:#16181f"><h2 style="margin:0 0 4px;font-size:18px">${e(R.title)}</h2><div style="color:#5a6070;margin-bottom:12px">${e(R.sub)}</div>
+  <table style="border-collapse:collapse"><tr>${sec.head.map(h=>`<th style="${td};background:#16181f;color:#fff">${e(h)}</th>`).join('')}</tr>`+
+  sec.rows.map((row,ri)=>`<tr>${row.map((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);return `<td style="${td}${f?`;background:rgb(${f.join(',')})`:''}${(sec.bold?sec.bold(ri,k):k===0)?';font-weight:bold':''}">${e(v).replace(/\n/g,'<br>')}</td>`}).join('')}</tr>`).join('')+
+  `</table><p style="color:#5a6070;font-size:12px">${e(R.note)}</p><p><a href="${e(shareUrl(r))}">Ouvrir dans l'appli (même période, mêmes réglages)</a></p><p style="color:#5a6070;font-size:12px">PDF complet en pièce jointe · envoyé depuis Priorité ROA</p></div>`;
+}
+async function sendPdfDirect(r,to){
+  if(!MAIL_RELAY){xmsg(r,"L'envoi direct n'est pas encore activé (relais Google à installer).");return}
+  if(!CAN_FILE){xmsg(r,"L'envoi direct marche depuis l'appli installée (planning-equipe-coa.github.io/roulement-roa).");return}
+  if(to&&to!=='default'&&!okMail(to)){xmsg(r,'Adresse mail invalide.');return}
+  const btns=document.querySelectorAll(`.xwrap[data-r="${r}"] [data-x="direct"],.xwrap[data-r="${r}"] [data-x="sendpdf"]`);btns.forEach(b=>b.disabled=true);
+  xmsg(r,'Envoi du PDF en cours…');
+  try{const P=await buildPdf(r);
+    const res=await fetch(MAIL_RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({key:MAIL_KEY,to:to||'default',subject:`${P.R.title} · ${P.R.sub}`,html:reportHtml(P.R,r),text:P.R.text+'\n\n'+shareUrl(r),filename:P.name,pdf:await blob64(P.blob)})});
+    const j=await res.json();
+    if(j.ok) xmsg(r,`✓ PDF envoyé${to&&to!=='default'?' à '+to:' à l\'adresse par défaut'}.`);
+    else xmsg(r,'Envoi refusé : '+(j.err==='adresse'?'cette adresse n\'est pas autorisée par le relais.':j.err==='quota'?'limite d\'envois du jour atteinte.':j.err||'erreur inconnue'));
+  }catch(e){xmsg(r,navigator.onLine?'Envoi impossible : le relais ne répond pas.':'Pas de réseau : envoi impossible hors ligne.')}
+  finally{btns.forEach(b=>b.disabled=false)}
+}
+function exportCsv(r){
+  if(!canExport()){xmsg(r,NOEXP);return} const R=REPORTS[r]();
+  const q=v=>`"${String(v).replace(/\n/g,' · ').replace(/"/g,'""')}"`;
+  const lines=[[R.title],[R.sub],[]];
+  R.sections.forEach(sec=>{lines.push([sec.h],sec.head,...sec.rows,[])});
+  lines.push([R.note]);
+  deliver(r,new Blob(['\ufeff'+lines.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),R.file+'.csv');
+}
+async function exportPng(r){
+  if(!canExport()){xmsg(r,NOEXP);return} const R=REPORTS[r](); const sec=R.sections.find(x=>x.png)||R.sections[0];
+  const sc=2, F='Inter,-apple-system,"Segoe UI",Roboto,sans-serif', fs=13, lh=18, padX=10, padY=8;
+  const cv=document.createElement('canvas'), cx=cv.getContext('2d');
+  const lines=v=>String(v).split('\n');
+  cx.font=`600 ${fs}px ${F}`;
+  const colW=sec.head.map((h,k)=>Math.max(cx.measureText(h).width,...sec.rows.map(row=>Math.max(...lines(row[k]).map(t=>cx.measureText(t).width))))+padX*2);
+  const rowH=sec.rows.map(row=>Math.max(...row.map(v=>lines(v).length))*lh+padY*2), headH=lh+padY*2+4;
+  const W=Math.max(colW.reduce((a,b)=>a+b,0)+48,560), H=110+headH+rowH.reduce((a,b)=>a+b,0)+70;
+  cv.width=W*sc;cv.height=H*sc;cx.scale(sc,sc);
+  cx.fillStyle='#ffffff';cx.fillRect(0,0,W,H);
+  cx.fillStyle='#16181f';cx.font=`800 22px ${F}`;cx.fillText(R.title,24,40);
+  cx.fillStyle='#5a6070';cx.font=`500 13px ${F}`;cx.fillText(R.sub,24,62);cx.fillText(sec.h,24,84);
+  let y=100,x=24;
+  cx.fillStyle='#16181f';cx.fillRect(24,y,colW.reduce((a,b)=>a+b,0),headH);
+  cx.fillStyle='#ffffff';cx.font=`700 12px ${F}`;
+  sec.head.forEach((h,k)=>{cx.fillText(h,x+padX,y+padY+lh-3);x+=colW[k]});
+  y+=headH;
+  sec.rows.forEach((row,ri)=>{x=24;row.forEach((v,k)=>{const f=sec.fill&&sec.fill(ri,k,v);
+      cx.fillStyle=f?`rgb(${f.join(',')})`:(ri%2?'#f7f8fb':'#ffffff');cx.fillRect(x,y,colW[k],rowH[ri]);
+      cx.strokeStyle='#e3e6ee';cx.strokeRect(x+.5,y+.5,colW[k],rowH[ri]);
+      cx.fillStyle='#16181f';const bb=sec.bold?sec.bold(ri,k):k===0;lines(v).forEach((t,li)=>{cx.font=`${li===0&&bb?700:500} ${li?11:fs}px ${F}`;cx.fillText(t,x+padX,y+padY+lh*(li+1)-4)});
+      x+=colW[k]});y+=rowH[ri]});
+  cx.fillStyle='#5a6070';cx.font=`500 11px ${F}`;cx.fillText(`Édité le ${today()} · ${APP_URL.replace('https://','')}`,24,y+28);
+  cv.toBlob(b=>deliver(r,b,R.file+'.png'),'image/png');
+}
+async function copyText(r,t){
+  try{await navigator.clipboard.writeText(t);xmsg(r,'Résumé copié : collez-le dans WhatsApp ou un mail.')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');xmsg(r,'Résumé copié.')}catch(_){xmsg(r,'Copie impossible ici.')}ta.remove()}
+}
+function exportTxt(r){const R=REPORTS[r]();copyText(r,R.text+'\n\nOuvrir dans l\'appli : '+shareUrl(r))}
+function mailBody(r){const R=REPORTS[r]();return {subj:R.title+' · '+R.sub,body:R.text+'\n\nOuvrir dans l\'appli (même période, mêmes réglages) :\n'+shareUrl(r)+'\n\n— envoyé depuis Priorité ROA'}}
+const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function sendMail(r){
+  const box=document.querySelector(`.xwrap[data-r="${r}"]`); const v=box.querySelector('.minput').value.trim();
+  if(!okMail(v)){xmsg(r,'Adresse mail invalide.');return}
+  if(box.querySelector('.mdef').checked){S.mailDef=v;save()}
+  const {subj,body}=mailBody(r);
+  const href=`mailto:${encodeURIComponent(v)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  if(CAN_FILE){location.href=href;xmsg(r,`Ouverture de votre messagerie vers ${v}…`)}
+  else{copyText(r,`À : ${v}\nObjet : ${subj}\n\n${body}`);xmsg(r,`La messagerie ne s'ouvre pas depuis Claude : le mail pour ${v} est copié, collez-le dans votre messagerie.`)}
+}
+async function sharePdfMail(r){xmsg(r,'Préparation du PDF à joindre…');await exportPdf(r)}
+function exportIcs(r){
+  if(!canExport()){xmsg(r,NOEXP);return}
+  const who=document.querySelector(`.xwrap[data-r="${r}"] .icsWho`).value;
+  const P=project(S.horizon), Y=Object.keys(P.out).map(Number), src=S.fut==='trame'?'trame 2027':'suggestion équitable';
+  const esc2=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const ymd=(y,m,d)=>`${y}${pad(m)}${pad(d)}`; const now=new Date(); const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=[];
+  Y.forEach(T=>{const o=P.out[T];P.ms.filter(n=>who==='all'||n===who).forEach(n=>{const rk=o.rows.findIndex(x=>x.n===n)+1;
+    rotAssign(P,T,n).forEach(s=>{const [m,d]=s.d.split('-').map(Number);const yy=m===12?T:T+1;const nx=new Date(Date.UTC(yy,m-1,d+1));
+      ev.push(['BEGIN:VEVENT',`UID:fetes-roa-${T}-${s.id}-${n.replace(/\W/g,'')}@planning-equipe-coa`,`DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${ymd(yy,m,d)}`,`DTEND;VALUE=DATE:${ymd(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate())}`,
+        `SUMMARY:${esc2(`Priorité ROA · ${FULL[s.id]}${who==='all'?' · '+n:''}${T>2027?' (prévision)':''}`)}`,
+        `DESCRIPTION:${esc2(`${n} · ${FULL[s.id]} (${s.when}).\nRang de priorité de repos ${T} : ${rk}/${P.ms.length}.\nSource : ${T===2027&&S.fut==='trame'?'planning théorique 2027':src}. Horaires à vérifier sur le tableau de service.\n${APP_URL}`)}`,
+        'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n'))})})});
+  if(!ev.length){xmsg(r,'Aucun créneau de fête à exporter pour ce choix.');return}
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//planning-equipe-coa//Priorite ROA//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Priorité ROA',...ev,'END:VCALENDAR'].join('\r\n');
+  deliver(r,new Blob([ics],{type:'text/calendar;charset=utf-8'}),`Priorite_ROA_${who==='all'?'equipe':who.replace(/\W+/g,'_')}_${Y[0]}-${Y[Y.length-1]}.ics`);
+  xmsg(r,`${ev.length} créneau(x) exporté(s) vers l'agenda.`);
+}
+function buildXbars(){
+  document.querySelectorAll('.xwrap').forEach(w=>{const r=w.dataset.r;
+    const ms=Object.keys(DATA.years['2027']).filter(n=>DATA.years['2027'][n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+    w.innerHTML=`<div class="xbar"><span class="xl">${esc(w.dataset.l)}</span>
+      <button class="xb" data-x="pdf"><b>PDF</b><small>à imprimer / envoyer</small></button>
+      <button class="xb" data-x="png"><b>Image</b><small>aperçu WhatsApp</small></button>
+      <button class="xb" data-x="csv"><b>Excel</b><small>fichier CSV</small></button>
+      <button class="xb" data-x="txt"><b>Copier</b><small>résumé + lien</small></button>
+      <button class="xb xgo" data-x="direct"><b>Envoyer le PDF</b><small>direct · adresse par défaut</small></button>
+      <button class="xb" data-x="mail"><b>Autre adresse</b><small>ou mail texte</small></button>
+      ${r==='rot'?`<span style="display:flex;gap:6px;align-items:center"><select class="xsel icsWho" aria-label="ROA pour l'agenda"><option value="all">Toute l'équipe</option>${ms.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="xb" data-x="ics"><b>Agenda</b><small>fichier .ics</small></button></span>`:''}
+      </div>
+      <div class="mailp"><input class="minput" type="email" placeholder="adresse@exemple.fr" autocomplete="email" aria-label="Adresse mail du destinataire">
+        <label><input type="checkbox" class="mdef"> par défaut</label>
+        <button class="mbtn" data-x="sendpdf">Envoyer le PDF</button><button class="mbtn alt" data-x="send">Mail texte</button><button class="mbtn alt" data-x="attach">Partager le PDF</button></div>
+      <div class="xmsg" role="status"></div>`;
+    w.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
+      if(x==='pdf')exportPdf(r);else if(x==='png')exportPng(r);else if(x==='csv')exportCsv(r);else if(x==='txt')exportTxt(r);else if(x==='ics')exportIcs(r);
+      else if(x==='mail'){const p=w.querySelector('.mailp');p.classList.toggle('on');const i=p.querySelector('.minput');if(!i.value)i.value=S.mailDef||'';p.querySelector('.mdef').checked=!S.mailDef;if(p.classList.contains('on'))i.focus()}
+      else if(x==='send')sendMail(r);else if(x==='attach')sharePdfMail(r);
+      else if(x==='direct')sendPdfDirect(r,S.mailDef||'default');
+      else if(x==='sendpdf'){const p=w.querySelector('.mailp');const v=p.querySelector('.minput').value.trim();if(v&&p.querySelector('.mdef').checked&&okMail(v)){S.mailDef=v;save()}sendPdfDirect(r,v||'default')}});
+  });
+}
+function applyUrl(){
+  try{const q=new URLSearchParams(location.search); const t=q.get('onglet'); if(!t) return;
+    if(['stats','wk','sl','cmp','prt','prio','rot','set'].includes(t)) S.tab=t;
+    const ix=k=>CAL.findIndex(c=>c.k===k);
+    if(q.get('de')&&ix(q.get('de'))>=0){S.ws=ix(q.get('de'));S.we=Math.max(S.ws,ix(q.get('a')||q.get('de')))}
+    const sa=q.get('saison'); if(sa){if(t==='sl')S.slYear=sa==='all'?'all':+sa; if(t==='wk')S.wkYear=+sa}
+    if(q.get('a1'))S.cA=q.get('a1'); if(q.get('a2'))S.cB=q.get('a2');
+    if(q.get('annee')){S.target=+q.get('annee');if(S.target>S.horizon)S.horizon=Math.min(2040,S.target)}
+    if(q.get('futur'))S.fut=q.get('futur')==='sugg'?'sugg':'trame';
+  }catch(e){}
+}
+function renderSeason(){
+  const sel=document.getElementById('seasonSel'); const yrs=selYears();
+  if(!yrs.includes(S.season)) S.season=yrs.filter(y=>y<=2026).pop()||yrs[yrs.length-1];
+  sel.innerHTML=yrs.map(y=>`<option value="${y}" ${y===S.season?'selected':''}>Décembre ${y} (${STATUS[y]})</option>`).join('');
+  sel.onchange=()=>{S.season=+sel.value;renderSeason()};
+  const d=yd(S.season);
+  let h=`<thead><tr><th class="nm" rowspan="2">ROA</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th></tr><tr>`;
+  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
+  h+='</tr></thead><tbody>';
+  const names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  names.forEach(n=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`;
+    SLOTS.forEach((s,i)=>{const c=d[n].c[s.d]; let cls,txt;
+      if(!has(c)){cls='st-na';txt='—'} else if(isNeutre(c)){cls='st-cg';txt=c+' (neutre)'} else if(worked(c,s)){cls='st-work';txt='En poste'} else if(isConge(c)){cls='st-cg';txt=c} else if(isRest(c,s)){cls='st-rest';txt='Repos'} else {cls='st-work';txt='Nuit'}
+      h+=`<td class="${i===4?'sep':''}"><span class="st-cell ${cls}" title="code ${esc(c||'—')}">${esc(txt)}</span></td>`});
+    h+='</tr>'});
+  h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Au repos</td>`;
+  SLOTS.forEach((s,i)=>{const c=names.filter(n=>isRest(d[n].c[s.d],s)).length;h+=`<td class="${i===4?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${c}/${names.length}</td>`});
+  h+='</tr></tfoot>';
+  const t=document.getElementById('season'); t.innerHTML=h;
+  t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+}
+function ranking(yrs=selYears(), ms=members(S.grp,yrs)){
+  const rows=ms.map(n=>({n,st:stats(n,yrs)}));
+  const est=rows.filter(r=>r.st.seasons>=2);
+  const mean=est.reduce((a,r)=>a+r.st.burden,0)/(est.length||1);
+  const mN=est.reduce((a,r)=>a+r.st.noel,0)/(est.length||1), mA=est.reduce((a,r)=>a+r.st.na,0)/(est.length||1);
+  rows.forEach(r=>{r.idx=mean?r.st.burden/mean:0; r.iN=mN?r.st.noel/mN:0; r.iA=mA?r.st.na/mA:0; r.newbie=r.st.seasons<2});
+  rows.sort((a,b)=>b.idx-a.idx);
+  return {rows,mean};
+}
+function relOf(n,yrs){let e=0;for(const y of yrs){const r=yd(y)[n];if(!r||r.g!=='ROA')continue;e+=SLOTS.filter(s=>hasC(r.c[s.d])).length/SLOTS.length}return e}
+function relInfo(e){return e>=4?{c:3,l:'fiable'}:e>=2?{c:2,l:'moyenne'}:{c:1,l:'faible'}}
+const relDots=e=>{const r=relInfo(e);return `<span class="rel r${r.c}" title="Fiabilité ${r.l} · ${fmt(e,1)} saison(s) exploitable(s)"><i></i><i></i><i></i></span>`};
+function seasonLoad(r){let v=0;for(const s of SLOTS)if(worked(r.c[s.d],s))v+=wq(s.d,s.kind);return v}
+let SWAPS=[]; const SW={y:null,d:'12-24',a:null,b:null};
+const DLAB={'12-24':'24 déc.','12-25':'25 déc.','12-31':'31 déc.','01-01':'1er janv.'};
+function swapVirt(){const V={};for(const w of SWAPS){if(!V[w.y])V[w.y]=JSON.parse(JSON.stringify(yd(w.y)));const a=V[w.y][w.a],b=V[w.y][w.b];if(!a||!b)continue;const t=a.c[w.d];a.c[w.d]=b.c[w.d];b.c[w.d]=t}return V}
+function renderSwap(){
+  const el=document.getElementById('swp'); if(SW.y==null||!YEARS.includes(SW.y)) SW.y=Math.max(...selYears());
+  const ms=Object.keys(yd(SW.y)).filter(n=>yd(SW.y)[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  if(!ms.includes(SW.a))SW.a=ms[0]; if(!ms.includes(SW.b)||SW.b===SW.a)SW.b=ms.find(n=>n!==SW.a);
+  const c=n=>{const v=yd(SW.y)[n]&&yd(SW.y)[n].c[SW.d];return `<span class="code ${codeCls(v)}">${has(v)?esc(v):'—'}</span>`};
+  const opt=(arr,v,f=x=>x)=>arr.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(f(x))}</option>`).join('');
+  let h=`<div class="frm"><label>Année<select id="swY">${opt(YEARS,SW.y)}</select></label><label>Jour<select id="swD">${opt(FETES,SW.d,d=>DLAB[d])}</select></label></div>
+  <div class="frm"><label><span>ROA 1 · ${c(SW.a)}</span><select id="swA">${opt(ms,SW.a)}</select></label><label><span>ROA 2 · ${c(SW.b)}</span><select id="swB">${opt(ms.filter(n=>n!==SW.a),SW.b)}</select></label>
+  <button class="mbtn" id="swGo">Échanger</button></div>`;
+  if(SWAPS.length){
+    h+=`<div class="swl">${SWAPS.map((w,i)=>`<div><span><b>${w.y}</b> · ${DLAB[w.d]} : ${esc(w.a)} <span class="code ${codeCls(w.ca)}">${esc(w.ca||'—')}</span> ⇄ ${esc(w.b)} <span class="code ${codeCls(w.cb)}">${esc(w.cb||'—')}</span></span><button class="mbtn alt sm" data-i="${i}" aria-label="Retirer">×</button></div>`).join('')}</div>`;
+    const yrs=[...new Set([...selYears(),...SWAPS.map(w=>w.y)])].sort((a,b)=>a-b); const msR=members('ROA',yrs);
+    VIRT={}; const A=ranking(yrs,msR).rows; VIRT=swapVirt(); const B=ranking(yrs,msR).rows; VIRT={};
+    h+=`<h3 class="h3">Classement des priorités avant → après</h3><div class="cmpk">`+B.map((r,i)=>{const j=A.findIndex(x=>x.n===r.n);const a=A[j];
+      const mv=j===i?'<span class="z">=</span>':j>i?`<span class="u">▲${j-i}</span>`:`<span class="d">▼${i-j}</span>`;
+      return `<b>${i+1}.</b><span>${esc(r.n)}</span><span style="color:var(--tx3)">${fmt(a.idx)} → <b style="color:var(--tx)">${fmt(r.idx)}</b></span>${mv}`}).join('')+`</div>
+      <div class="hint" style="margin-top:8px">▲ = monte (plus chargé, davantage à épargner) · ▼ = descend. Calcul sur les saisons sélectionnées${SWAPS.some(w=>!S.years.has(w.y))?' + l\'année de l\'échange':''}.</div>
+      <button class="mbtn alt sm" id="swClr" style="margin-top:8px">Tout effacer</button>`;
+  } else h+='<div class="hint" style="margin-top:10px">Aucun échange simulé. Vous pouvez en enchaîner plusieurs.</div>';
+  el.innerHTML=h;
+  const g=id=>document.getElementById(id);
+  g('swY').onchange=e=>{SW.y=+e.target.value;renderSwap()}; g('swD').onchange=e=>{SW.d=e.target.value;renderSwap()};
+  g('swA').onchange=e=>{SW.a=e.target.value;renderSwap()}; g('swB').onchange=e=>{SW.b=e.target.value;renderSwap()};
+  g('swGo').onclick=()=>{const d=yd(SW.y);const ca=d[SW.a].c[SW.d],cb=d[SW.b].c[SW.d];if((ca||'')===(cb||'')){toast('Même code des deux côtés : rien à échanger');return}
+    const wk=c=>SLOTS.some(x=>x.d===SW.d&&worked(c,x));if(!wk(ca)&&!wk(cb)){toast(`Aucun des deux ne travaille un créneau de fête le ${DLAB[SW.d]} : sans effet`);return}
+    SWAPS.push({y:SW.y,d:SW.d,a:SW.a,b:SW.b,ca,cb});renderSwap();toast('✓ Échange simulé · classement recalculé')};
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SWAPS.splice(+b.dataset.i,1);renderSwap()});
+  if(g('swClr')) g('swClr').onclick=()=>{SWAPS=[];renderSwap()};
+}
+function cvOf(yrs){const b=members('ROA',yrs).map(n=>stats(n,yrs)).filter(x=>x.seasons>0).map(x=>x.burden);if(b.length<2)return null;
+  const m=b.reduce((a,x)=>a+x,0)/b.length;if(!m)return null;return Math.sqrt(b.reduce((a,x)=>a+(x-m)**2,0)/b.length)/m}
+function renderEquity(){
+  const el=document.getElementById('eq'); const sel=selYears(); const real=[];
+  sel.forEach((Y,i)=>{if(i>0)real.push({y:Y,v:cvOf(sel.slice(0,i+1)),t:STATUS[Y]})});
+  const proj={}; const keep=S.fut;
+  for(const m of ['trame','sugg']){S.fut=m;const P=project(2032);VIRT=P.virt;proj[m]=[2028,2030,2032].map(T=>({y:T,v:cvOf([...P.out[T].hist,T])}));VIRT={}}
+  S.fut=keep;
+  const all=[...real,...proj.trame,...proj.sugg].filter(x=>x.v!=null); const mx=Math.max(...all.map(x=>x.v),.01);
+  const row=(x,col)=>x.v==null?'':`<div class="eqr" title="${x.y} : écart moyen ${Math.round(x.v*100)} %"><span>${x.y}</span><span class="b"><i style="width:${x.v/mx*100}%;background:${col}"></i></span><b style="text-align:right">${Math.round(x.v*100)} %</b></div>`;
+  const f=real[0],l=real[real.length-1];
+  const tr=proj.trame.at(-1),sg=proj.sugg.at(-1);
+  let txt='';
+  if(f&&l&&f.v!=null&&l.v!=null) txt=`De ${f.y} à ${l.y}, l'écart est passé de <b>${Math.round(f.v*100)} %</b> à <b>${Math.round(l.v*100)} %</b> : ${l.v<f.v-0.02?'la répartition s\'équilibre':l.v>f.v+0.02?'les écarts se creusent':'il reste stable'}.`;
+  if(tr&&sg&&tr.v!=null&&sg.v!=null) txt+=` En 2032, il serait de <b>${Math.round(tr.v*100)} %</b> en suivant la trame, et de <b>${Math.round(sg.v*100)} %</b> en suivant les suggestions de l'appli.`;
+  el.innerHTML=`<div class="why" style="margin-top:12px">${txt||'Sélectionnez au moins deux saisons.'}</div>
+    <div class="eqh">Saisons réelles et planifiées</div>${real.map(x=>row(x,'var(--accent)')).join('')}
+    <div class="eqh">Projection · en suivant la trame</div>${proj.trame.map(x=>row(x,'var(--tx3)')).join('')}
+    <div class="eqh">Projection · avec les suggestions de l'appli</div>${proj.sugg.map(x=>row(x,'var(--good)')).join('')}`;
+}
+function cat(r){ if(r.newbie) return ['b-new','Historique court']; if(r.idx>=1.15) return ['b-bad','À épargner']; if(r.idx<=0.85) return ['b-good','À solliciter']; return ['b-mid','Équilibré'];}
+function reco(r){
+  if(r.newbie) return "Peu de recul : à traiter comme la moyenne de l'équipe.";
+  const d=r.iN-r.iA;
+  if(r.idx>=1.15) return d>0.25?"Repos prioritaire à Noël ; Nouvel An possible si besoin.":d<-0.25?"Repos prioritaire au Nouvel An ; Noël possible si besoin.":"Repos prioritaire sur les deux événements.";
+  if(r.idx<=0.85) return d>0.25?"À solliciter en priorité, surtout pour le Nouvel An.":d<-0.25?"À solliciter en priorité, surtout pour Noël.":"À solliciter en priorité sur les deux événements.";
+  return d>0.35?"Plutôt chargé à Noël : préférer le Nouvel An.":d<-0.35?"Plutôt chargé au Nouvel An : préférer Noël.":"Dans la moyenne : rotation normale.";
+}
+function renderPrio(){
+  const {rows}=ranking();
+  const max=Math.max(...rows.map(r=>r.idx),1.5);
+  document.getElementById('rank').innerHTML=rows.map((r,i)=>{const [c,l]=cat(r);
+    const col=r.newbie?'var(--accent)':r.idx>=1.15?'var(--bad)':r.idx<=.85?'var(--good)':'var(--mid)';
+    return `<div class="rk" data-n="${esc(r.n)}"><div class="n" style="color:${col}">${i+1}</div>
+      <div><div class="who">${esc(r.n)}${r.n===S.me?' <span class="me">★</span>':''}</div>
+      <div class="meta">Indice ${fmt(r.idx)} · ${r.st.totalK} créneaux / ${r.st.seasons} saisons · fiabilité${relDots(relOf(r.n,selYears()))}</div>
+      <div class="meter"><i style="width:${Math.min(100,r.idx/max*100)}%;background:${col}"></i><span class="avg" style="left:${100/max}%"></span></div>
+      <div class="split"><span class="hn">Noël ×${fmt(r.iN)}</span><span class="ha">Nouvel An ×${fmt(r.iA)}</span></div></div>
+      <span class="badge ${c}">${l}</span></div>`}).join('');
+  document.querySelectorAll('#rank .rk').forEach(e=>e.onclick=()=>openAgent(e.dataset.n));
+  renderSwap(); renderEquity();
+  document.getElementById('quick').innerHTML=rows.map(r=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="badge ${cat(r)[0]}" style="min-width:92px;text-align:center">${esc(r.n)}</span><span style="font-size:13.5px;color:var(--tx2)">${reco(r)}</span></div>`).join('');
+}
+function suggest(ms,hist){
+  const st={}; ms.forEach(n=>st[n]=stats(n,hist));
+  const rateOf=(n,s)=>{const p=st[n].per[s.id];return p.wn?p.wk/p.wn:0};
+  const evOf=(n,s)=>s.ev==='noel'?st[n].noel:st[n].na;
+  const meanB=(ms.reduce((a,n)=>a+st[n].burden,0)/ms.length)||1;
+  const meanE={noel:ms.reduce((a,n)=>a+st[n].noel,0)/ms.length,na:ms.reduce((a,n)=>a+st[n].na,0)/ms.length};
+  // recherche exhaustive : meilleure répartition des 4 créneaux de Noël et des 4 du Nouvel An
+  const pf=(n,s)=>{const p=S.pref&&S.pref[n];return !p?0:p===s.ev?-0.3:0.3};
+  const cost=(n,s)=>rateOf(n,s)*1.5+0.6*(st[n].burden/meanB)+0.3*(evOf(n,s)/(meanE[s.ev]||1))+pf(n,s);
+  const perms=(slots)=>{const out=[];const rec=(i,used,arr,c)=>{if(i===slots.length){out.push({a:arr.slice(),c});return}
+    for(const n of ms){if(used.has(n))continue;used.add(n);arr.push(n);rec(i+1,used,arr,c+cost(n,slots[i])*wq(slots[i].d,slots[i].kind));arr.pop();used.delete(n)}};
+    rec(0,new Set(),[],0);return out.sort((x,y)=>x.c-y.c).slice(0,80)};
+  const sN=SLOTS.filter(s=>s.ev==='noel'), sA=SLOTS.filter(s=>s.ev==='na');
+  const pN=perms(sN), pA=perms(sA);
+  let best=null;
+  for(const x of pN) for(const y of pA){
+    let c=x.c+y.c; for(const n of x.a) if(y.a.includes(n)) c+=0.8+1.2*(st[n].burden/meanB); // double fête = pénalité
+    if(!best||c<best.c) best={c,x,y};
+  }
+  const pick={}; if(best){sN.forEach((s,i)=>pick[s.id]=best.x.a[i]); sA.forEach((s,i)=>pick[s.id]=best.y.a[i]);}
+  const order={}; SLOTS.forEach(s=>order[s.id]=[...ms].sort((a,b)=>rateOf(a,s)-rateOf(b,s)||evOf(a,s)-evOf(b,s)||st[a].burden-st[b].burden));
+  return {st,pick,order};
+}
+function virtualYear(ms,pick){ // planning 2027 fictif construit à partir de la suggestion
+  const v={}; ms.forEach(n=>v[n]={g:'ROA',c:{'12-24':'R','12-25':'R','12-31':'R','01-01':'R'}});
+  SLOTS.forEach(s=>{const n=pick[s.id]; if(n) v[n].c[s.d]=s.codes[0]});
+  return v;
+}
+const SHORT={v24:'Veille Noël',n24:'Nuit Noël',m25:'Matin Noël',s25:'Soir Noël',s31:'Soir 31/12',n31:'Nuit 31/12',m01:'Matin 1er',s01:'Soir 1er'};
+function project(endY){
+  const past=selYears().filter(y=>y<2027);
+  const ms=Object.keys(DATA.years['2027']).filter(n=>DATA.years['2027'][n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
+  VIRT={}; let hist=past.slice(); const out={};
+  for(let T=2027;T<=endY;T++){
+    const sug=suggest(ms,hist); const {rows}=ranking(hist,ms);
+    out[T]={hist:hist.slice(),sug,rows};
+    const real=T>=2028&&DATA.years[T];
+    if(S.fut==='trame'){ if(T>=2028&&!real) VIRT[T]=trameYear(T); out[T].plan=T===2027?DATA.years['2027']:(real||trameYear(T)); }
+    else if(real) out[T].plan=real;
+    else if(!(T===2027&&S.base==='theo')) VIRT[T]=virtualYear(ms,sug.pick);
+    if(S.fut!=='trame'&&T===2027) out[T].plan=DATA.years['2027'];
+    hist.push(T);
+  }
+  const keep=VIRT; VIRT={};
+  return {ms,out,past,virt:keep};
+}
+const EVL={noel:'Noël',na:'Nouvel An'};
+function prefTag(n,pick){const p=S.pref[n];if(!p)return'';const ev=SLOTS.filter(s=>pick[s.id]===n).map(s=>s.ev);const ok=!ev.some(e=>e!==p);
+  return `<div class="m" style="color:${ok?'var(--good)':'var(--mid)'}">${ok?'✓':'✗'} souhaite travailler ${EVL[p]}</div>`}
+function renderPrefs(ms){const el=document.getElementById('prefs');
+  el.innerHTML=ms.map(n=>`<div>${esc(n)}</div><div class="seg" data-n="${esc(n)}">${[['','Indifférent'],['noel','Noël'],['na','Nouvel An']].map(([v,l])=>`<button data-v="${v}" class="${(S.pref[n]||'')===v?'on':''}">${l}</button>`).join('')}</div>`).join('');
+  el.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=g.dataset.n;if(b.dataset.v)S.pref[n]=b.dataset.v;else delete S.pref[n];save();renderRot();toast(b.dataset.v?`✓ ${n} préfère travailler ${EVL[b.dataset.v]} · suggestion recalculée`:`✓ ${n} : indifférent`)}))}
+function renderRot(){
+  const box=document.getElementById('slots');
+  const past=selYears().filter(y=>y<2027);
+  if(!past.length){box.innerHTML='';document.getElementById('proj').innerHTML='<tr><td class="hint" style="padding:14px">Sélectionnez au moins une saison avant 2027.</td></tr>';return}
+  const hs=document.getElementById('horSel');
+  hs.innerHTML=[2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040].map(y=>`<option ${y===S.horizon?'selected':''}>${y}</option>`).join('');
+  hs.onchange=()=>{S.horizon=+hs.value;if(S.target>S.horizon)S.target=S.horizon;save();renderRot()};
+  document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.base));
+  document.querySelectorAll('#futSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.f===S.fut);b.onclick=()=>{S.fut=b.dataset.f;save();renderRot()}});
+  document.getElementById('baseRow').classList.toggle('hidden',S.fut==='trame');
+  document.getElementById('futHint').innerHTML=S.fut==='trame'
+    ? "La trame du théorique 2027 (7 lignes, chacun avance d'une ligne par semaine) est prolongée telle quelle : c'est le planning <b>probable</b> si rien ne change. Hypothèses : même trame, même équipe, ni congés ni échanges."
+    : "Chaque année future applique la répartition <b>équitable</b> proposée par l'appli : c'est ce qu'il faudrait faire pour rééquilibrer.";
+  if(S.target>S.horizon) S.target=S.horizon;
+  const P=project(S.horizon), Y=Object.keys(P.out).map(Number);
+  renderPrefs(P.ms);
+  // tableau pluriannuel
+  let h=`<thead><tr><th class="nm">ROA</th>${Y.map(y=>`<th class="yr ${y===S.target?'on':''}" data-y="${y}">${y}${y===2027?'<br><span style="font-weight:500;color:var(--tx3)">théorique</span>':S.fut==='trame'?'<br><span style="font-weight:500;color:var(--tx3)">trame</span>':''}</th>`).join('')}</tr></thead><tbody>`;
+  P.ms.forEach(n=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`;
+    Y.forEach(y=>{const o=P.out[y]; const r=o.rows.findIndex(x=>x.n===n)+1; const L=o.rows.length;
+      const cls=r<=2?'r-bad':r>L-2?'r-good':'r-mid';
+      const mine=S.fut==='trame'?SLOTS.filter(s=>o.plan&&o.plan[n]&&worked(o.plan[n].c[s.d],s)).map(s=>SHORT[s.id]):SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>SHORT[s.id]);
+      h+=`<td><div class="rkc ${cls}${mine.length>=3?' over':''}"><b>${r}</b><small>${mine.length?mine.join('<br>'):'repos'}</small></div></td>`});
+    h+='</tr>'});
+  h+='</tbody>';
+  const pt=document.getElementById('proj'); pt.innerHTML=h;
+  pt.querySelectorAll('th.yr').forEach(th=>th.onclick=()=>{S.target=+th.dataset.y;save();renderRot()});
+  pt.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
+  // détail de l'année choisie
+  const T=S.target, ts=document.getElementById('tgtSel');
+  ts.innerHTML=Y.map(y=>`<option value="${y}" ${y===T?'selected':''}>Décembre ${y}</option>`).join('');
+  ts.onchange=()=>{S.target=+ts.value;save();renderRot()};
+  document.getElementById('audLegend').classList.toggle('hidden',!(T===2027||S.fut==='trame'));
+  document.getElementById('audLegend').firstElementChild.textContent=T===2027?'Planning théorique 2027 comparé à l\'ordre :':'Trame projetée comparée à l\'ordre :';
+  const o=P.out[T]; const {st,pick,order}=o.sug, rows=o.rows, ms=P.ms;
+  document.getElementById('rotTitle').textContent=`Détail · fêtes de décembre ${T}`;
+  document.getElementById('rotHint').innerHTML=S.fut==='trame'&&T>2027
+    ? `Ordre calculé sur ${past[0]}–${past[past.length-1]}, puis 2027 théorique${T>2028?` et 2028–${T-1} selon la trame`:''}. Les cartes montrent la suggestion équitable et, en bas, qui tiendrait le créneau selon la trame.`
+    : T===2027
+    ? `Calculé sur ${past[0]}–${past[past.length-1]}. Le planning théorique 2027 existe déjà : chaque carte indique où se place l'agent qui y est positionné.`
+    : `Projection : ${past[0]}–${past[past.length-1]} réels/planifiés, puis 2027 ${S.base==='theo'?'au théorique':'selon la suggestion'}${T>2028?` et 2028–${T-1} selon les suggestions de l'appli`:''}. À recalculer dès qu'un planning réel arrive.`;
+  document.getElementById('rotRank').innerHTML=rows.map((r,i)=>{const [c,l]=cat(r);const col=r.newbie?'var(--accent)':r.idx>=1.15?'var(--bad)':r.idx<=.85?'var(--good)':'var(--mid)';
+    const mine=SLOTS.filter(s=>pick[s.id]===r.n).map(s=>FULL[s.id]);
+    return `<div class="pc" data-n="${esc(r.n)}"><div class="t"><span class="n" style="color:${col}">${i+1}</span>${esc(r.n)}</div>
+      <div style="margin-top:7px"><span class="badge ${c}">${l}</span></div>
+      <div class="m">Indice ${fmt(r.idx)} · Noël ×${fmt(r.iN)} · N.An ×${fmt(r.iA)}</div>
+      <div class="m" style="color:var(--tx)">${mine.length?'→ '+mine.join(' + '):'→ repos suggéré'}</div>${prefTag(r.n,pick)}</div>`}).join('');
+  document.querySelectorAll('#rotRank .pc').forEach(e=>e.onclick=()=>openAgent(e.dataset.n));
+  box.innerHTML=SLOTS.map(s=>{
+    const ord=order[s.id];
+    const top=[pick[s.id],...ord.filter(n=>n!==pick[s.id])].filter(Boolean).slice(0,3);
+    let aud='';
+    if(o.plan&&(T===2027||S.fut==='trame')){
+      const assigned=ms.filter(n=>o.plan[n]&&worked(o.plan[n].c[s.d],s)); const third=Math.ceil(ord.length/3);
+      aud=`<div class="audit">${T===2027?'Théorique 2027':'Trame '+T} : ${assigned.length?assigned.map(n=>{const i=ord.indexOf(n);const c=i<third?'p-good':i<2*third?'p-mid':'p-bad';return `<span class="pill ${c}">${esc(n)} · ${i+1}<sup>e</sup>/${ord.length}</span>`}).join(''):'<span>personne</span>'}</div>`;
+    }
+    return `<div class="slot"><h3><span class="dot" style="background:${s.ev==='noel'?'var(--noel)':'var(--na)'}"></span>${FULL[s.id]}</h3><div class="when">${s.when}</div>
+      <div class="cands">${top.map((n,i)=>`<div class="cand ${i===0?'top':''}"><span>${i===0?'✓ Suggéré : ':'Alt. '}${esc(n)}</span><span class="r">${st[n].per[s.id].k}/${st[n].per[s.id].n} déjà</span></div>`).join('')}</div>${aud}</div>`;
+  }).join('');
+}
+function codeCls(c){ if(!has(c))return'c-off'; if(['M','S','N','J','TN'].includes(c))return'c-'+c; if(['R','RF','ATT','RC','RCN'].includes(c))return'c-off'; return'c-abs'}
+function openAgent(n){
+  const yrs=selYears(); const st=stats(n,yrs);
+  let h=`<button class="x" onclick="closeAgent()">×</button><h2 style="font-size:20px">${esc(n)}${n===S.me?' <span style="color:var(--na)">★</span>':''}</h2>
+  <div class="hint">${st.seasons} saisons connues · ${st.totalK} créneaux festifs tenus</div>`;
+  {const {rows,mean}=ranking(); const i=rows.findIndex(x=>x.n===n); const e=relOf(n,yrs); const ri=relInfo(e);
+   let neu=0; yrs.forEach(y=>{const r=yd(y)[n]; if(r&&r.g==='ROA') neu+=SLOTS.filter(s=>isNeutre(r.c[s.d])).length});
+   if(i>=0){const r=rows[i];
+    h+=`<div class="why"><b style="font-size:15px">Pourquoi n°${i+1} sur ${rows.length} ?</b><br>
+     Sa charge de fêtes est de <b>${fmt(r.st.burden)}</b> points par saison en moyenne, contre <b>${fmt(mean)}</b> pour l'équipe : indice <b>${fmt(r.idx)}</b>, ${r.idx>=1?`soit ${Math.round((r.idx-1)*100)} % au-dessus de la moyenne`:`soit ${Math.round((1-r.idx)*100)} % en dessous de la moyenne`}.
+     ${i>0?` Juste devant lui : ${esc(rows[i-1].n)} (${fmt(rows[i-1].idx)}).`:''}${i<rows.length-1?` Juste derrière : ${esc(rows[i+1].n)} (${fmt(rows[i+1].idx)}).`:''}<br>
+     Points d'une saison = somme des coefficients des vacations tenues (grille des réglages). Les saisons récentes pèsent davantage (mémoire ${fmt(S.decay)}).
+     ${neu?`<br>${neu} créneau${neu>1?'x':''} en maladie / maternité / accident neutralisé${neu>1?'s':''} (ni pour, ni contre).`:''}
+     <br>Fiabilité <b>${ri.l}</b>${relDots(e)} · ${fmt(e,1)} saison(s) exploitable(s)${ri.c<3?' : le rang peut encore bouger nettement.':'.'}
+     ${S.pref[n]?`<br>Souhait : préfère travailler <b>${EVL[S.pref[n]]}</b>.`:''}</div>`}}
+  h+=`<table class="tl"><tr><th>Saison</th><th>24/12</th><th>25/12</th><th>31/12</th><th>01/01</th><th>Points</th></tr>`;
+  YEARS.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
+    h+=`<tr style="${S.years.has(y)?'':'opacity:.4'}"><td>${y}<span class="gtag">${r.g}</span>${STATUS[y]!=='réalisé'?`<span class="st-tag">${STATUS[y]}</span>`:''}</td>`+
+      DATES.map(d=>`<td><span class="code ${codeCls(r.c[d])}">${has(r.c[d])?esc(r.c[d]):'—'}</span></td>`).join('')+`<td><b>${fmt(seasonLoad(r),1)}</b></td></tr>`});
+  h+=`</table><div class="bars">`+SLOTS.map(s=>{const p=st.per[s.id];const v=p.n?p.k/p.n:0;return `<div>${FULL[s.id]} <b style="float:right;color:var(--tx)">${p.n?pct(v):'—'}</b><div class="meter"><i style="width:${v*100}%;background:${s.ev==='noel'?'var(--noel)':'var(--na)'}"></i></div></div>`}).join('')+`</div>
+  <div class="hint" style="margin-top:12px">M matin · S soir · N nuit · TN retour de nuit · J journée · R/RF repos · CA/FE congés. Les saisons grisées ne sont pas dans la sélection.</div>`;
+  document.getElementById('sheet').innerHTML=h; document.getElementById('ov').classList.add('on');
+}
+function closeAgent(){document.getElementById('ov').classList.remove('on')}
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeAgent()};
+
+let _tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2200)}
+let _prevOrder=null;
+function gridPreview(){
+  const yrs=selYears(), ms=members('ROA',yrs); const {rows}=ranking(yrs,ms); const order=rows.map(r=>r.n);
+  const was=_prevOrder; _prevOrder=order;
+  const custom=FETES.some(d=>['M','S','N'].some(k=>S.grid[d][k]!==GRID_DEF[d][k]));
+  document.getElementById('gState').innerHTML=custom?'<span class="gstate" style="background:#ffc04d22;color:#ffd890">Coefficients personnalisés</span>':'<span class="gstate" style="background:#3ddc9722;color:#7ff0bd">Valeurs par défaut</span>';
+  document.getElementById('gPrev').innerHTML='Classement des priorités avec ces coefficients (1 = à épargner en premier) :<br>'+
+    order.map((n,i)=>{const j=was?was.indexOf(n):i;const mv=was&&j!==i?` <span class="chg">${j>i?'▲':'▼'}${Math.abs(j-i)}</span>`:'';return `<b>${i+1}.</b> ${esc(n)}${mv}`}).join(' · ');
+}
+function renderGrid(){
+  const L={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
+  const t=document.getElementById('gridT');
+  t.innerHTML=`<thead><tr><th class="nm">Jour</th><th>Matin</th><th>Soir</th><th>Nuit</th></tr></thead><tbody>`+FETES.map(d=>`<tr><td class="nm">${L[d]}</td>${['M','S','N'].map(k=>`<td><input type="number" class="minput gin" data-d="${d}" data-k="${k}" min="0" max="5" step="0.1" value="${S.grid[d][k]}" style="width:76px;flex:none;text-align:center" aria-label="${L[d]} ${k}"></td>`).join('')}</tr>`).join('')+'</tbody>';
+  const mark=i=>i.classList.toggle('mod',S.grid[i.dataset.d][i.dataset.k]!==GRID_DEF[i.dataset.d][i.dataset.k]);
+  t.querySelectorAll('.gin').forEach(i=>{mark(i);i.onchange=()=>{const v=Math.max(0,Math.min(5,parseFloat(String(i.value).replace(',','.'))||0));S.grid[i.dataset.d][i.dataset.k]=v;i.value=v;save();mark(i);gridPreview();toast(`✓ ${L[i.dataset.d]} ${({M:'matin',S:'soir',N:'nuit'})[i.dataset.k]} = ${fmt(v,1)} · enregistré, rankings recalculés`)}});
+  document.getElementById('gridReset').onclick=()=>{S.grid=JSON.parse(JSON.stringify(GRID_DEF));save();renderGrid();gridPreview();toast('✓ Valeurs par défaut rétablies · rankings recalculés')};
+  if(!document.getElementById('gPrev')){t.insertAdjacentHTML('afterend','<div class="gprev" id="gPrev"></div>')}
+  _prevOrder=null; gridPreview();
+}
+async function loadXlsx(){if(window.XLSX)return;try{if(CAN_FILE&&location.protocol!=='file:'){await loadScript('xlsx.mini.min.js');return}}catch(e){}
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js')}
+let IW=null;
+function renderImp(){
+  const el=document.getElementById('imp');
+  const list=Object.keys(IMP).sort().map(y=>`<div class="impl"><span><b>${y}</b> · ${esc(IMP[y].f)} · onglet « ${esc(IMP[y].sh)} » · le ${IMP[y].at}</span><button class="mbtn alt sm" data-del="${y}">Retirer</button></div>`).join('');
+  el.innerHTML=`<label class="mbtn" style="display:inline-flex">Choisir un fichier Excel<input type="file" id="impF" accept=".xlsx,.xlsm" hidden></label><div id="impP"></div>${list?'<div class="eqh">Plannings importés sur cet appareil</div>'+list:''}`;
+  document.getElementById('impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;const P=document.getElementById('impP');P.innerHTML='<div class="hint" style="margin-top:10px">Lecture du fichier…</div>';
+    try{await loadXlsx();const wb=XLSX.read(await f.arrayBuffer());const sh=wb.SheetNames[wb.SheetNames.length-1];IW={wb,f:f.name,sh,y:impGuessYear(f.name,sh)||Math.max(...YEARS)+1};impPreview()}
+    catch(err){P.innerHTML=`<div class="why" style="color:var(--bad)">Impossible de lire ce fichier (${esc(err&&err.message||err)}). Vérifiez que c'est bien un .xlsx ou .xlsm, ou que la connexion permet de charger le lecteur Excel la première fois.</div>`}};
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const y=b.dataset.del,Y=+y;delete IMP[y];store.set('imp',IMP);
+    if(ORIG[y]){DATA.years[y]=ORIG[y];STATUS[Y]=STATUS0[Y]}else{delete DATA.years[y];YEARS.splice(YEARS.indexOf(Y),1);delete STATUS[Y];S.years.delete(Y)}
+    save();render();toast(`✓ Import ${y} retiré${ORIG[y]?' · planning d\'origine rétabli':''}`)});
+}
+function impPreview(){
+  const P=document.getElementById('impP'); const X=window.XLSX;
+  const r=impYearData(impSheetRows(X,IW.wb.Sheets[IW.sh])); const roa=r.roa, ns=Object.keys(roa).sort((a,b)=>a.localeCompare(b,'fr'));
+  const cur=ORIG[IW.y]||DATA.years[IW.y]; const prevY=YEARS.filter(y=>y<IW.y).at(-1); const prev=prevY?yd(prevY):{};
+  const nouveaux=ns.filter(n=>prevY&&!prev[n]), partis=prevY?Object.keys(prev).filter(n=>prev[n].g==='ROA'&&!roa[n]):[];
+  const missingDays=ns.length?FETES.filter(d=>!ns.some(n=>d in roa[n].c)):[];
+  let h=`<div class="frm"><label>Onglet lu<select id="impS">${IW.wb.SheetNames.map(s=>`<option ${s===IW.sh?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+    <label>Décembre de l'année<select id="impY">${Array.from({length:21},(_,i)=>2020+i).map(y=>`<option ${y===IW.y?'selected':''}>${y}</option>`).join('')}</select></label></div>`;
+  if(!ns.length){P.innerHTML=h+`<div class="why" style="color:var(--bad)">Aucun bloc ROA trouvé dans cet onglet : il faut une ligne d'en-tête avec les numéros de jours (dont 24 et 25), puis les noms en colonne A.</div>`;bindImp();return}
+  h+=`<div class="why"><b>${ns.length} ROA trouvés</b> dans « ${esc(IW.sh)} »${cur?` · <span style="color:var(--mid)">remplacera le planning ${IW.y} actuel</span> (les codes qui changent sont entourés)`:` · nouvelle année ${IW.y}`}.
+    ${nouveaux.length?`<br>Nouveaux par rapport à ${prevY} : <b>${nouveaux.map(esc).join(', ')}</b>.`:''}${partis.length?`<br>Absents par rapport à ${prevY} : ${partis.map(esc).join(', ')}.`:''}
+    ${missingDays.length?`<br><span style="color:var(--mid)">Jours absents du fichier : ${missingDays.map(d=>DLAB[d]).join(', ')} (ils compteront comme vides).</span>`:''}</div>
+    <div class="tblwrap"><table class="tl"><tr><th>ROA</th><th>24/12</th><th>25/12</th><th>31/12</th><th>01/01</th></tr>${ns.map(n=>`<tr><td>${esc(n)}</td>${FETES.map(d=>{const v=roa[n].c[d];const o=cur&&cur[n]&&cur[n].c[d];const ch=cur&&(o||'')!==(v||'');return `<td><span class="code ${codeCls(v)}${ch?' chg':''}" ${ch?`title="avant : ${esc(o||'—')}"`:''}>${has(v)?esc(v):'—'}</span></td>`}).join('')}</tr>`).join('')}</table></div>
+    <div class="frm"><button class="mbtn" id="impOk">Intégrer ce planning ${IW.y}</button><button class="mbtn alt" id="impNo">Annuler</button></div>`;
+  P.innerHTML=h; bindImp();
+  document.getElementById('impOk').onclick=()=>{const y=String(IW.y);IMP[y]={d:roa,f:IW.f,sh:IW.sh,at:today()};
+    try{localStorage.setItem('fetes_imp',JSON.stringify(IMP))}catch(e){toast('Enregistrement impossible sur cet appareil');return}
+    applyImports();if(y==='2026')S.v2026='2026';S.years.add(IW.y);save();IW=null;render();toast(`✓ Planning ${y} intégré · tous les calculs sont à jour`)};
+  document.getElementById('impNo').onclick=()=>{IW=null;renderImp()};
+}
+function bindImp(){document.getElementById('impS').onchange=e=>{IW.sh=e.target.value;impPreview()};document.getElementById('impY').onchange=e=>{IW.y=+e.target.value;impPreview()}}
+function renderSet(){
+  if(!IW) renderImp();
+  renderGrid();
+  [['wN','vN','N'],['wS','vS','S'],['wM','vM','M']].forEach(([i,v,k])=>{const el=document.getElementById(i);el.value=S.w[k];document.getElementById(v).textContent='×'+fmt(+S.w[k],1);el.oninput=()=>{S.w[k]=+el.value;save();render()};el.onchange=()=>toast('✓ Réglage enregistré · rankings recalculés')});
+  {const b=document.getElementById('dB');b.value=S.dbl;document.getElementById('vDb').textContent='+'+Math.round(S.dbl*100)+' %';b.oninput=()=>{S.dbl=+b.value;save();render()};b.onchange=()=>toast('✓ Malus doublé : +'+Math.round(S.dbl*100)+' % · enregistré')}
+  {const f=document.getElementById('fB');f.value=S.fBoost;document.getElementById('vF').textContent='×'+S.fBoost;f.oninput=()=>{S.fBoost=+f.value;save();render()};f.onchange=()=>toast('✓ Poids des jours de fête : ×'+S.fBoost+' · enregistré')}
+  const d=document.getElementById('dec'); d.value=S.decay; document.getElementById('vD').textContent=fmt(S.decay); d.oninput=()=>{S.decay=+d.value;save();render()};d.onchange=()=>toast('✓ Mémoire des années : '+fmt(S.decay)+' · enregistré');
+  const cj=document.getElementById('cJ'); cj.checked=S.countJ; cj.onchange=()=>{S.countJ=cj.checked;save();render();toast(S.countJ?'✓ Les journées J comptent comme un matin':'✓ Les journées J ne comptent plus')};
+  const all=new Set(); Object.values(DATA.years).forEach(y=>Object.keys(y).forEach(n=>all.add(n)));
+
+}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  ['stats','wk','sl','cmp','prt','prio','rot','set'].forEach(t=>document.getElementById('t-'+t).classList.toggle('hidden',t!==S.tab));
+  document.getElementById('v2026').value=S.v2026;
+  renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,set:renderSet})[S.tab]();
+}
+buildXbars();
+{const I={stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',wk:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  sl:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',cmp:'<path d="M12 3v18M5 8h4M5 12h4M15 8h4M15 16h4"/>',prt:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
+  prio:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',rot:'<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+  document.querySelectorAll('#tabs button').forEach(b=>{const p=I[b.dataset.t];if(p)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`)})}
+{const md=document.getElementById('mailDef');md.value=S.mailDef||'';md.onchange=()=>{const v=md.value.trim();if(!v||okMail(v)){S.mailDef=v;save()}}}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;renderStats()});
+document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;save();render()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});
+document.getElementById('v2026').onchange=e=>{S.v2026=e.target.value;save();render();toast(S.v2026==='2026'?'✓ 2026 : version à jour, avec congés':'2026 : ancienne version, sans congés')};
+applyUrl();
+render();
+</script>
+</body>
+</html>
