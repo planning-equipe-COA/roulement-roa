@@ -470,6 +470,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="card" style="margin-top:14px">
       <h2>Méthode</h2>
       <ul class="method">
+        <li><b>Calcul des priorités (identique dans tous les onglets)</b> : pour chaque saison, on additionne les coefficients de toutes les vacations tenues les 24, 25, 31/12 et 1er/01 (matin, soir, nuit, et journée J comptée comme un matin si réglé), selon la grille des 12 coefficients des réglages. Si des jours sont neutralisés (maladie…), le score est ramené à une saison complète. Si l'agent a travaillé à Noël <b>et</b> au Nouvel An la même saison, le malus « doublé » s'ajoute. On fait ensuite la moyenne des saisons, les plus récentes pesant davantage (mémoire des années), et on compare à la moyenne de l'équipe : c'est l'<b>indice</b>. N°1 = indice le plus élevé = repos prioritaire.</li>
         <li><b>Veille de Noël</b> = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
         <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
         <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
@@ -611,24 +612,38 @@ function members(grp, yrs){
   const last=Math.max(...yrs);
   return Object.keys(yd(last)).filter(n=>yd(last)[n].g===grp).sort((a,b)=>a.localeCompare(b,'fr'));
 }
+/* === Charge de fêtes d'une saison : MÉTHODE UNIQUE (Priorités, Période glissante, suggestions, équité, fiche agent) ===
+   - jours pris en compte : 24/12, 25/12 (Noël) et 31/12, 01/01 (Nouvel An), ou ceux compris dans « keys » ;
+   - chaque vacation tenue (M, S, N, et J si réglé) rapporte le coefficient de la grille (12 coefficients jour × quart, J = matin) ;
+   - prorata : jours neutres (maladie…) retirés, le score est ramené à une saison complète (score × jours prévus / jours connus) ;
+   - malus « doublé » : +S.dbl sur la saison si au moins une vacation à Noël ET au Nouvel An. */
+const isWork=c=>c==='M'||c==='S'||c==='N'||(c==='J'&&S.countJ);
+function festLoad(r, keys){
+  const ks=keys||['12-24','12-25','12-31','01-01'];
+  const part=ds=>{let sc=0,k=0,w=0;ds.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(isWork(c)){sc+=wq(d,c);w++}});return {sc,k,w,n:ds.length}};
+  const N=part(ks.filter(d=>d==='12-24'||d==='12-25')), A=part(ks.filter(d=>d==='12-31'||d==='01-01'));
+  const full=p=>p.k?p.sc*p.n/p.k:0;
+  const k=N.k+A.k, n=N.n+A.n, dbl=!!(N.w&&A.w);
+  return {N,A,k,dbl,work:N.w+A.w,noel:full(N),na:full(A),tot:k?(N.sc+A.sc)*n/k*(dbl?1+S.dbl:1):0};
+}
 function stats(name, yrs){
   const ref=Math.max(...yrs);
   const per={}; SLOTS.forEach(s=>per[s.id]={k:0,n:0,wk:0,wn:0,ys:[],off:0,cg:0,offYs:[]});
-  let wsum=0, bsum=0, noel=0, na=0, seasons=0;
+  let wsum=0, bsum=0, wN=0, noel=0, wA=0, na=0, seasons=0, fk=0, dbls=0;
   for(const y of yrs){
     const r=yd(y)[name]; if(!r||r.g!=='ROA') continue;
     const w=Math.pow(S.decay, ref-y);
-    let sc=0, scN=0, scA=0, any=false;
     for(const s of SLOTS){
-      const c=r.c[s.d]; if(!hasC(c)) continue; any=true;
+      const c=r.c[s.d]; if(!hasC(c)) continue;
       const p=per[s.id]; p.n++; p.wn+=w;
-      if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y); const v=wq(s.d,s.kind); sc+=v; if(s.ev==='noel')scN+=v; else scA+=v;}
+      if(worked(c,s)){p.k++; p.wk+=w; p.ys.push(y)}
       else if(isRest(c,s)){p.off++; p.offYs.push(y); if(isConge(c)) p.cg++;}
     }
-    if(any){seasons++; wsum+=w; bsum+=w*sc; noel+=w*scN; na+=w*scA;}
+    const L=festLoad(r); if(!L.k) continue;
+    seasons++; wsum+=w; bsum+=w*L.tot; fk+=L.work; if(L.dbl) dbls++;
+    if(L.N.k){wN+=w; noel+=w*L.noel} if(L.A.k){wA+=w; na+=w*L.na}
   }
-  const b=wsum?bsum/wsum:0;
-  return {per, seasons, burden:b, noel:wsum?noel/wsum:0, na:wsum?na/wsum:0, totalK:SLOTS.reduce((a,s)=>a+per[s.id].k,0)};
+  return {per, seasons, burden:wsum?bsum/wsum:0, noel:wN?noel/wN:0, na:wA?na/wA:0, totalK:fk, dbls};
 }
 const REPOS=['R','RF','RC','RCN','ATT','TN'];
 const isConge=c=>has(c)&&!isNeutre(c)&&!REPOS.includes(c)&&!['M','S','N','J'].includes(c);
@@ -658,8 +673,8 @@ function renderStats(){
   const lightest=[...rows].filter(r=>r.st.seasons>=3).sort((a,b)=>a.st.totalK/a.st.seasons-b.st.totalK/b.st.seasons)[0];
   document.getElementById('kpis').innerHTML=`
    <div class="kpi"><div class="k">Équipe ${S.grp}</div><div class="v">${ms.length} agents</div><div class="d">${yrs.length} saison${yrs.length>1?'s':''} · ${yrs[0]}–${yrs[yrs.length-1]}</div></div>
-   <div class="kpi"><div class="k">Plus sollicité</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' créneaux festifs sur '+hardest.st.seasons+' saisons':''}</div></div>
-   <div class="kpi"><div class="k">Moins sollicité (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' créneaux sur '+lightest.st.seasons+' saisons':''}</div></div>`;
+   <div class="kpi"><div class="k">Plus sollicité</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' vacations de fête sur '+hardest.st.seasons+' saisons':''}</div></div>
+   <div class="kpi"><div class="k">Moins sollicité (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' vacations sur '+lightest.st.seasons+' saisons':''}</div></div>`;
   // table
   let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">Total</th></tr><tr>`;
   SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
@@ -671,7 +686,7 @@ function renderStats(){
       const R=S.mode==='rest', v=(R?p.off:p.k)/p.n, ys=R?p.offYs:p.ys;
       h+=`<td class="${i===4?'sep':''}"><div class="cell" style="background:${R?heatG(v):heat(v)};color:${v>.15?'#fff':'#c3c8dc'}" title="${FULL[s.id]} : ${ys.join(', ')||'jamais'}"><b>${pct(v)}</b><small>${R?p.off:p.k}/${p.n}${R&&p.cg?' · '+p.cg+' cg':''}</small></div></td>`;
     });
-    h+=`<td class="tot sep">${S.mode==='rest'?SLOTS.reduce((a,s)=>a+st.per[s.id].off,0):st.totalK}</td></tr>`;
+    h+=`<td class="tot sep">${SLOTS.reduce((a,s)=>a+st.per[s.id][S.mode==='rest'?'off':'k'],0)}</td></tr>`;
   });
   h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Moyenne équipe</td>`;
   slotAvg.forEach((a,i)=>h+=`<td class="${i===4?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${pct(a.v)}</td>`);
@@ -781,14 +796,12 @@ function slBurdenEv(n,yrs,keys,ev){
   const kN=keys.filter(k=>EVK.noel.includes(k)), kA=keys.filter(k=>EVK.na.includes(k));
   if(ev==='noel'&&!kN.length||ev==='na'&&!kA.length) return null;
   if(ev==='cum'&&!kN.length&&!kA.length) return slBurden(n,yrs,keys);
-  const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
+  // même méthode que l'onglet Priorités (festLoad), restreinte aux jours de fête de la période
+  const ref=Math.max(...yrs); let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
-    const part=ks=>{let sc=0,k=0,w=0;ks.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(W[c]){sc+=wq(d,c);w++}});return {sc,k,w}};
-    const N=part(kN), A=part(kA);
-    let sc,k;
-    if(ev==='noel'){sc=N.sc;k=N.k} else if(ev==='na'){sc=A.sc;k=A.k}
-    else {sc=(N.sc+A.sc)*(N.w&&A.w?1+S.dbl:1);k=N.k+A.k}
-    if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
+    const L=festLoad(r,keys);
+    const k=ev==='noel'?L.N.k:ev==='na'?L.A.k:L.k, v=ev==='noel'?L.noel:ev==='na'?L.na:L.tot;
+    if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*v});
   return ws?bs/ws:null;
 }
 // nombre de saisons où le ROA a tenu au moins un quart à Noël ET au Nouvel An (dans la période)
@@ -890,7 +903,7 @@ function renderCmp(){
   const rk=n=>rows.findIndex(r=>r.n===n)+1, rr=n=>rows.find(r=>r.n===n);
   const head=(n,st,cls)=>{const r=rr(n);const [c,l]=cat(r);return `<div class="ch ${cls}"><div class="nm2">${esc(n)}</div><div style="margin-top:6px"><span class="badge ${c}">${l}</span></div>
     <div class="row">Rang de priorité <b>${rk(n)} / ${rows.length}</b></div><div class="row">Indice de charge <b>${fmt(r.idx)}</b></div>
-    <div class="row">Créneaux de fête <b>${st.totalK} en ${st.seasons} s.</b></div><div class="row">Par saison <b>${fmt(st.seasons?st.totalK/st.seasons:0,1)}</b></div></div>`};
+    <div class="row">Vacations de fête <b>${st.totalK} en ${st.seasons} s.</b></div><div class="row">Par saison <b>${fmt(st.seasons?st.totalK/st.seasons:0,1)}</b></div></div>`};
   document.getElementById('cmpHead').innerHTML=head(A,sA,'a')+head(B,sB,'b');
   const line=(lab,va,vb,txtA,txtB,max)=>{const W=v=>Math.max(2,Math.round(Math.min(1,v/max)*100));const wa=va>vb+1e-9?'win':'',wb=vb>va+1e-9?'win':'';
     return `<div class="bf"><div class="side l"><span class="bb" style="width:${W(va)}%"></span>${txtA}</div><div class="lab">${lab}</div><div class="side r"><span class="bb" style="width:${W(vb)}%"></span>${txtB}</div></div>`};
@@ -1039,7 +1052,7 @@ function reportCmp(){
   renderCmp(); const yrs=selYears(), A=S.cA, B=S.cB, sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
   const {rows}=ranking(yrs,members('ROA',yrs)); const rk=n=>rows.findIndex(r=>r.n===n)+1;
   const sl={h:'Créneaux de fête tenus (part des saisons)',png:true,head:['',A,B],
-    rows:[['Rang de priorité',`${rk(A)} / ${rows.length}`,`${rk(B)} / ${rows.length}`],['Créneaux de fête',`${sA.totalK} en ${sA.seasons} s.`,`${sB.totalK} en ${sB.seasons} s.`],
+    rows:[['Rang de priorité',`${rk(A)} / ${rows.length}`,`${rk(B)} / ${rows.length}`],['Vacations de fête',`${sA.totalK} en ${sA.seasons} s.`,`${sB.totalK} en ${sB.seasons} s.`],
       ...SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return [FULL[s.id],a.n?`${pc(a.k/a.n)} (${a.k}/${a.n})`:'—',b.n?`${pc(b.k/b.n)} (${b.k}/${b.n})`:'—']}),
       ...WEEKS.flatMap(w=>{const a=wA[w.id],b=wB[w.id];return [[`${w.label} · jours en poste`,a.n?fmt(a.work/a.n,1):'—',b.n?fmt(b.work/b.n,1):'—'],[`${w.label} · sans poste`,a.n?`${a.full}/${a.n}`:'—',b.n?`${b.full}/${b.n}`:'—']]})]};
   const hist={h:'Saison par saison',head:['Saison',...['24/12','25/12','31/12','01/01'].map(x=>A.split(' ')[0]+' '+x),...['24/12','25/12','31/12','01/01'].map(x=>B.split(' ')[0]+' '+x)],small:true,
@@ -1047,7 +1060,7 @@ function reportCmp(){
     fill:(ri,ci,v)=>CODEFILL[v]||null};
   return {r:'cmp',title:`Priorité ROA · Comparaison ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
     sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, à épargner en premier.',
-    text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nCréneaux de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
+    text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nVacations de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
 }
 function rotAssign(P,T,n){const o=P.out[T];
   const plan=S.fut==='trame'?o.plan:(T===2027&&S.base==='theo'?DATA.years['2027']:null);
@@ -1263,7 +1276,7 @@ function ranking(yrs=selYears(), ms=members(S.grp,yrs)){
 function relOf(n,yrs){let e=0;for(const y of yrs){const r=yd(y)[n];if(!r||r.g!=='ROA')continue;e+=SLOTS.filter(s=>hasC(r.c[s.d])).length/SLOTS.length}return e}
 function relInfo(e){return e>=4?{c:3,l:'fiable'}:e>=2?{c:2,l:'moyenne'}:{c:1,l:'faible'}}
 const relDots=e=>{const r=relInfo(e);return `<span class="rel r${r.c}" title="Fiabilité ${r.l} · ${fmt(e,1)} saison(s) exploitable(s)"><i></i><i></i><i></i></span>`};
-function seasonLoad(r){let v=0;for(const s of SLOTS)if(worked(r.c[s.d],s))v+=wq(s.d,s.kind);return v}
+function seasonLoad(r){return festLoad(r).tot}
 let SWAPS=[]; const SW={y:null,d:'12-24',a:null,b:null};
 const DLAB={'12-24':'24 déc.','12-25':'25 déc.','12-31':'31 déc.','01-01':'1er janv.'};
 function swapVirt(){const V={};for(const w of SWAPS){if(!V[w.y])V[w.y]=JSON.parse(JSON.stringify(yd(w.y)));const a=V[w.y][w.a],b=V[w.y][w.b];if(!a||!b)continue;const t=a.c[w.d];a.c[w.d]=b.c[w.d];b.c[w.d]=t}return V}
@@ -1331,7 +1344,7 @@ function renderPrio(){
     const col=r.newbie?'var(--accent)':r.idx>=1.15?'var(--bad)':r.idx<=.85?'var(--good)':'var(--mid)';
     return `<div class="rk" data-n="${esc(r.n)}"><div class="n" style="color:${col}">${i+1}</div>
       <div><div class="who">${esc(r.n)}${r.n===S.me?' <span class="me">★</span>':''}</div>
-      <div class="meta">Indice ${fmt(r.idx)} · ${r.st.totalK} créneaux / ${r.st.seasons} saisons · fiabilité${relDots(relOf(r.n,selYears()))}</div>
+      <div class="meta">Indice ${fmt(r.idx)} · ${r.st.totalK} vacations / ${r.st.seasons} saisons · fiabilité${relDots(relOf(r.n,selYears()))}</div>
       <div class="meter"><i style="width:${Math.min(100,r.idx/max*100)}%;background:${col}"></i><span class="avg" style="left:${100/max}%"></span></div>
       <div class="split"><span class="hn">Noël ×${fmt(r.iN)}</span><span class="ha">Nouvel An ×${fmt(r.iA)}</span></div></div>
       <span class="badge ${c}">${l}</span></div>`}).join('');
@@ -1455,15 +1468,15 @@ function codeCls(c){ if(!has(c))return'c-off'; if(['M','S','N','J','TN'].include
 function openAgent(n){
   const yrs=selYears(); const st=stats(n,yrs);
   let h=`<button class="x" onclick="closeAgent()">×</button><h2 style="font-size:20px">${esc(n)}${n===S.me?' <span style="color:var(--na)">★</span>':''}</h2>
-  <div class="hint">${st.seasons} saisons connues · ${st.totalK} créneaux festifs tenus</div>`;
+  <div class="hint">${st.seasons} saisons connues · ${st.totalK} vacations de fête tenues</div>`;
   {const {rows,mean}=ranking(); const i=rows.findIndex(x=>x.n===n); const e=relOf(n,yrs); const ri=relInfo(e);
-   let neu=0; yrs.forEach(y=>{const r=yd(y)[n]; if(r&&r.g==='ROA') neu+=SLOTS.filter(s=>isNeutre(r.c[s.d])).length});
+   let neu=0; yrs.forEach(y=>{const r=yd(y)[n]; if(r&&r.g==='ROA') neu+=DATES.filter(d=>isNeutre(r.c[d])).length});
    if(i>=0){const r=rows[i];
     h+=`<div class="why"><b style="font-size:15px">Pourquoi n°${i+1} sur ${rows.length} ?</b><br>
      Sa charge de fêtes est de <b>${fmt(r.st.burden)}</b> points par saison en moyenne, contre <b>${fmt(mean)}</b> pour l'équipe : indice <b>${fmt(r.idx)}</b>, ${r.idx>=1?`soit ${Math.round((r.idx-1)*100)} % au-dessus de la moyenne`:`soit ${Math.round((1-r.idx)*100)} % en dessous de la moyenne`}.
      ${i>0?` Juste devant lui : ${esc(rows[i-1].n)} (${fmt(rows[i-1].idx)}).`:''}${i<rows.length-1?` Juste derrière : ${esc(rows[i+1].n)} (${fmt(rows[i+1].idx)}).`:''}<br>
-     Points d'une saison = somme des coefficients des vacations tenues (grille des réglages). Les saisons récentes pèsent davantage (mémoire ${fmt(S.decay)}).
-     ${neu?`<br>${neu} créneau${neu>1?'x':''} en maladie / maternité / accident neutralisé${neu>1?'s':''} (ni pour, ni contre).`:''}
+     Points d'une saison = somme des coefficients des vacations tenues les 24, 25, 31/12 et 1er/01 (grille des 12 coefficients des réglages), ramenée à une saison complète si des jours sont neutralisés, +${Math.round(S.dbl*100)} % si Noël et Nouvel An travaillés la même saison${r.st.dbls?` (${r.st.dbls} fois pour lui)`:''}. Les saisons récentes pèsent davantage (mémoire ${fmt(S.decay)}).
+     ${neu?`<br>${neu} jour${neu>1?'s':''} de fête en maladie / maternité / accident neutralisé${neu>1?'s':''} (ni pour, ni contre).`:''}
      <br>Fiabilité <b>${ri.l}</b>${relDots(e)} · ${fmt(e,1)} saison(s) exploitable(s)${ri.c<3?' : le rang peut encore bouger nettement.':'.'}
      ${S.pref[n]?`<br>Souhait : préfère travailler <b>${EVL[S.pref[n]]}</b>.`:''}</div>`}}
   h+=`<table class="tl"><tr><th>Saison</th><th>24/12</th><th>25/12</th><th>31/12</th><th>01/01</th><th>Points</th></tr>`;

@@ -42,8 +42,13 @@ git add -A && git commit -m "…" && git push
   → « Sanchez B. » ; suffixes 80 %, 32, M1… retirés.
 - Codes : vacations M, S, N, J (J compte comme un matin si réglé) ; repos R, RF, RC, RCN, ATT, TN ; congés CA, FE… ;
   **neutres** (ni pour ni contre, exclus du prorata) : maladie, maternité, AT, etc. (`NEUTRE`).
-- **Prorata simple**, pas de lissage. 8 créneaux de fête : 24 soir, 24 nuit, 25 matin, 25 soir, 31 soir, 31 nuit, 1er matin, 1er soir.
-- **Grille de 12 coefficients** (matin / soir / nuit des 24, 25, 31 déc. et 1er janv.), `GRID_DEF`, modifiable dans Réglages.
+- **Méthode unique `festLoad(r, keys)`** (9 déc. 2026) utilisée par Priorités, Période glissante, suggestions, équité, fiche agent :
+  somme des coefficients de **toutes** les vacations tenues les 24, 25, 31/12 et 1er/01 (grille de 12 coefficients `GRID_DEF`,
+  matin / soir / nuit, J = matin si réglé), jours neutres retirés et score ramené à une saison complète (prorata), malus
+  « doublé » `S.dbl` si Noël ET Nouvel An travaillés. Moyenne des saisons pondérée par la mémoire des années (`S.decay`, 0,85),
+  indice = charge / moyenne de l'équipe. Avant le 9 déc., Priorités ne comptait que 8 créneaux et différait de la Période glissante.
+- Les 8 créneaux (`SLOTS` : 24 soir, 24 nuit, 25 matin, 25 soir, 31 soir, 31 nuit, 1er matin, 1er soir) ne servent plus qu'aux
+  statistiques descriptives (onglet Stats, barres de la fiche agent) et aux suggestions d'affectation.
 - Période glissante : ranking uniquement sur les vacations des 24/25/31/1 comprises dans la fenêtre, 3 rankings (Noël 24-25,
   Nouvel An 31-1, cumulé avec malus « doublé » si les deux sont faits). Exports limités à ces 4 jours.
 - Trame 2027 (projection des années sans planning) : 7 lignes hebdomadaires, ancre lundi 06/12/2027, décalages Belzunce 0,
