@@ -64,10 +64,3 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - Quand le planning de **décembre 2027** (ou 2028) sort : soit Raph l'importe dans l'appli (seulement sur son appareil), soit
   le mettre dans `dev/data/`, ajouter le fichier dans `FILES` de `parse.py`, relancer `build_data.py` + `verify.py` +
   `build_pwa.py`, puis publier pour tout le monde.
-
-## Autre dossier en cours (Boîte à outils COA, dépôt planning-equipe-COA/Outil-COA)
-Le 7 déc., des tuiles **A380 / B777-300ER / Antonov An-124** ont été préparées pour la Boîte à outils mais **pas publiées**
-(chiffrement et publication bloqués dans la session cloud). Raph a reçu 3 fichiers : `Note_reprise_gros_porteurs.md`
-(marche à suivre), `Tuiles_gros_porteurs.patch` (à appliquer avec `git am` dans Outil-COA) et `Fiches_gros_porteurs.zip`
-(sources internes, à chiffrer avec `tools/proc_add.py`, jamais dans le dépôt). Suivre la note et le CLAUDE.md d'Outil-COA.
-Le code MUA est tapé par Raph au moment du chiffrement : ne jamais l'écrire dans un fichier.
