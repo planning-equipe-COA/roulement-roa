@@ -77,4 +77,8 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - iPhone : toucher « Nouvelle version disponible », puis vérifier Réglages → grille à 1 partout, badge « Valeurs par défaut ».
 - Malus « doublé » : **0 par défaut** (Raph : « pas de malus de 50 % non plus »), remis à 0 une fois sur chaque appareil
   (`fetes_dblv` = 2) ; le curseur reste dans Réglages. Légende de la Période glissante mise à jour. Publié (GitHub + artefact).
-- Règle actuelle : **prorata pur** (coefficients 1, malus 0), mémoire des années 0,85 inchangée.
+- Mémoire des années : **1 par défaut** (Raph : « calcul simple au prorata des années ») = moyenne simple des saisons, remise à 1
+  une fois sur chaque appareil (`fetes_decayv` = 2). Textes (aide, fiche « Pourquoi », légende) adaptés.
+- Règle actuelle : **prorata pur** : vacations tenues les 24/25/31/1 (coefficients 1), ramenées à une saison complète si jours neutres,
+  moyenne simple sur les saisons de l'agent, indice = moyenne / moyenne de l'équipe. Résultat au 14 déc. (2020–2026) : Belzunce 2,86
+  vac./saison, Rattier 2,57, Sanchez B. 2,50, Bernardin 2,00, Motch 1,40, Souriau 1,00, Pagnon 0,71.

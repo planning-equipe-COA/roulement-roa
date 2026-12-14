@@ -341,7 +341,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div id="slFm"></div>
       <div class="tblwrap"><table class="hm" id="slT"></table></div>
-      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, au prorata (malus « doublé » seulement s'il est réglé) ; années récentes plus importantes ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, au prorata, moyenne simple des saisons (malus et mémoire seulement s'ils sont réglés) ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
       <div class="xwrap" data-r="sl" data-l="Exporter cette période"></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -470,7 +470,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="card" style="margin-top:14px">
       <h2>Méthode</h2>
       <ul class="method">
-        <li><b>Calcul des priorités (identique dans tous les onglets)</b> : pour chaque saison, on additionne les coefficients de toutes les vacations tenues les 24, 25, 31/12 et 1er/01 (matin, soir, nuit, et journée J comptée comme un matin si réglé), selon la grille des 12 coefficients des réglages. Si des jours sont neutralisés (maladie…), le score est ramené à une saison complète. Si l'agent a travaillé à Noël <b>et</b> au Nouvel An la même saison, le malus « doublé » s'ajoute (0 par défaut). On fait ensuite la moyenne des saisons, les plus récentes pesant davantage (mémoire des années), et on compare à la moyenne de l'équipe : c'est l'<b>indice</b>. N°1 = indice le plus élevé = repos prioritaire.</li>
+        <li><b>Calcul des priorités (identique dans tous les onglets)</b> : pour chaque saison, on additionne les coefficients de toutes les vacations tenues les 24, 25, 31/12 et 1er/01 (matin, soir, nuit, et journée J comptée comme un matin si réglé), selon la grille des 12 coefficients des réglages. Si des jours sont neutralisés (maladie…), le score est ramené à une saison complète. Si l'agent a travaillé à Noël <b>et</b> au Nouvel An la même saison, le malus « doublé » s'ajoute (0 par défaut). On fait ensuite la moyenne des saisons (toutes au même poids par défaut ; mémoire des années réglable), et on compare à la moyenne de l'équipe : c'est l'<b>indice</b>. N°1 = indice le plus élevé = repos prioritaire.</li>
         <li><b>Veille de Noël</b> = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
         <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
         <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
@@ -483,7 +483,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <li><b>Au repos</b> sur un créneau = au planning mais pas en poste sur ce quart (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
         <li><b>Projection 2028 et au-delà</b> : décembre 2027 est pris tel que prévu au théorique ou tel que suggéré (au choix), puis chaque année suivante est simulée avec la suggestion de l'appli. L'équipe est supposée stable.</li>
         <li><b>Coefficients par vacation</b> : chaque quart des 24, 25, 31/12 et 1er/01 a son propre poids (grille ci-dessus). Les poids « hors jours de fête » ne servent que pour les autres jours.</li>
-        <li><b>Priorité</b> : chaque saison, charge = Σ (créneaux tenus × poids). On fait la moyenne sur les saisons de l'agent, pondérée par la mémoire, puis on la compare à la moyenne de l'équipe.</li>
+        <li><b>Priorité</b> : chaque saison, charge = Σ (créneaux tenus × poids). On fait la moyenne sur les saisons de l'agent, toutes les saisons au même poids par défaut, puis on la compare à la moyenne de l'équipe.</li>
       </ul>
     </div>
   </section>
@@ -520,7 +520,7 @@ const S={
   /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
-  w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
+  w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decayv',0)>=2?store.get('decay',1):(store.set('decayv',2),store.set('decay',1),1),
   countJ:store.get('countJ',true), pref:store.get('pref',{}), me:store.get('me',''), target:store.get('target',2027)
 };
 const save=()=>{store.set('pref',S.pref);store.set('grid',S.grid);store.set('dbl',S.dbl);store.set('fMode',S.fMode);store.set('fBoost',S.fBoost);store.set('mailDef',S.mailDef);store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
@@ -1477,7 +1477,7 @@ function openAgent(n){
     h+=`<div class="why"><b style="font-size:15px">Pourquoi n°${i+1} sur ${rows.length} ?</b><br>
      Sa charge de fêtes est de <b>${fmt(r.st.burden)}</b> points par saison en moyenne, contre <b>${fmt(mean)}</b> pour l'équipe : indice <b>${fmt(r.idx)}</b>, ${r.idx>=1?`soit ${Math.round((r.idx-1)*100)} % au-dessus de la moyenne`:`soit ${Math.round((1-r.idx)*100)} % en dessous de la moyenne`}.
      ${i>0?` Juste devant lui : ${esc(rows[i-1].n)} (${fmt(rows[i-1].idx)}).`:''}${i<rows.length-1?` Juste derrière : ${esc(rows[i+1].n)} (${fmt(rows[i+1].idx)}).`:''}<br>
-     Points d'une saison = somme des coefficients des vacations tenues les 24, 25, 31/12 et 1er/01 (grille des 12 coefficients des réglages), ramenée à une saison complète si des jours sont neutralisés, +${Math.round(S.dbl*100)} % si Noël et Nouvel An travaillés la même saison${r.st.dbls?` (${r.st.dbls} fois pour lui)`:''}. Les saisons récentes pèsent davantage (mémoire ${fmt(S.decay)}).
+     Points d'une saison = somme des coefficients des vacations tenues les 24, 25, 31/12 et 1er/01 (grille des 12 coefficients des réglages), ramenée à une saison complète si des jours sont neutralisés, +${Math.round(S.dbl*100)} % si Noël et Nouvel An travaillés la même saison${r.st.dbls?` (${r.st.dbls} fois pour lui)`:''}. ${S.decay<1?`Les saisons récentes pèsent davantage (mémoire ${fmt(S.decay)}).`:'Toutes les saisons comptent pareil (moyenne simple).'}
      ${neu?`<br>${neu} jour${neu>1?'s':''} de fête en maladie / maternité / accident neutralisé${neu>1?'s':''} (ni pour, ni contre).`:''}
      <br>Fiabilité <b>${ri.l}</b>${relDots(e)} · ${fmt(e,1)} saison(s) exploitable(s)${ri.c<3?' : le rang peut encore bouger nettement.':'.'}
      ${S.pref[n]?`<br>Souhait : préfère travailler <b>${EVL[S.pref[n]]}</b>.`:''}</div>`}}
