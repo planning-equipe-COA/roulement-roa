@@ -529,7 +529,7 @@ const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==nul
 const GRID_DEF={'12-24':{M:1,S:1,N:1},'12-25':{M:1,S:1,N:1},'12-31':{M:1,S:1,N:1},'01-01':{M:1,S:1,N:1}};
 const S={
   grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))),
-  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decayv',0)>=2?store.get('decay',1):(store.set('decayv',2),store.set('decay',1),1),
