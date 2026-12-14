@@ -70,3 +70,9 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - Quand le planning de **décembre 2027** (ou 2028) sort : soit Raph l'importe dans l'appli (seulement sur son appareil), soit
   le mettre dans `dev/data/`, ajouter le fichier dans `FILES` de `parse.py`, relancer `build_data.py` + `verify.py` +
   `build_pwa.py`, puis publier pour tout le monde.
+
+## Point du 14 déc. 2026
+- Fait : coefficients par défaut = 1 partout (prorata pur), réinitialisation automatique une fois sur chaque téléphone, texte d'aide
+  de la grille mis à jour. Publié sur GitHub Pages et sur l'artefact claude.ai.
+- iPhone : toucher « Nouvelle version disponible », puis vérifier Réglages → grille à 1 partout, badge « Valeurs par défaut ».
+- Reste : le malus « doublé » (Noël + Nouvel An) existe toujours ; à garder ou à mettre à 0 selon Raph.

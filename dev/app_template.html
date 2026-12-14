@@ -445,7 +445,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       <div class="set">
         <div style="grid-column:1/-1"><label>Coefficients des 12 vacations de fête <span id="gState"></span></label>
           <table class="hm" id="gridT" style="max-width:520px;min-width:0"></table>
-          <div class="hint">Plus le coefficient est élevé, plus la vacation pèse dans les rankings et les priorités. Une journée « J » prend le coefficient du matin. <button class="mbtn alt" id="gridReset" style="display:inline-flex;min-height:32px;margin-left:6px">Valeurs par défaut</button></div></div>
+          <div class="hint">Par défaut, toutes à 1 : prorata pur, chaque vacation compte pareil. Plus un coefficient est élevé, plus la vacation pèse. Une journée « J » prend le coefficient du matin. <button class="mbtn alt" id="gridReset" style="display:inline-flex;min-height:32px;margin-left:6px">Valeurs par défaut</button></div></div>
         <div><label>Hors jours de fête · poids d'une nuit <span class="val" id="vN"></span></label><input type="range" id="wN" min="0" max="3" step="0.1"></div>
         <div><label>Hors jours de fête · poids d'un soir <span class="val" id="vS"></span></label><input type="range" id="wS" min="0" max="3" step="0.1"></div>
         <div><label>Hors jours de fête · poids d'un matin <span class="val" id="vM"></span></label><input type="range" id="wM" min="0" max="3" step="0.1"></div>
@@ -505,9 +505,10 @@ const STATUS={2020:'réalisé',2021:'réalisé',2022:'réalisé',2023:'réalisé
 for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
 
 const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fetes_'+k,JSON.stringify(v))}catch(e){}}};
-const GRID_DEF={'12-24':{M:.5,S:1.5,N:2},'12-25':{M:1.5,S:1,N:.8},'12-31':{M:.5,S:1.5,N:2},'01-01':{M:1.5,S:1,N:.8}};
+// 14 déc. 2026 (Raph) : prorata pur → toutes les vacations comptent 1 par défaut
+const GRID_DEF={'12-24':{M:1,S:1,N:1},'12-25':{M:1,S:1,N:1},'12-31':{M:1,S:1,N:1},'01-01':{M:1,S:1,N:1}};
 const S={
-  grp:'ROA', grid:store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))), dbl:store.get('dbl',0.5), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))), dbl:store.get('dbl',0.5), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
