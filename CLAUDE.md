@@ -82,3 +82,6 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - Règle actuelle : **prorata pur** : vacations tenues les 24/25/31/1 (coefficients 1), ramenées à une saison complète si jours neutres,
   moyenne simple sur les saisons de l'agent, indice = moyenne / moyenne de l'équipe. Résultat au 14 déc. (2020–2026) : Belzunce 2,86
   vac./saison, Rattier 2,57, Sanchez B. 2,50, Bernardin 2,00, Motch 1,40, Souriau 1,00, Pagnon 0,71.
+- **Partage de l'appli** (demandé le 14 déc.) : carte « Partager l'appli » en tête de Réglages : QR code SVG statique (lien de la PWA,
+  vérifié au décodage), « Envoyer le lien » (feuille de partage iOS/Android, `navigator.share`, sinon copie), « Copier le lien »,
+  aide « Installer sur l'écran d'accueil » (iPhone Safari / Android Chrome). `shareBind()` appelé par `renderSet`, `APP_URL` existant.
