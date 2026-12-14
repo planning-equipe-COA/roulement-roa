@@ -75,4 +75,6 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - Fait : coefficients par défaut = 1 partout (prorata pur), réinitialisation automatique une fois sur chaque téléphone, texte d'aide
   de la grille mis à jour. Publié sur GitHub Pages et sur l'artefact claude.ai.
 - iPhone : toucher « Nouvelle version disponible », puis vérifier Réglages → grille à 1 partout, badge « Valeurs par défaut ».
-- Reste : le malus « doublé » (Noël + Nouvel An) existe toujours ; à garder ou à mettre à 0 selon Raph.
+- Malus « doublé » : **0 par défaut** (Raph : « pas de malus de 50 % non plus »), remis à 0 une fois sur chaque appareil
+  (`fetes_dblv` = 2) ; le curseur reste dans Réglages. Légende de la Période glissante mise à jour. Publié (GitHub + artefact).
+- Règle actuelle : **prorata pur** (coefficients 1, malus 0), mémoire des années 0,85 inchangée.

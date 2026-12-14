@@ -341,7 +341,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div id="slFm"></div>
       <div class="tblwrap"><table class="hm" id="slT"></table></div>
-      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, avec un malus pour les saisons « doublé » (les deux fêtes travaillées) ; nuits plus lourdes, années récentes plus importantes ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, au prorata (malus « doublé » seulement s'il est réglé) ; années récentes plus importantes ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
       <div class="xwrap" data-r="sl" data-l="Exporter cette période"></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -470,7 +470,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="card" style="margin-top:14px">
       <h2>Méthode</h2>
       <ul class="method">
-        <li><b>Calcul des priorités (identique dans tous les onglets)</b> : pour chaque saison, on additionne les coefficients de toutes les vacations tenues les 24, 25, 31/12 et 1er/01 (matin, soir, nuit, et journée J comptée comme un matin si réglé), selon la grille des 12 coefficients des réglages. Si des jours sont neutralisés (maladie…), le score est ramené à une saison complète. Si l'agent a travaillé à Noël <b>et</b> au Nouvel An la même saison, le malus « doublé » s'ajoute. On fait ensuite la moyenne des saisons, les plus récentes pesant davantage (mémoire des années), et on compare à la moyenne de l'équipe : c'est l'<b>indice</b>. N°1 = indice le plus élevé = repos prioritaire.</li>
+        <li><b>Calcul des priorités (identique dans tous les onglets)</b> : pour chaque saison, on additionne les coefficients de toutes les vacations tenues les 24, 25, 31/12 et 1er/01 (matin, soir, nuit, et journée J comptée comme un matin si réglé), selon la grille des 12 coefficients des réglages. Si des jours sont neutralisés (maladie…), le score est ramené à une saison complète. Si l'agent a travaillé à Noël <b>et</b> au Nouvel An la même saison, le malus « doublé » s'ajoute (0 par défaut). On fait ensuite la moyenne des saisons, les plus récentes pesant davantage (mémoire des années), et on compare à la moyenne de l'équipe : c'est l'<b>indice</b>. N°1 = indice le plus élevé = repos prioritaire.</li>
         <li><b>Veille de Noël</b> = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
         <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
         <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
@@ -516,7 +516,8 @@ const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==nul
 // 14 déc. 2026 (Raph) : prorata pur → toutes les vacations comptent 1 par défaut
 const GRID_DEF={'12-24':{M:1,S:1,N:1},'12-25':{M:1,S:1,N:1},'12-31':{M:1,S:1,N:1},'01-01':{M:1,S:1,N:1}};
 const S={
-  grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))), dbl:store.get('dbl',0.5), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))),
+  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:21, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decay',0.85),
