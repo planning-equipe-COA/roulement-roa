@@ -92,3 +92,7 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
   textes FULL / SHORT / aide / notes alignés. Plus aucun « veille » dans l'appli.
 - **Période glissante : 7 jours par défaut** (14 déc., Raph : « quand on glisse, il faut 7 jours pas 8 ») : `ws:14, we:20` (15 → 21 déc.)
   au lieu de 15 → 22 ; le glissement garde la longueur (7 j). Boutons 7 / 8 / 14 j conservés.
+- **Période glissante : cibler une journée ou un quart** (14 déc., demandé) : bouton « 1 j » (avec 7 / 8 / 14 j) et choix du quart
+  `#slQ` Tous · Matin · Soir · Nuit (`S.slQ`, non mémorisé). `festLoad(r, keys, q)` ne compte que ce quart (J = matin), utilisé par
+  `slBurdenEv` ; `slBurden` (période sans jour de fête) filtré pareil. Bandeau et exports indiquent « quart ciblé ». Priorités inchangé.
+  Vérifié : 24/12 + Soir = même décompte que la colonne « Soir 24/12 » des Pourcentages.

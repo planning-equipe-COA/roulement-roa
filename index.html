@@ -340,7 +340,8 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <div class="slinputs">
           <label>Du <select id="slFrom"></select></label>
           <label>Au <select id="slTo"></select></label>
-          <div class="seg" id="slLen"><button data-l="7">7 j</button><button data-l="8">8 j</button><button data-l="14">14 j</button></div>
+          <div class="seg" id="slQ" aria-label="Quart ciblé"><button data-q="">Tous</button><button data-q="M">Matin</button><button data-q="S">Soir</button><button data-q="N">Nuit</button></div>
+          <div class="seg" id="slLen"><button data-l="1">1 j</button><button data-l="7">7 j</button><button data-l="8">8 j</button><button data-l="14">14 j</button></div>
         </div>
       </div>
       <div id="slFm"></div>
@@ -537,7 +538,7 @@ const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==nul
 const GRID_DEF={'12-24':{M:1,S:1,N:1},'12-25':{M:1,S:1,N:1},'12-31':{M:1,S:1,N:1},'01-01':{M:1,S:1,N:1}};
 const S={
   grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))),
-  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slQ:'', slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decayv',0)>=2?store.get('decay',1):(store.set('decayv',2),store.set('decay',1),1),
@@ -640,9 +641,11 @@ function members(grp, yrs){
    - prorata : jours neutres (maladie…) retirés, le score est ramené à une saison complète (score × jours prévus / jours connus) ;
    - malus « doublé » : +S.dbl sur la saison si au moins une vacation à Noël ET au Nouvel An. */
 const isWork=c=>c==='M'||c==='S'||c==='N'||(c==='J'&&S.countJ);
-function festLoad(r, keys){
+/* q (facultatif) = quart ciblé 'M' | 'S' | 'N' (Période glissante) : seules ces vacations comptent (J = matin) */
+const QK={M:'M',J:'M',S:'S',N:'N'}, QL={M:'matin',S:'soir',N:'nuit'};
+function festLoad(r, keys, q){
   const ks=keys||['12-24','12-25','12-31','01-01'];
-  const part=ds=>{let sc=0,k=0,w=0;ds.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(isWork(c)){sc+=wq(d,c);w++}});return {sc,k,w,n:ds.length}};
+  const part=ds=>{let sc=0,k=0,w=0;ds.forEach(d=>{const c=r.c[d];if(!hasC(c))return;k++;if(isWork(c)&&(!q||QK[c]===q)){sc+=wq(d,c);w++}});return {sc,k,w,n:ds.length}};
   const N=part(ks.filter(d=>d==='12-24'||d==='12-25')), A=part(ks.filter(d=>d==='12-31'||d==='01-01'));
   const full=p=>p.k?p.sc*p.n/p.k:0;
   const k=N.k+A.k, n=N.n+A.n, dbl=!!(N.w&&A.w);
@@ -821,7 +824,7 @@ function slBurdenEv(n,yrs,keys,ev){
   // même méthode que l'onglet Priorités (festLoad), restreinte aux jours de fête de la période
   const ref=Math.max(...yrs); let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return;
-    const L=festLoad(r,keys);
+    const L=festLoad(r,keys,S.slQ);
     const k=ev==='noel'?L.N.k:ev==='na'?L.A.k:L.k, v=ev==='noel'?L.noel:ev==='na'?L.na:L.tot;
     if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*v});
   return ws?bs/ws:null;
@@ -833,7 +836,7 @@ function slBurden(n,yrs,keys){
   const fk=slFeteKeys(keys); if(fk.length) keys=fk;   // la période touche un jour de fête : seuls ces jours comptent
   const ref=Math.max(...yrs), W={M:S.w.M,S:S.w.S,N:S.w.N,J:S.w.M}; let ws=0,bs=0;
   yrs.forEach(y=>{const r=yd(y)[n]; if(!r||r.g!=='ROA') return; let sc=0,k=0;
-    keys.forEach(d=>{const c=r.c[d]; if(!hasC(c))return; k++; if(W[c]) sc+=W[c]});
+    keys.forEach(d=>{const c=r.c[d]; if(!hasC(c))return; k++; if(W[c]&&(!S.slQ||QK[c]===S.slQ)) sc+=W[c]});
     if(!k) return; const wt=Math.pow(S.decay,ref-y); ws+=wt; bs+=wt*sc/k});
   return ws?bs/ws:null;
 }
@@ -855,6 +858,7 @@ function renderSlide(){
   const f=document.getElementById('slFrom'), t=document.getElementById('slTo'); f.innerHTML=opt(S.ws); t.innerHTML=opt(S.we);
   f.onchange=()=>{S.ws=+f.value;if(S.we<S.ws)S.we=S.ws;renderSlide()}; t.onchange=()=>{S.we=+t.value;if(S.ws>S.we)S.ws=S.we;renderSlide()};
   document.querySelectorAll('#slLen button').forEach(b=>{b.classList.toggle('on',+b.dataset.l===len);b.onclick=()=>{S.we=Math.min(N-1,S.ws+ +b.dataset.l-1);S.ws=S.we-+b.dataset.l+1;renderSlide()}});
+  document.querySelectorAll('#slQ button').forEach(b=>{b.classList.toggle('on',b.dataset.q===S.slQ);b.onclick=()=>{S.slQ=b.dataset.q;renderSlide()}});
   const shift=d=>{const l=S.we-S.ws;S.ws=Math.max(0,Math.min(N-1-l,S.ws+d));S.we=S.ws+l;renderSlide()};
   document.getElementById('slPrev').onclick=()=>shift(-1); document.getElementById('slNext').onclick=()=>shift(1);
   const box=document.querySelector('#slCard .slrow'); let x0=null,y0=null;
@@ -889,7 +893,7 @@ function renderSlide(){
   h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Équipe</td>${cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a[c.d||'days']});return `<td style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${de?pct(nu/de):'—'}</td>`}).join('')}<td class="sep"></td><td class="sep"></td><td></td><td></td></tr></tfoot>`;
   S.slLast={label:document.getElementById('slLabel').textContent,sub:document.getElementById('slSub').textContent,one,yrs,keys,
     days:CAL.slice(S.ws,S.we+1).map(c=>({k:c.k,lab:one?dly(c,S.slYear):dl(c)})),
-    scope:one?`Saison ${S.slYear}${STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''}`:`Moyenne ${all[0]}–${all[all.length-1]} (${all.length} saisons)`,
+    scope:(one?`Saison ${S.slYear}${STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''}`:`Moyenne ${all[0]}–${all[all.length-1]} (${all.length} saisons)`)+(S.slQ?` · quart ciblé : ${QL[S.slQ]}`:''),
     cols:cols.map(c=>({k:c.k,l:c.l})),
     team:cols.map(c=>{let nu=0,de=0;rows.forEach(r=>{nu+=r.a[c.k];de+=r.a[c.d||'days']});return de?nu/de:null}),nRank:L,
     rows:rows.map(r=>({n:r.n,rank:r.rank,rankN:r.rankN,rankA:r.rankA,dbl:r.dbl,seasons:r.a.seasons,days:r.a.days,
@@ -897,7 +901,7 @@ function renderSlide(){
       cal:CAL.slice(S.ws,S.we+1).map(d=>{if(one){const rr=yd(S.slYear)[r.n];const cc=rr&&rr.g==='ROA'?rr.c[d.k]:null;return has(cc)?cc:'—'}
         let w=0,k=0;yrs.forEach(y=>{const rr=yd(y)[r.n];if(!rr||rr.g!=='ROA')return;const cc=rr.c[d.k];if(!has(cc))return;k++;if(SHIFT.includes(cc))w++});return k?Math.round(w/k*100)+'%':'—'})}))};
   {const fk=slFeteKeys(keys);const nm={'12-24':'24/12','12-25':'25/12','12-31':'31/12','01-01':'1er/01'};
-   document.getElementById('slFm').innerHTML=`<div class="fmode"><span class="pill ${fk.length?'p-mid':''}" style="font-size:12.5px">${fk.length?`Rankings calculés uniquement sur les quarts tenus le${fk.length>1?'s':''} ${fk.map(k=>nm[k]).join(', ')} (matin, soir, nuit, journée), pondérés par vacation (réglables) · cumulé : +${Math.round(S.dbl*100)} % les saisons avec Noël et Nouvel An travaillés`:'Pas de jour de fête dans la période : ranking sur tous les jours'}</span></div>`}
+   document.getElementById('slFm').innerHTML=`<div class="fmode"><span class="pill ${fk.length?'p-mid':''}" style="font-size:12.5px">${fk.length?`Rankings calculés uniquement sur les quarts tenus le${fk.length>1?'s':''} ${fk.map(k=>nm[k]).join(', ')} ${S.slQ?`<b>· quart ciblé : ${QL[S.slQ]}</b> (journée J = matin)`:'(matin, soir, nuit, journée)'}${S.dbl?` · cumulé : +${Math.round(S.dbl*100)} % les saisons avec Noël et Nouvel An travaillés`:''}`:`Pas de jour de fête dans la période : ranking sur tous les jours${S.slQ?' · quart ciblé : '+QL[S.slQ]:''}`}</span></div>`}
   const T=document.getElementById('slT'); T.innerHTML=h;
   T.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{S.slSort=th.dataset.k;renderSlide()});
   T.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
