@@ -88,3 +88,5 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - **Correctif mise à jour (14 déc.)** : Raph voyait le bandeau « Nouvelle version » mais gardait l'ancienne page. Cause : le service
   worker remplissait son cache via le cache HTTP du navigateur (GitHub Pages : `max-age=600`) → ancienne `index.html` sous le nouveau
   nom de cache. Corrigé dans `dev/pwa/sw.js.tpl` : installation avec `cache:'reload'`, relecture en arrière-plan avec `cache:'no-cache'`.
+- **Libellé « Veille » renommé** (14 déc., Raph : « pas clair ») : colonne « Soir 24/12 » (créneau `v24` = S le 24/12, réveillon),
+  textes FULL / SHORT / aide / notes alignés. Plus aucun « veille » dans l'appli.

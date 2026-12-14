@@ -483,7 +483,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       <h2>Méthode</h2>
       <ul class="method">
         <li><b>Calcul des priorités (identique dans tous les onglets)</b> : pour chaque saison, on additionne les coefficients de toutes les vacations tenues les 24, 25, 31/12 et 1er/01 (matin, soir, nuit, et journée J comptée comme un matin si réglé), selon la grille des 12 coefficients des réglages. Si des jours sont neutralisés (maladie…), le score est ramené à une saison complète. Si l'agent a travaillé à Noël <b>et</b> au Nouvel An la même saison, le malus « doublé » s'ajoute (0 par défaut). On fait ensuite la moyenne des saisons (toutes au même poids par défaut ; mémoire des années réglable), et on compare à la moyenne de l'équipe : c'est l'<b>indice</b>. N°1 = indice le plus élevé = repos prioritaire.</li>
-        <li><b>Veille de Noël</b> = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
+        <li><b>Soir du 24/12</b> (réveillon) = code S le 24/12 · <b>Nuit de Noël</b> = N le 24/12 (nuit du 24 au 25) · <b>Matin / Soir de Noël</b> = M / S le 25/12.</li>
         <li><b>Soir du Nouvel An</b> = S le 31/12 · <b>Nuit du Nouvel An</b> = N le 31/12 · <b>Matin / Soir du Jour de l'An</b> = M / S le 01/01.</li>
         <li>Feuilles retenues : la version la plus aboutie de chaque fichier (« en cours » ou finale). 2020-2025 = <b>réalisé</b>, 2026 = <b>planifié</b>, 2027 = <b>théorique</b>.</li>
         <li>Le Jour de l'An 2024 vient du fichier de janvier 2024 (feuille « validé »), le fichier de décembre 2023 s'arrêtant au 31/12.</li>
@@ -510,7 +510,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 const DATA = __DATA__;
 const DATES=['12-24','12-25','12-31','01-01'];
 const SLOTS=[
- {id:'v24',ev:'noel',evL:'Noël',label:'Veille',when:'24/12 · soir',d:'12-24',codes:['S'],kind:'S'},
+ {id:'v24',ev:'noel',evL:'Noël',label:'Soir',when:'24/12 · soir',d:'12-24',codes:['S'],kind:'S'},
  {id:'n24',ev:'noel',evL:'Noël',label:'Nuit',when:'24→25 · nuit',d:'12-24',codes:['N'],kind:'N'},
  {id:'m25',ev:'noel',evL:'Noël',label:'Matin',when:'25/12 · matin',d:'12-25',codes:['M'],kind:'M',j:true},
  {id:'s25',ev:'noel',evL:'Noël',label:'Soir',when:'25/12 · soir',d:'12-25',codes:['S'],kind:'S'},
@@ -519,7 +519,7 @@ const SLOTS=[
  {id:'m01',ev:'na',evL:"Jour de l'An",label:'Matin',when:'01/01 · matin',d:'01-01',codes:['M'],kind:'M',j:true},
  {id:'s01',ev:'na',evL:"Jour de l'An",label:'Soir',when:'01/01 · soir',d:'01-01',codes:['S'],kind:'S'},
 ];
-const FULL={v24:'Veille de Noël',n24:'Nuit de Noël',m25:'Matin de Noël',s25:'Soir de Noël',s31:'Soir du Nouvel An',n31:'Nuit du Nouvel An',m01:"Matin du Jour de l'An",s01:"Soir du Jour de l'An"};
+const FULL={v24:'Soir du 24/12 (réveillon de Noël)',n24:'Nuit de Noël',m25:'Matin de Noël',s25:'Soir de Noël',s31:'Soir du Nouvel An',n31:'Nuit du Nouvel An',m01:"Matin du Jour de l'An",s01:"Soir du Jour de l'An"};
 const YEARS=[2020,2021,2022,2023,2024,2025,2026,2027];
 const STATUS={2020:'réalisé',2021:'réalisé',2022:'réalisé',2023:'réalisé',2024:'réalisé',2025:'réalisé',2026:'planifié',2027:'théorique'};
 for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
@@ -838,7 +838,7 @@ function renderSlide(){
   ys.innerHTML=`<option value="all" ${!one?'selected':''}>Toutes (${all[0]}–${all[all.length-1]}, moyenne)</option>`+YEARS.map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y}${STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''}</option>`).join('')+[...Array(S.horizon-2027)].map((_,i)=>2028+i).map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y} (projection trame)</option>`).join('');
   ys.onchange=()=>{S.slYear=ys.value==='all'?'all':+ys.value;renderSlide()};
   document.getElementById('slLabel').textContent=one?`${dly(CAL[S.ws],S.slYear)} → ${dly(CAL[S.we],S.slYear)}`:`${dl(CAL[S.ws])} → ${dl(CAL[S.we])}`;
-  const fin=CAL.slice(S.ws,S.we+1).filter(c=>FETES.includes(c.k)).map(c=>({'12-24':'veille de Noël','12-25':'Noël','12-31':'31/12','01-01':"Jour de l'An"}[c.k]));
+  const fin=CAL.slice(S.ws,S.we+1).filter(c=>FETES.includes(c.k)).map(c=>({'12-24':'24/12','12-25':'Noël','12-31':'31/12','01-01':"Jour de l'An"}[c.k]));
   document.getElementById('slSub').textContent=`${len} jour${len>1?'s':''}${fin.length?' · inclut '+fin.join(', '):''} · ${one?'saison '+S.slYear+(STATUS[S.slYear]!=='réalisé'?' ('+STATUS[S.slYear]+')':''):'moyenne de '+all.length+' saisons'}`;
   const rg=document.getElementById('slRange'); rg.max=N-len; rg.value=S.ws;
   rg.oninput=()=>{const l=S.we-S.ws;S.ws=+rg.value;S.we=S.ws+l;renderSlide()};
@@ -954,7 +954,7 @@ function renderPrint(){
   h+=`<h2>Semaines de Noël et du Nouvel An · moyenne par saison</h2><div class="tw"><table><thead><tr><th>ROA</th><th class="n">Noël · jours en poste</th><th class="n">Noël · nuits</th><th class="n">Noël · sans poste</th><th class="n">N. An · jours en poste</th><th class="n">N. An · nuits</th><th class="n">N. An · sans poste</th><th class="n">Ranking</th></tr></thead><tbody>`;
   const WR=weekRanking(yrs,ms);
   [...ms].sort((a,b)=>WR[a].rank-WR[b].rank).forEach(n=>{const w=wstats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+WEEKS.map(wk=>{const a=w[wk.id];return a.n?`<td class="n">${fmt(a.work/a.n,1)} / 7</td><td class="n">${fmt(a.N/a.n,1)}</td><td class="n">${a.full}/${a.n}</td>`:'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}).join('')+`<td class="n"><span class="rk ${rc(WR[n].rank,ms.length)}">${WR[n].rank}</span></td></tr>`});
-  h+=`</tbody></table></div><div class="note">Créneaux : veille = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
+  h+=`</tbody></table></div><div class="note">Créneaux : soir du 24 = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
   document.getElementById('prtSheet').innerHTML=h;
 }
 /* ---------- exports (tous onglets) ---------- */
@@ -1394,7 +1394,7 @@ function virtualYear(ms,pick){ // planning 2027 fictif construit à partir de la
   SLOTS.forEach(s=>{const n=pick[s.id]; if(n) v[n].c[s.d]=s.codes[0]});
   return v;
 }
-const SHORT={v24:'Veille Noël',n24:'Nuit Noël',m25:'Matin Noël',s25:'Soir Noël',s31:'Soir 31/12',n31:'Nuit 31/12',m01:'Matin 1er',s01:'Soir 1er'};
+const SHORT={v24:'Soir 24/12',n24:'Nuit Noël',m25:'Matin Noël',s25:'Soir Noël',s31:'Soir 31/12',n31:'Nuit 31/12',m01:'Matin 1er',s01:'Soir 1er'};
 function project(endY){
   const past=selYears().filter(y=>y<2027);
   const ms=Object.keys(DATA.years['2027']).filter(n=>DATA.years['2027'][n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
