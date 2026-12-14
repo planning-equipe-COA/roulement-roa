@@ -85,3 +85,6 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - **Partage de l'appli** (demandé le 14 déc.) : carte « Partager l'appli » en tête de Réglages : QR code SVG statique (lien de la PWA,
   vérifié au décodage), « Envoyer le lien » (feuille de partage iOS/Android, `navigator.share`, sinon copie), « Copier le lien »,
   aide « Installer sur l'écran d'accueil » (iPhone Safari / Android Chrome). `shareBind()` appelé par `renderSet`, `APP_URL` existant.
+- **Correctif mise à jour (14 déc.)** : Raph voyait le bandeau « Nouvelle version » mais gardait l'ancienne page. Cause : le service
+  worker remplissait son cache via le cache HTTP du navigateur (GitHub Pages : `max-age=600`) → ancienne `index.html` sous le nouveau
+  nom de cache. Corrigé dans `dev/pwa/sw.js.tpl` : installation avec `cache:'reload'`, relecture en arrière-plan avec `cache:'no-cache'`.
