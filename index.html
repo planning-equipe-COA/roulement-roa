@@ -308,7 +308,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <section id="t-wk" class="hidden">
     <div class="card">
       <h2>Semaines de Noël et du Nouvel An</h2>
-      <div class="hint">Semaine = du lundi au dimanche qui contient le 25/12, puis celle qui contient le 1er janvier. Moyennes <b>par saison passée au ROA</b> (prorata). En poste = M, S, N ou J ; repos = R, RF, ATT, retour de nuit ; congés = CA, FE, maladie… Le <b>ranking</b> classe la charge sur les deux semaines (nuits plus lourdes, années récentes plus importantes, mêmes réglages que les priorités) : 1 = le plus chargé, à épargner en premier. Touchez un nom pour son historique.</div>
+      <div class="hint">Semaine = du lundi au dimanche qui contient le 25/12, puis celle qui contient le 1er janvier. Moyennes <b>par saison passée au ROA</b> (prorata). En poste = M, S, N ou J ; repos = R, RF, ATT, retour de nuit ; congés = CA, FE, maladie… Le <b>ranking</b> classe la charge sur les deux semaines (nuits plus lourdes, années récentes plus importantes, mêmes réglages que les priorités) : 1 = le plus chargé, pose ses congés en premier. Touchez un nom pour son historique.</div>
       <div id="wkFm"></div>
       <div class="tblwrap"><table class="hm" id="wkT"></table></div>
       <div class="legend"><span>« 3,4 » = 3,4 jours en moyenne sur 7 · « Semaine sans poste » = semaine entière sans aucun quart (repos ou congés), « 2/7 » = 2 saisons sur 7</span></div>
@@ -349,7 +349,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       </div>
       <div id="slFm"></div>
       <div class="tblwrap"><table class="hm" id="slT"></table></div>
-      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, au prorata, moyenne simple des saisons (malus et mémoire seulement s'ils sont réglés) ; 1 = à épargner en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
+      <div class="legend"><span>Pourcentages = part des jours de la période · Rankings = quarts tenus les jours de fête compris dans la période : Noël (24/25), Nouvel An (31/1er) et cumulé, au prorata, moyenne simple des saisons (malus et mémoire seulement s'ils sont réglés) ; 1 = pose ses congés en premier · Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste · touchez un titre de colonne pour trier · glissez aussi le bandeau des dates vers la gauche ou la droite</span></div>
       <div class="xwrap" data-r="sl" data-l="Exporter cette période"></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -434,10 +434,10 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <section id="t-rot" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
-        <h2>Ordre de priorité de repos, année par année</h2>
+        <h2>Ordre de priorité pour poser ses congés, année par année</h2>
         <label style="font-size:13px;color:var(--tx2);display:flex;gap:8px;align-items:center">Jusqu'en <select id="horSel"></select></label>
       </div>
-      <div class="hint">Chaque case = le rang de priorité de repos du ROA cette année-là (1 = le plus chargé, à épargner en premier ; 7 = premier à solliciter), et dessous les créneaux qu'il aurait (selon la trame) ou que l'appli lui confierait (selon la suggestion). Avec 8 créneaux pour 7 ROA, presque tout le monde a un créneau chaque année : être « à épargner » veut surtout dire recevoir les quarts les plus légers (matin ou soir plutôt que nuit) et ne jamais doubler. Touchez une année pour son détail.</div>
+      <div class="hint">Chaque case = le rang de priorité de repos du ROA cette année-là (1 = le plus chargé, pose ses congés en premier ; 7 = choisit en dernier), et dessous les créneaux qu'il aurait (selon la trame) ou que l'appli lui confierait (selon la suggestion). Avec 8 créneaux pour 7 ROA, presque tout le monde a un créneau chaque année : être prioritaire veut surtout dire recevoir les quarts les plus légers (matin ou soir plutôt que nuit) et ne jamais doubler. Touchez une année pour son détail.</div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px">
         <span style="font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;font-weight:600">Années futures</span>
         <div class="seg" id="futSeg"><button data-f="trame">Selon la trame 2027</button><button data-f="sugg">Selon la suggestion équitable</button></div>
@@ -448,7 +448,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <div class="seg" id="baseSeg"><button data-b="theo">Planning théorique</button><button data-b="sugg">Suggestion de l'appli</button></div>
       </div>
       <div class="tblwrap"><table class="hm proj" id="proj"></table></div>
-      <div class="legend"><span class="pill p-bad">1–2 à épargner</span><span class="pill p-mid">3–5 équilibré</span><span class="pill p-good">6–7 à solliciter</span><span>· case cerclée de rouge = 3 créneaux ou plus la même année · projection, équipe supposée stable (7 ROA de 2027)</span></div>
+      <div class="legend"><span class="pill p-bad">1–2 posent en premier</span><span class="pill p-mid">3–5 milieu</span><span class="pill p-good">6–7 choisissent en dernier</span><span>· case cerclée de rouge = 3 créneaux ou plus la même année · projection, équipe supposée stable (7 ROA de 2027)</span></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Souhaits des ROA</h2>
@@ -461,11 +461,11 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <select id="tgtSel"></select>
       </div>
       <div class="hint" id="rotHint" style="margin-top:6px"></div>
-      <h3 class="h3">Ordre de priorité de repos</h3>
+      <h3 class="h3">Ordre de priorité pour poser ses congés</h3>
       <div class="prio" id="rotRank"></div>
       <h3 class="h3">Créneau par créneau</h3>
       <div class="hint">Un agent <b>suggéré</b> par créneau : l'appli teste toutes les répartitions possibles et garde la plus équitable (jamais deux créneaux du même événement pour un agent ; s'il faut doubler, c'est le moins chargé qui double). Puis 2 alternatives.</div>
-      <div class="legend" id="audLegend" style="margin-top:8px"><span>Planning théorique 2027 comparé à l'ordre :</span><span class="pill p-good">bon tiers</span><span class="pill p-mid">milieu</span><span class="pill p-bad">devrait être épargné</span></div>
+      <div class="legend" id="audLegend" style="margin-top:8px"><span>Planning théorique 2027 comparé à l'ordre :</span><span class="pill p-good">bon tiers</span><span class="pill p-mid">milieu</span><span class="pill p-bad">prioritaire pour ses congés</span></div>
       <div class="slots" id="slots"></div>
       <div class="xwrap" data-r="rot" data-l="Exporter les priorités"></div>
     </div>
@@ -722,8 +722,8 @@ function renderStats(){
   const lightest=[...rows].filter(r=>r.st.seasons>=3).sort((a,b)=>a.st.totalK/a.st.seasons-b.st.totalK/b.st.seasons)[0];
   document.getElementById('kpis').innerHTML=`
    <div class="kpi"><div class="k">Équipe ${S.grp}</div><div class="v">${ms.length} agents</div><div class="d">${yrs.length} saison${yrs.length>1?'s':''} · ${yrs[0]}–${yrs[yrs.length-1]}</div></div>
-   <div class="kpi"><div class="k">Plus sollicité</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' vacations de fête sur '+hardest.st.seasons+' saisons':''}</div></div>
-   <div class="kpi"><div class="k">Moins sollicité (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' vacations sur '+lightest.st.seasons+' saisons':''}</div></div>`;
+   <div class="kpi"><div class="k">A le plus travaillé les fêtes</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' vacations de fête sur '+hardest.st.seasons+' saisons':''}</div></div>
+   <div class="kpi"><div class="k">A le moins travaillé (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' vacations sur '+lightest.st.seasons+' saisons':''}</div></div>`;
   // table
   let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">Total</th></tr><tr>`;
   SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
@@ -980,9 +980,9 @@ function renderPrint(){
   const slotsOf=(o,n)=>SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>FULL[s.id]).join(' + ')||'Repos';
   const today=new Date(); const td=`${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`;
   let h=`<h1>Fêtes de fin d'année · <span>priorités ROA</span></h1><div class="meta">Édité le ${td} · données ${past[0]}–${yrs[yrs.length-1]} (${yrs.length} saisons) · prorata des saisons de chaque ROA</div>`;
-  h+='<div class="grid2p">'+[[2027,o7],[2028,o8]].map(([Y,o])=>`<div><h2>Ordre de priorité de repos · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th><th>Créneau suggéré</th></tr></thead><tbody>`+
+  h+='<div class="grid2p">'+[[2027,o7],[2028,o8]].map(([Y,o])=>`<div><h2>Ordre de priorité pour poser ses congés · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th><th>Créneau suggéré</th></tr></thead><tbody>`+
     o.rows.map((r,i)=>`<tr><td class="n"><span class="rk ${rc(i+1,o.rows.length)}">${i+1}</span></td><td><b>${esc(r.n)}</b></td><td>${slotsOf(o,r.n)}</td></tr>`).join('')+`</tbody></table></div>`).join('')+'</div>';
-  h+=`<div class="note">1 = le plus chargé historiquement, à épargner en premier · ${P.ms.length} = le premier à solliciter. 2028 suppose décembre 2027 ${S.base==='theo'?'tel que prévu au planning théorique':'selon la suggestion'}.</div>`;
+  h+=`<div class="note">1 = le plus chargé historiquement, prioritaire pour poser ses congés · ${P.ms.length} = choisit en dernier. 2028 suppose décembre 2027 ${S.base==='theo'?'tel que prévu au planning théorique':'selon la suggestion'}.</div>`;
   h+=`<h2>Part des saisons en poste sur chaque créneau de fête</h2><div class="tw"><table><thead><tr><th>ROA</th>${SLOTS.map(s=>`<th class="n">${FULL[s.id].replace('du Jour de l\'An',"1er janv.").replace('du Nouvel An','31 déc.').replace('de Noël','Noël')}</th>`).join('')}<th class="n">Saisons</th></tr></thead><tbody>`;
   ms.forEach(n=>{const st=stats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+SLOTS.map(s=>{const p=st.per[s.id];if(!p.n)return '<td class="n">—</td>';const v=p.k/p.n;
     const bg=v>=.5?'#fde2df':v>=.25?'#fff1d6':v>0?'#f1f2f6':'transparent';return `<td class="n"><span class="h" style="background:${bg}">${pct(v)}</span></td>`}).join('')+`<td class="n">${st.seasons}</td></tr>`});
@@ -990,7 +990,7 @@ function renderPrint(){
   h+=`<h2>Semaines de Noël et du Nouvel An · moyenne par saison</h2><div class="tw"><table><thead><tr><th>ROA</th><th class="n">Noël · jours en poste</th><th class="n">Noël · nuits</th><th class="n">Noël · sans poste</th><th class="n">N. An · jours en poste</th><th class="n">N. An · nuits</th><th class="n">N. An · sans poste</th><th class="n">Ranking</th></tr></thead><tbody>`;
   const WR=weekRanking(yrs,ms);
   [...ms].sort((a,b)=>WR[a].rank-WR[b].rank).forEach(n=>{const w=wstats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+WEEKS.map(wk=>{const a=w[wk.id];return a.n?`<td class="n">${fmt(a.work/a.n,1)} / 7</td><td class="n">${fmt(a.N/a.n,1)}</td><td class="n">${a.full}/${a.n}</td>`:'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}).join('')+`<td class="n"><span class="rk ${rc(WR[n].rank,ms.length)}">${WR[n].rank}</span></td></tr>`});
-  h+=`</tbody></table></div><div class="note">Créneaux : soir du 24 = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = à épargner en premier.</div>`;
+  h+=`</tbody></table></div><div class="note">Créneaux : soir du 24 = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = pose ses congés en premier.</div>`;
   document.getElementById('prtSheet').innerHTML=h;
 }
 /* ---------- exports (tous onglets) ---------- */
@@ -1072,8 +1072,8 @@ function reportSlide(){
   return {r:'sl',title:'Priorité ROA · Période glissante',sub:`${L.label} · ${L.days.length} jours · ${L.scope}`,
     file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
     sections:fetesSections(L,n)||[main,cal],
-    note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période, pondérés par vacation (24/12 M ${S.grid['12-24'].M} S ${S.grid['12-24'].S} N ${S.grid['12-24'].N} · 25/12 M ${S.grid['12-25'].M} S ${S.grid['12-25'].S} N ${S.grid['12-25'].N} · 31/12 M ${S.grid['12-31'].M} S ${S.grid['12-31'].S} N ${S.grid['12-31'].N} · 1er/01 M ${S.grid['01-01'].M} S ${S.grid['01-01'].S} N ${S.grid['01-01'].N}) ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé »`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, à épargner en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
-    text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking cumulé (1 = à épargner en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
+    note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période, pondérés par vacation (24/12 M ${S.grid['12-24'].M} S ${S.grid['12-24'].S} N ${S.grid['12-24'].N} · 25/12 M ${S.grid['12-25'].M} S ${S.grid['12-25'].S} N ${S.grid['12-25'].N} · 31/12 M ${S.grid['12-31'].M} S ${S.grid['12-31'].S} N ${S.grid['12-31'].N} · 1er/01 M ${S.grid['01-01'].M} S ${S.grid['01-01'].S} N ${S.grid['01-01'].N}) ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé »`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, pose ses congés en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
+    text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking cumulé (1 = pose ses congés en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
 }
 function reportWeeks(){
   renderWeeks(); const yrs=selYears(), ms=members('ROA',yrs), WR=weekRanking(yrs,ms);
@@ -1095,8 +1095,8 @@ function reportWeeks(){
     fill:(ri,ci,v)=>CODEFILL[v]||null,bold:(ri,ci)=>ci>0&&ci<8&&FETES.includes(days[ci-1].k)}});
   daySecs[0].newPage=true;
   return {r:'wk',title:'Priorité ROA · Semaines de Noël et du Nouvel An',sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · détail : décembre ${Y}`,file:`Semaines_ROA_${yrs[0]}-${yrs[yrs.length-1]}`,
-    sections:[main,...daySecs],note:`Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (${FMODE_TXT()}), 1 = à épargner en premier.`,
-    text:`Semaines de Noël et du Nouvel An · ROA\nSaisons ${yrs[0]}–${yrs[yrs.length-1]}\n\nRanking (1 = à épargner en premier) :\n`+order.map(n=>{const w=wstats(n,yrs);return `${WR[n].rank}. ${n} · Noël ${w.wn.n?fmt(w.wn.work/w.wn.n,1):'—'} j · N. An ${w.wa.n?fmt(w.wa.work/w.wa.n,1):'—'} j`}).join('\n')};
+    sections:[main,...daySecs],note:`Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (${FMODE_TXT()}), 1 = pose ses congés en premier.`,
+    text:`Semaines de Noël et du Nouvel An · ROA\nSaisons ${yrs[0]}–${yrs[yrs.length-1]}\n\nRanking (1 = pose ses congés en premier) :\n`+order.map(n=>{const w=wstats(n,yrs);return `${WR[n].rank}. ${n} · Noël ${w.wn.n?fmt(w.wn.work/w.wn.n,1):'—'} j · N. An ${w.wa.n?fmt(w.wa.work/w.wa.n,1):'—'} j`}).join('\n')};
 }
 function reportCmp(){
   renderCmp(); const yrs=selYears(), A=S.cA, B=S.cB, sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
@@ -1109,7 +1109,7 @@ function reportCmp(){
     rows:YEARS.filter(y=>S.years.has(y)).filter(y=>(yd(y)[A]||{}).g==='ROA'||(yd(y)[B]||{}).g==='ROA').map(y=>[y,...[A,B].flatMap(n=>{const r=yd(y)[n];return DATES.map(d=>r&&r.g==='ROA'&&has(r.c[d])?r.c[d]:'—')})]),
     fill:(ri,ci,v)=>CODEFILL[v]||null};
   return {r:'cmp',title:`Priorité ROA · Comparaison ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
-    sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, à épargner en premier.',
+    sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, prioritaire pour poser ses congés.',
     text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nVacations de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
 }
 function rotAssign(P,T,n){const o=P.out[T];
@@ -1118,14 +1118,14 @@ function rotAssign(P,T,n){const o=P.out[T];
 function reportRot(){
   renderRot(); const P=project(S.horizon), Y=Object.keys(P.out).map(Number), L=P.ms.length;
   const src=S.fut==='trame'?'selon la trame 2027':'selon la suggestion équitable';
-  const tab={h:`Ordre de priorité de repos par année (${src})`,png:true,small:Y.length>7,head:['ROA',...Y.map(String)],
+  const tab={h:`Ordre de priorité pour poser ses congés par année (${src})`,png:true,small:Y.length>7,head:['ROA',...Y.map(String)],
     rows:P.ms.map(n=>[n,...Y.map(y=>{const r=P.out[y].rows.findIndex(x=>x.n===n)+1;const sl=rotAssign(P,y,n).map(s=>SHORT[s.id]);return `${r}\n${sl.length?sl.join('\n'):'repos'}`})]),
     fill:(ri,ci,v)=>ci?rkFill(parseInt(v),L):null};
   const T=S.target, o=P.out[T];
   const det={h:`Détail · décembre ${T}`,head:['Rang','ROA','Créneau(x)','Indice'],
     rows:o.rows.map((r,i)=>[i+1,r.n,rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'Repos',fmt(r.idx)]),fill:(ri,ci)=>ci===0?rkFill(ri+1,L):null};
   return {r:'rot',title:'Priorité ROA · Fêtes de fin d\'année',sub:`Années ${Y[0]}–${Y[Y.length-1]} · ${src} · historique ${selYears()[0]}–2026`,file:`Priorites_ROA_${Y[0]}-${Y[Y.length-1]}_${S.fut}`,
-    sections:[tab,det],note:'Rang : 1 = le plus chargé à l\'entrée de la saison, à épargner en premier. Projection : équipe supposée stable, sans congés ni échanges.',
+    sections:[tab,det],note:'Rang : 1 = le plus chargé à l\'entrée de la saison, prioritaire pour poser ses congés. Projection : équipe supposée stable, sans congés ni échanges.',
     text:`Priorités ROA · décembre ${T} (${src})\n`+o.rows.map((r,i)=>`${i+1}. ${r.n} → ${rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'repos'}`).join('\n')};
 }
 /* Roulement fixe depuis 2027, « par le haut » (16 déc. 2026, décision de Raph) */
@@ -1151,7 +1151,7 @@ function renderRf(){
   es.onchange=()=>{S.rfEnd=+es.value;store.set('rfEnd',S.rfEnd);renderRf()};
   const R=rfCompute(S.rfEnd), Y=Object.keys(R.out).map(Number), N=Math.max(...Y.map(y=>R.out[y].length));
   const cy=new Date().getMonth()>=6?new Date().getFullYear():new Date().getFullYear()-1;
-  document.getElementById('rfHint').innerHTML=`Ordre de départ 2027 = prorata ${R.past[0]}–${R.past[R.past.length-1]} (${R.past.length} saisons). Chaque année, le n°1 passe dernier. <b>1 = priorité de repos.</b>`;
+  document.getElementById('rfHint').innerHTML=`Ordre de départ 2027 = prorata ${R.past[0]}–${R.past[R.past.length-1]} (${R.past.length} saisons). Chaque année, le n°1 passe dernier. <b>1 = pose ses congés en premier.</b>`;
   let h=`<thead><tr><th>Année</th>${Array.from({length:N},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`;
   let far=0;
   Y.forEach(y=>{const o=R.out[y];
@@ -1163,7 +1163,7 @@ function renderRf(){
 }
 function reportRf(){renderRf();const {R,Y,N}=S.rfLast;
   return {r:'rf',title:'Priorité ROA · Roulement fixe depuis 2027',sub:`Par le haut · ${Y[0]}–${Y[Y.length-1]} · ordre de départ = prorata ${R.past[0]}–${R.past[R.past.length-1]}`,file:`Roulement_ROA_${Y[0]}-${Y[Y.length-1]}`,
-    sections:[{h:'Ordre de priorité de repos par année (1 = prioritaire)',head:['Année',...Array.from({length:N},(_,i)=>String(i+1))],
+    sections:[{h:'Ordre de priorité pour poser ses congés par année (1 = pose ses congés en premier)',head:['Année',...Array.from({length:N},(_,i)=>String(i+1))],
       rows:Y.map(y=>[String(y),...R.out[y]]),fill:(ri,ci)=>ci===1?[253,226,223]:null}],
     note:"Règles : ordre 2027 = prorata des saisons passées ; chaque année le n°1 passe en dernière position et les autres montent d'un cran ; un nouvel arrivant entre en dernier, un départ est retiré.",
     text:`Roulement fixe ROA (par le haut)
@@ -1291,7 +1291,7 @@ function exportIcs(r){
       ev.push(['BEGIN:VEVENT',`UID:fetes-roa-${T}-${s.id}-${n.replace(/\W/g,'')}@planning-equipe-coa`,`DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${ymd(yy,m,d)}`,`DTEND;VALUE=DATE:${ymd(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate())}`,
         `SUMMARY:${esc2(`Priorité ROA · ${FULL[s.id]}${who==='all'?' · '+n:''}${T>2027?' (prévision)':''}`)}`,
-        `DESCRIPTION:${esc2(`${n} · ${FULL[s.id]} (${s.when}).\nRang de priorité de repos ${T} : ${rk}/${P.ms.length}.\nSource : ${T===2027&&S.fut==='trame'?'planning théorique 2027':src}. Horaires à vérifier sur le tableau de service.\n${APP_URL}`)}`,
+        `DESCRIPTION:${esc2(`${n} · ${FULL[s.id]} (${s.when}).\nRang de priorité pour les congés ${T} : ${rk}/${P.ms.length}.\nSource : ${T===2027&&S.fut==='trame'?'planning théorique 2027':src}. Horaires à vérifier sur le tableau de service.\n${APP_URL}`)}`,
         'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n'))})})});
   if(!ev.length){xmsg(r,'Aucun créneau de fête à exporter pour ce choix.');return}
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//planning-equipe-coa//Priorite ROA//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Priorité ROA',...ev,'END:VCALENDAR'].join('\r\n');
@@ -1386,7 +1386,7 @@ function renderSwap(){
     h+=`<h3 class="h3">Classement des priorités avant → après</h3><div class="cmpk">`+B.map((r,i)=>{const j=A.findIndex(x=>x.n===r.n);const a=A[j];
       const mv=j===i?'<span class="z">=</span>':j>i?`<span class="u">▲${j-i}</span>`:`<span class="d">▼${i-j}</span>`;
       return `<b>${i+1}.</b><span>${esc(r.n)}</span><span style="color:var(--tx3)">${fmt(a.idx)} → <b style="color:var(--tx)">${fmt(r.idx)}</b></span>${mv}`}).join('')+`</div>
-      <div class="hint" style="margin-top:8px">▲ = monte (plus chargé, davantage à épargner) · ▼ = descend. Calcul sur les saisons sélectionnées${SWAPS.some(w=>!S.years.has(w.y))?' + l\'année de l\'échange':''}.</div>
+      <div class="hint" style="margin-top:8px">▲ = monte (plus chargé, plus prioritaire pour ses congés) · ▼ = descend. Calcul sur les saisons sélectionnées${SWAPS.some(w=>!S.years.has(w.y))?' + l\'année de l\'échange':''}.</div>
       <button class="mbtn alt sm" id="swClr" style="margin-top:8px">Tout effacer</button>`;
   } else h+='<div class="hint" style="margin-top:10px">Aucun échange simulé. Vous pouvez en enchaîner plusieurs.</div>';
   el.innerHTML=h;
@@ -1427,13 +1427,13 @@ function renderEquity_old(){
     <div class="eqh">Projection · en suivant la trame</div>${proj.trame.map(x=>row(x,'var(--tx3)')).join('')}
     <div class="eqh">Projection · avec les suggestions de l'appli</div>${proj.sugg.map(x=>row(x,'var(--good)')).join('')}`;
 }
-function cat(r){ if(r.newbie) return ['b-new','Historique court']; if(r.idx>=1.15) return ['b-bad','À épargner']; if(r.idx<=0.85) return ['b-good','À solliciter']; return ['b-mid','Équilibré'];}
+function cat(r){ if(r.newbie) return ['b-new','Historique court']; if(r.idx>=1.15) return ['b-bad','Prioritaire']; if(r.idx<=0.85) return ['b-good','Choisit après']; return ['b-mid','Milieu'];}
 function reco(r){
   if(r.newbie) return "Peu de recul : à traiter comme la moyenne de l'équipe.";
   const d=r.iN-r.iA;
-  if(r.idx>=1.15) return d>0.25?"Repos prioritaire à Noël ; Nouvel An possible si besoin.":d<-0.25?"Repos prioritaire au Nouvel An ; Noël possible si besoin.":"Repos prioritaire sur les deux événements.";
-  if(r.idx<=0.85) return d>0.25?"À solliciter en priorité, surtout pour le Nouvel An.":d<-0.25?"À solliciter en priorité, surtout pour Noël.":"À solliciter en priorité sur les deux événements.";
-  return d>0.35?"Plutôt chargé à Noël : préférer le Nouvel An.":d<-0.35?"Plutôt chargé au Nouvel An : préférer Noël.":"Dans la moyenne : rotation normale.";
+  if(r.idx>=1.15) return d>0.25?"Prioritaire pour poser ses congés, surtout à Noël.":d<-0.25?"Prioritaire pour poser ses congés, surtout au Nouvel An.":"Prioritaire pour poser ses congés à Noël et au Nouvel An.";
+  if(r.idx<=0.85) return d>0.25?"Choisit ses congés après les autres, surtout pour le Nouvel An.":d<-0.25?"Choisit ses congés après les autres, surtout pour Noël.":"Choisit ses congés après les autres.";
+  return d>0.35?"Plutôt chargé à Noël : préférer le Nouvel An.":d<-0.35?"Plutôt chargé au Nouvel An : préférer Noël.":"Dans la moyenne.";
 }
 function renderPrio(){
   const {rows}=ranking();
@@ -1595,7 +1595,7 @@ function gridPreview(){
   const was=_prevOrder; _prevOrder=order;
   const custom=FETES.some(d=>['M','S','N'].some(k=>S.grid[d][k]!==GRID_DEF[d][k]));
   document.getElementById('gState').innerHTML=custom?'<span class="gstate" style="background:#ffc04d22;color:#ffd890">Coefficients personnalisés</span>':'<span class="gstate" style="background:#3ddc9722;color:#7ff0bd">Valeurs par défaut</span>';
-  document.getElementById('gPrev').innerHTML='Classement des priorités avec ces coefficients (1 = à épargner en premier) :<br>'+
+  document.getElementById('gPrev').innerHTML='Classement des priorités avec ces coefficients (1 = pose ses congés en premier) :<br>'+
     order.map((n,i)=>{const j=was?was.indexOf(n):i;const mv=was&&j!==i?` <span class="chg">${j>i?'▲':'▼'}${Math.abs(j-i)}</span>`:'';return `<b>${i+1}.</b> ${esc(n)}${mv}`}).join(' · ');
 }
 function renderGrid(){

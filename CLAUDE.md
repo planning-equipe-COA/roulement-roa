@@ -111,3 +111,6 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
   `?onglet=rot` → Roulement) ; Priorités renommé « Prorata 2020–2026 · base du roulement » avec lien vers Roulement ; encart Équité
   limité à 2020–2026 (ancienne version `renderEquity_old`) ; méthode (Réglages) : puce « Projection 2028 et au-delà » remplacée par
   « Prorata 2020–2026 » + « Roulement depuis 2027 ». Le prorata ne sert plus qu'à l'ordre de départ 2027.
+- **Vocabulaire** (16 déc., Raph : « on a créé une appli de priorité pour poser ses vacances ») : plus de « à épargner » /
+  « à solliciter ». 1 = **pose ses congés en premier** ; badges Prioritaire / Milieu / Choisit après ; conseils de la carte agent,
+  légendes, exports, PDF, ICS, Roulement alignés ; KPI Pourcentages « A le plus / le moins travaillé les fêtes ».
