@@ -117,3 +117,12 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - **Pourcentages, colonne « Total » clarifiée** (16 déc., Raph : « que tout soit clair d'un coup d'œil ») : en-tête « Nb de fois en
   poste / au repos », cellule = nombre de fois sur les 8 quarts + « en N s. » + moyenne « x/saison » ; texte d'aide réécrit
   (3/7 = 3 saisons sur 7). Rappel : Priorités compte TOUS les quarts des 24/25/31/1 (ex. Belzunce 20), Pourcentages seulement les 8.
+- **Passe de clarté sur tous les onglets** (16 déc., Raph : « que tout soit clair quand on jette un œil ») :
+  années « réalisé / planifié / théorique » en toutes lettres ; « Version 2026 » → « Planning 2026 utilisé » ; Pourcentages :
+  colonne « ROA », titre « Qui a travaillé chaque quart de fête », « J. de l'An » retiré des en-têtes, légende « 7 s. » expliquée,
+  KPI « 20 quarts travaillés les 24, 25, 31 et 1er en 7 saisons » ; « créneau » → « quart » dans les textes ; Priorités et Comparer :
+  « Indice 1,53 » → « 1,53 × la moyenne », « Rang au prorata 2020–2026 », « Quarts de fête travaillés … en N saisons » ;
+  Semaines : poids remis à 1 et « tous les jours au même poids » (`fetes_wv` = 2, `fetes_wv2` = 1, remise unique) + texte réécrit ;
+  Période glissante : « Ranking total » (« + doublé » seulement si malus), années futures « prévision selon la trame, sans congés » ;
+  **Affichage = ordre du Roulement 2027 / 2028** (`rfCompute`, plus de projection au prorata ni de « créneau suggéré »).
+  Testé : 8 onglets sans erreur, exports PDF OK. iPhone : « Nouvelle version disponible », puis parcourir les onglets.

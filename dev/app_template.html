@@ -258,7 +258,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <span class="lbl">Saisons analysées</span>
     <div id="yearChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
     <span style="flex:1"></span>
-    <span class="lbl">Version 2026</span>
+    <span class="lbl">Planning 2026 utilisé</span>
     <select id="v2026">
       <option value="2026">À jour, avec congés (recommandé)</option>
       <option value="2026p">Ancienne version, sans congés</option>
@@ -292,7 +292,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <h2>Saison par saison : qui était en poste, qui était au repos</h2>
         <select id="seasonSel"></select>
       </div>
-      <div class="hint">Pour chaque ROA et chaque créneau. Violet = en poste, vert = au repos, gris = congé ou absence (code du planning).</div>
+      <div class="hint">Pour chaque ROA et chaque quart de fête. Violet = en poste, vert = au repos, gris = congé ou absence (code du planning).</div>
       <div class="tblwrap"><table class="hm" id="season"></table></div>
     </div>
   </section>
@@ -300,7 +300,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <section id="t-wk" class="hidden">
     <div class="card">
       <h2>Semaines de Noël et du Nouvel An</h2>
-      <div class="hint">Semaine = du lundi au dimanche qui contient le 25/12, puis celle qui contient le 1er janvier. Moyennes <b>par saison passée au ROA</b> (prorata). En poste = M, S, N ou J ; repos = R, RF, ATT, retour de nuit ; congés = CA, FE, maladie… Le <b>ranking</b> classe la charge sur les deux semaines (nuits plus lourdes, années récentes plus importantes, mêmes réglages que les priorités) : 1 = le plus chargé, pose ses congés en premier. Touchez un nom pour son historique.</div>
+      <div class="hint">Semaine = du lundi au dimanche qui contient le 25/12, puis celle qui contient le 1er janvier. Moyennes <b>par saison passée au ROA</b> (prorata). En poste = M, S, N ou J ; repos = R, RF, ATT, retour de nuit ; congés = CA, FE, maladie… Le <b>ranking</b> compte les jours en poste sur les deux semaines, chaque jour = 1, au prorata des saisons : 1 = le plus chargé. Touchez un nom pour son historique.</div>
       <div id="wkFm"></div>
       <div class="tblwrap"><table class="hm" id="wkT"></table></div>
       <div class="legend"><span>« 3,4 » = 3,4 jours en moyenne sur 7 · « Semaine sans poste » = semaine entière sans aucun quart (repos ou congés), « 2/7 » = 2 saisons sur 7</span></div>
@@ -356,8 +356,8 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
       <h2>Comparer deux ROA</h2>
       <div class="cmpsel"><select id="cmpA"></select><span>vs</span><select id="cmpB"></select></div>
       <div class="cmphead" id="cmpHead"></div>
-      <h3 class="h3">Créneaux de fête tenus</h3>
-      <div class="hint">Part des saisons où chacun a tenu le créneau (prorata de ses saisons ROA).</div>
+      <h3 class="h3">Quarts de fête tenus</h3>
+      <div class="hint">Part des saisons où chacun a tenu ce quart (au prorata de ses saisons).</div>
       <div class="bfly" id="cmpBf"></div>
       <h3 class="h3">Semaines de Noël et du Nouvel An</h3>
       <div class="bfly" id="cmpWk"></div>
@@ -370,7 +370,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <section id="t-prt" class="hidden">
     <div class="card noprint">
       <h2>Affichage</h2>
-      <div class="hint">Une page claire et sobre, pensée pour être imprimée ou affichée en salle : ordre de priorité, créneaux suggérés et pourcentages. Elle suit les saisons et réglages choisis dans l'appli. Pour l'imprimer, utilisez la version PDF fournie dans la conversation, ou ouvrez l'appli dans un navigateur et lancez l'impression (seule cette page sort).</div>
+      <div class="hint">Une page claire et sobre, pensée pour être imprimée ou affichée en salle : ordre du roulement 2027 et 2028, et pourcentages. Elle suit les saisons et réglages choisis dans l'appli. Pour l'imprimer : menu Partager → Imprimer du navigateur (seule cette page sort).</div>
     </div>
     <div class="sheet-p" id="prtSheet"></div>
   </section>
@@ -379,12 +379,12 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="grid2">
       <div class="card">
         <h2>Prorata 2020–2026 · base du roulement</h2>
-        <div class="hint">Classement des saisons passées au prorata : il fixe l'ordre de départ de 2027. <b>À partir de 2027, l'ordre de priorité est celui de l'onglet <a href="#" id="goRf">Roulement</a></b> (par le haut).</div>
+        <div class="hint">Classement des saisons passées au prorata : il fixe l'ordre de départ de 2027. <b>À partir de 2027, l'ordre de priorité est celui de l'onglet <a href="#" id="goRf" style="color:var(--accent);text-decoration:underline">Roulement</a></b> (par le haut).</div>
         <div class="rank" id="rank"></div>
       </div>
       <div class="card">
         <h2>Lecture rapide</h2>
-        <div class="hint">Indice de charge = charge pondérée de l'agent ÷ moyenne de l'équipe (1,00 = dans la moyenne).</div>
+        <div class="hint">« 1,53 × la moyenne » = ce ROA a travaillé 53 % de quarts de fête de plus que la moyenne de l'équipe (1,00 = dans la moyenne).</div>
         <div id="quick" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
       </div>
     </div>
@@ -517,7 +517,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <li><b>Sanchez B.</b> = Sanchez Bartolomé (ROA), à ne pas confondre avec le Sanchez du bloc COA.</li>
         <li>Seul le premier bloc (ROA) est analysé. Une saison passée par un agent sur une ligne ROA compte (ex. Motch depuis 2021, Fleury sur la ligne de Motch en 2024).</li>
         <li><b>Projection selon la trame</b> : le théorique 2027 suit une trame de 7 lignes hebdomadaires (chaque ROA avance d'une ligne par semaine ; vérifié sur les 196 jours de décembre 2027). Elle est prolongée jour par jour pour 2028 et après, sans congés ni échanges.</li>
-        <li><b>Au repos</b> sur un créneau = au planning mais pas en poste sur ce quart (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
+        <li><b>Au repos</b> sur un quart = au planning mais pas en poste (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
         <li><b>Coefficients par vacation</b> : chaque quart des 24, 25, 31/12 et 1er/01 a son propre poids (grille ci-dessus). Les poids « hors jours de fête » ne servent que pour les autres jours.</li>
         <li><b>Prorata 2020–2026</b> : chaque saison, charge = vacations tenues les 24, 25, 31/12 et 1er/01 (chacune compte 1), moyenne simple sur les saisons de l'agent, comparée à la moyenne de l'équipe. Il sert uniquement à fixer l'ordre de départ de 2027.</li>
         <li><b>Roulement depuis 2027 (par le haut)</b> : chaque année, le n°1 passe dernier et les autres montent d'un cran. Un nouvel arrivant entre en dernier, un départ est retiré. Plus de prorata cumulé à partir de 2027.</li>
@@ -547,17 +547,17 @@ const SLOTS=[
 const FULL={v24:'Soir du 24/12 (réveillon de Noël)',n24:'Nuit de Noël',m25:'Matin de Noël',s25:'Soir de Noël',s31:'Soir du Nouvel An',n31:'Nuit du Nouvel An',m01:"Matin du Jour de l'An",s01:"Soir du Jour de l'An"};
 const YEARS=[2020,2021,2022,2023,2024,2025,2026,2027];
 const STATUS={2020:'réalisé',2021:'réalisé',2022:'réalisé',2023:'réalisé',2024:'réalisé',2025:'réalisé',2026:'planifié',2027:'théorique'};
-for(let y=2028;y<=2040;y++) STATUS[y]='projection trame';
+for(let y=2028;y<=2040;y++) STATUS[y]='prévision selon la trame';
 
 const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fetes_'+k,JSON.stringify(v))}catch(e){}}};
 // 14 déc. 2026 (Raph) : prorata pur → toutes les vacations comptent 1 par défaut
 const GRID_DEF={'12-24':{M:1,S:1,N:1},'12-25':{M:1,S:1,N:1},'12-31':{M:1,S:1,N:1},'01-01':{M:1,S:1,N:1}};
 const S={
   grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))),
-  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slQ:'', rfEnd:store.get('rfEnd',2036), slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('wv2',0)?store.get('fMode','all'):(store.set('wv2',1),store.set('fMode','all'),'all'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slQ:'', rfEnd:store.get('rfEnd',2036), slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
-  w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decayv',0)>=2?store.get('decay',1):(store.set('decayv',2),store.set('decay',1),1),
+  w:store.get('wv',0)>=2?store.get('w',{N:1,S:1,M:1}):(store.set('wv',2),store.set('w',{N:1,S:1,M:1}),{N:1,S:1,M:1}), decay:store.get('decayv',0)>=2?store.get('decay',1):(store.set('decayv',2),store.set('decay',1),1),
   countJ:store.get('countJ',true), pref:store.get('pref',{}), me:store.get('me',''), target:store.get('target',2027)
 };
 const save=()=>{store.set('pref',S.pref);store.set('grid',S.grid);store.set('dbl',S.dbl);store.set('fMode',S.fMode);store.set('fBoost',S.fBoost);store.set('mailDef',S.mailDef);store.set('fut',S.fut);store.set('cA',S.cA);store.set('cB',S.cB);store.set('base',S.base);store.set('target',S.target);store.set('horizon',S.horizon);store.set('years',[...S.years]);store.set('v2026',S.v2026);store.set('w',S.w);store.set('decay',S.decay);store.set('countJ',S.countJ);store.set('me',S.me)};
@@ -702,7 +702,7 @@ function selYears(){return YEARS.filter(y=>S.years.has(y))}
 /* ---------- render ---------- */
 function renderChips(){
   const el=document.getElementById('yearChips');
-  el.innerHTML=YEARS.map(y=>`<button class="chip ${S.years.has(y)?'on':''}" data-y="${y}">${y}<span class="st">${STATUS[y]==='réalisé'?'réal.':STATUS[y]==='planifié'?'planif.':STATUS[y]==='importé'?'import.':'théo.'}</span></button>`).join('');
+  el.innerHTML=YEARS.map(y=>`<button class="chip ${S.years.has(y)?'on':''}" data-y="${y}">${y}<span class="st">${STATUS[y]==='réalisé'?'réalisé':STATUS[y]==='planifié'?'planifié':STATUS[y]==='importé'?'importé':'théorique'}</span></button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y=+b.dataset.y; if(S.years.has(y)){if(S.years.size>1)S.years.delete(y)} else S.years.add(y); save(); render();});
 }
 function renderStats(){
@@ -714,11 +714,11 @@ function renderStats(){
   const lightest=[...rows].filter(r=>r.st.seasons>=3).sort((a,b)=>a.st.totalK/a.st.seasons-b.st.totalK/b.st.seasons)[0];
   document.getElementById('kpis').innerHTML=`
    <div class="kpi"><div class="k">Équipe ${S.grp}</div><div class="v">${ms.length} agents</div><div class="d">${yrs.length} saison${yrs.length>1?'s':''} · ${yrs[0]}–${yrs[yrs.length-1]}</div></div>
-   <div class="kpi"><div class="k">A le plus travaillé les fêtes</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' vacations de fête sur '+hardest.st.seasons+' saisons':''}</div></div>
-   <div class="kpi"><div class="k">A le moins travaillé (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' vacations sur '+lightest.st.seasons+' saisons':''}</div></div>`;
+   <div class="kpi"><div class="k">A le plus travaillé les fêtes</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' quarts travaillés les 24, 25, 31 et 1er en '+hardest.st.seasons+' saisons':''}</div></div>
+   <div class="kpi"><div class="k">A le moins travaillé (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' quarts en '+lightest.st.seasons+' saisons':''}</div></div>`;
   // table
-  let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">${S.mode==='rest'?'Nb de fois<br>au repos':'Nb de fois<br>en poste'}</th></tr><tr>`;
-  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
+  let h=`<thead><tr><th class="nm" rowspan="2">ROA</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">${S.mode==='rest'?'Nb de fois<br>au repos':'Nb de fois<br>en poste'}</th></tr><tr>`;
+  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
   h+=`</tr></thead><tbody>`;
   rows.forEach(({n,st})=>{
     h+=`<tr class="${n===S.me?'me':''}"><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${st.seasons} s.</span></td>`;
@@ -734,10 +734,10 @@ function renderStats(){
   h+=`<td class="sep"></td></tr></tfoot>`;
   const R=S.mode==='rest';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
-  document.getElementById('hmTitle').textContent=R?'Part des saisons au repos, par créneau':'Part des saisons en poste, par créneau';
+  document.getElementById('hmTitle').textContent=R?'Qui était au repos sur chaque quart de fête':'Qui a travaillé chaque quart de fête';
   document.getElementById('hmHint').textContent=R?"Pourcentage des années où le ROA n'était pas en poste sur ce quart (repos, congé ou absence). Une nuit qui démarre le soir même ne compte pas comme un soir de repos. « cg » = dont congés/absences. « Nb de fois » = total des quarts au repos sur toutes ses saisons. Touchez un nom pour son historique.":"Chaque case : part des saisons où le ROA a tenu ce quart (ex. 3/7 = 3 saisons sur 7). « Nb de fois » = total des 8 quarts sur toutes ses saisons. Touchez un nom pour son historique.";
   document.getElementById('hmGrad').style.background=R?'linear-gradient(90deg,#20263b,#1f7860,#3ddc97)':'';
-  document.getElementById('hmLeg').textContent=R?'« 5/7 · 1 cg » = au repos 5 saisons sur 7, dont 1 en congé':'« 2/6 » = 2 fois sur 6 saisons connues · — = donnée absente du fichier';
+  document.getElementById('hmLeg').textContent=R?'« 5/7 · 1 cg » = au repos 5 saisons sur 7, dont 1 en congé':'« 2/6 » = 2 fois sur 6 saisons connues · « 7 s. » à côté d’un nom = 7 saisons au planning ROA · — = donnée absente du fichier';
   const t=document.getElementById('hm'); t.innerHTML=h;
   renderSeason();
   t.querySelectorAll('td.nm[data-n]').forEach(td=>td.onclick=()=>openAgent(td.dataset.n));
@@ -862,7 +862,7 @@ function renderSlide(){
   const all=selYears(); if(S.slYear!=='all'&&!(YEARS.includes(S.slYear)||(S.slYear>=2028&&S.slYear<=S.horizon))) S.slYear='all';
   const one=S.slYear!=='all', yrs=one?[S.slYear]:all, ms=members('ROA',yrs);
   const ys=document.getElementById('slYear');
-  ys.innerHTML=`<option value="all" ${!one?'selected':''}>Toutes (${all[0]}–${all[all.length-1]}, moyenne)</option>`+YEARS.map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y}${STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''}</option>`).join('')+[...Array(S.horizon-2027)].map((_,i)=>2028+i).map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y} (projection trame)</option>`).join('');
+  ys.innerHTML=`<option value="all" ${!one?'selected':''}>Toutes (${all[0]}–${all[all.length-1]}, moyenne)</option>`+YEARS.map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y}${STATUS[y]!=='réalisé'?' ('+STATUS[y]+')':''}</option>`).join('')+[...Array(S.horizon-2027)].map((_,i)=>2028+i).map(y=>`<option value="${y}" ${y===S.slYear?'selected':''}>Décembre ${y} (prévision selon la trame, sans congés)</option>`).join('');
   ys.onchange=()=>{S.slYear=ys.value==='all'?'all':+ys.value;renderSlide()};
   document.getElementById('slLabel').textContent=one?`${dly(CAL[S.ws],S.slYear)} → ${dly(CAL[S.we],S.slYear)}`:`${dl(CAL[S.ws])} → ${dl(CAL[S.we])}`;
   const fin=CAL.slice(S.ws,S.we+1).filter(c=>FETES.includes(c.k)).map(c=>({'12-24':'24/12','12-25':'Noël','12-31':'31/12','01-01':"Jour de l'An"}[c.k]));
@@ -899,7 +899,7 @@ function renderSlide(){
   rows.sort((x,y)=>(x.a.days?sc.f(y.a)*(y.a.days?1:0):0)-(x.a.days?sc.f(x.a):0)||x.n.localeCompare(y.n,'fr'));
   const sv=r=>{const v=r.a.days?sc.f(r.a):null;return v==null?-1:v};
   if(RK.includes(S.slSort)) rows.sort((x,y)=>(x[S.slSort]||99)-(y[S.slSort]||99)); else rows.sort((x,y)=>sv(y)-sv(x));
-  let h=`<thead><tr><th class="nm">ROA</th>${cols.map(c=>`<th data-k="${c.k}" class="${c.k===S.slSort?'sorted':''}">${c.l}${c.k===S.slSort?' ↓':''}</th>`).join('')}<th class="sep">Jours / saison</th>${[['rankN','Ranking Noël','24 · 25'],['rankA','Ranking N. An','31 · 1er'],['rank','Ranking cumulé','+ doublé']].map(([k,l,sub],i)=>`<th data-k="${k}" class="${i?'':'sep'} ${S.slSort===k?'sorted':''}">${l}${S.slSort===k?' ↓':''}<br><span style="color:var(--tx3);font-weight:500">${sub}</span></th>`).join('')}</tr></thead><tbody>`;
+  let h=`<thead><tr><th class="nm">ROA</th>${cols.map(c=>`<th data-k="${c.k}" class="${c.k===S.slSort?'sorted':''}">${c.l}${c.k===S.slSort?' ↓':''}</th>`).join('')}<th class="sep">Jours / saison</th>${[['rankN','Ranking Noël','24 · 25'],['rankA','Ranking N. An','31 · 1er'],['rank','Ranking total',S.dbl?'+ doublé':'Noël + N. An']].map(([k,l,sub],i)=>`<th data-k="${k}" class="${i?'':'sep'} ${S.slSort===k?'sorted':''}">${l}${S.slSort===k?' ↓':''}<br><span style="color:var(--tx3);font-weight:500">${sub}</span></th>`).join('')}</tr></thead><tbody>`;
   const pill=r=>r?`<span class="pill ${r<=2?'p-bad':r>L-2?'p-good':'p-mid'}" style="font-size:14px;padding:5px 11px">${r}</span>`:'—';
   rows.forEach(({n,a,rank,rankN,rankA,dbl})=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}<span class="yrs">${a.seasons} s.</span></td>`;
     cols.forEach(c=>{const v=a.days?c.f(a):null;if(v==null){h+=`<td><div class="cell na"><b>—</b></div></td>`;return}
@@ -944,8 +944,8 @@ function renderCmp(){
   const sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
   const rk=n=>rows.findIndex(r=>r.n===n)+1, rr=n=>rows.find(r=>r.n===n);
   const head=(n,st,cls)=>{const r=rr(n);const [c,l]=cat(r);return `<div class="ch ${cls}"><div class="nm2">${esc(n)}</div><div style="margin-top:6px"><span class="badge ${c}">${l}</span></div>
-    <div class="row">Rang de priorité <b>${rk(n)} / ${rows.length}</b></div><div class="row">Indice de charge <b>${fmt(r.idx)}</b></div>
-    <div class="row">Vacations de fête <b>${st.totalK} en ${st.seasons} s.</b></div><div class="row">Par saison <b>${fmt(st.seasons?st.totalK/st.seasons:0,1)}</b></div></div>`};
+    <div class="row">Rang au prorata 2020–2026 <b>${rk(n)} / ${rows.length}</b></div><div class="row">Charge des fêtes <b>${fmt(r.idx)} × la moyenne</b></div>
+    <div class="row">Quarts de fête travaillés <b>${st.totalK} en ${st.seasons} saisons</b></div><div class="row">En moyenne par saison <b>${fmt(st.seasons?st.totalK/st.seasons:0,1)}</b></div></div>`};
   document.getElementById('cmpHead').innerHTML=head(A,sA,'a')+head(B,sB,'b');
   const line=(lab,va,vb,txtA,txtB,max)=>{const W=v=>Math.max(2,Math.round(Math.min(1,v/max)*100));const wa=va>vb+1e-9?'win':'',wb=vb>va+1e-9?'win':'';
     return `<div class="bf"><div class="side l"><span class="bb" style="width:${W(va)}%"></span>${txtA}</div><div class="lab">${lab}</div><div class="side r"><span class="bb" style="width:${W(vb)}%"></span>${txtB}</div></div>`};
@@ -967,22 +967,22 @@ function renderCmp(){
 function renderPrint(){
   const yrs=selYears(), ms=members('ROA',yrs), past=yrs.filter(y=>y<2027);
   if(!past.length){document.getElementById('prtSheet').innerHTML='<p>Sélectionnez au moins une saison avant 2027.</p>';return}
-  const P=project(2028); const o7=P.out[2027], o8=P.out[2028];
+  const RF=rfCompute(2028);
   const rc=(r,L)=>r<=2?'rb':r>L-2?'rg':'rm';
   const slotsOf=(o,n)=>SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>FULL[s.id]).join(' + ')||'Repos';
   const today=new Date(); const td=`${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`;
   let h=`<h1>Fêtes de fin d'année · <span>priorités ROA</span></h1><div class="meta">Édité le ${td} · données ${past[0]}–${yrs[yrs.length-1]} (${yrs.length} saisons) · prorata des saisons de chaque ROA</div>`;
-  h+='<div class="grid2p">'+[[2027,o7],[2028,o8]].map(([Y,o])=>`<div><h2>Ordre de priorité pour poser ses congés · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th><th>Créneau suggéré</th></tr></thead><tbody>`+
-    o.rows.map((r,i)=>`<tr><td class="n"><span class="rk ${rc(i+1,o.rows.length)}">${i+1}</span></td><td><b>${esc(r.n)}</b></td><td>${slotsOf(o,r.n)}</td></tr>`).join('')+`</tbody></table></div>`).join('')+'</div>';
-  h+=`<div class="note">1 = le plus chargé historiquement, prioritaire pour poser ses congés · ${P.ms.length} = choisit en dernier. 2028 suppose décembre 2027 ${S.base==='theo'?'tel que prévu au planning théorique':'selon la suggestion'}.</div>`;
-  h+=`<h2>Part des saisons en poste sur chaque créneau de fête</h2><div class="tw"><table><thead><tr><th>ROA</th>${SLOTS.map(s=>`<th class="n">${FULL[s.id].replace('du Jour de l\'An',"1er janv.").replace('du Nouvel An','31 déc.').replace('de Noël','Noël')}</th>`).join('')}<th class="n">Saisons</th></tr></thead><tbody>`;
+  h+='<div class="grid2p">'+[2027,2028].map(Y=>{const o=RF.out[Y];return `<div><h2>Ordre pour poser ses congés · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th></tr></thead><tbody>`+
+    o.map((n,i)=>`<tr><td class="n"><span class="rk ${rc(i+1,o.length)}">${i+1}</span></td><td><b>${esc(n)}</b></td></tr>`).join('')+`</tbody></table></div>`}).join('')+'</div>';
+  h+=`<div class="note">Roulement fixe depuis 2027, par le haut : 1 = pose ses congés en premier ; chaque année le n°1 passe dernier. Ordre de 2027 = prorata ${RF.past[0]}–${RF.past[RF.past.length-1]}.</div>`;
+  h+=`<h2>Part des saisons en poste sur chaque quart de fête</h2><div class="tw"><table><thead><tr><th>ROA</th>${SLOTS.map(s=>`<th class="n">${FULL[s.id].replace('du Jour de l\'An',"1er janv.").replace('du Nouvel An','31 déc.').replace('de Noël','Noël')}</th>`).join('')}<th class="n">Saisons</th></tr></thead><tbody>`;
   ms.forEach(n=>{const st=stats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+SLOTS.map(s=>{const p=st.per[s.id];if(!p.n)return '<td class="n">—</td>';const v=p.k/p.n;
     const bg=v>=.5?'#fde2df':v>=.25?'#fff1d6':v>0?'#f1f2f6':'transparent';return `<td class="n"><span class="h" style="background:${bg}">${pct(v)}</span></td>`}).join('')+`<td class="n">${st.seasons}</td></tr>`});
   h+='</tbody></table></div>';
   h+=`<h2>Semaines de Noël et du Nouvel An · moyenne par saison</h2><div class="tw"><table><thead><tr><th>ROA</th><th class="n">Noël · jours en poste</th><th class="n">Noël · nuits</th><th class="n">Noël · sans poste</th><th class="n">N. An · jours en poste</th><th class="n">N. An · nuits</th><th class="n">N. An · sans poste</th><th class="n">Ranking</th></tr></thead><tbody>`;
   const WR=weekRanking(yrs,ms);
   [...ms].sort((a,b)=>WR[a].rank-WR[b].rank).forEach(n=>{const w=wstats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+WEEKS.map(wk=>{const a=w[wk.id];return a.n?`<td class="n">${fmt(a.work/a.n,1)} / 7</td><td class="n">${fmt(a.N/a.n,1)}</td><td class="n">${a.full}/${a.n}</td>`:'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}).join('')+`<td class="n"><span class="rk ${rc(WR[n].rank,ms.length)}">${WR[n].rank}</span></td></tr>`});
-  h+=`</tbody></table></div><div class="note">Créneaux : soir du 24 = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (nuits pondérées ×${fmt(S.w.N,1)}), 1 = pose ses congés en premier.</div>`;
+  h+=`</tbody></table></div><div class="note">Quarts : soir du 24 = S le 24/12 · nuit de Noël = N le 24/12 · matin/soir = M/S le 25/12 · même logique au 31/12 et au 01/01. Semaine = lundi→dimanche contenant le 25/12 ou le 1er janvier. Ranking : jours en poste sur les deux semaines (${FMODE_TXT()}), 1 = le plus chargé.</div>`;
   document.getElementById('prtSheet').innerHTML=h;
 }
 /* ---------- exports (tous onglets) ---------- */
@@ -1037,7 +1037,7 @@ function fetesSections(L,n){
     return {r,days,N,tot,ss}});
   const last=2+fk.length+2;
   const main={h:`Jours de fête de la période (${fk.map(k=>lab[k]).join(', ')}) · part des saisons en poste`,png:true,
-    head:['ROA','Saisons',...fk.map(k=>lab[k]),'Quarts de fête / saison','dont nuits','Ranking Noël','Ranking N. An','Ranking cumulé'],
+    head:['ROA','Saisons',...fk.map(k=>lab[k]),'Quarts de fête / saison','dont nuits','Ranking Noël','Ranking N. An','Ranking total'],
     rows:D.map(d=>[d.r.n,d.ss,...d.days.map(x=>x.c?`${pc(x.w/x.c)} (${x.w}/${x.c})`:'—'),d.ss?fmt(d.tot/d.ss,1):'—',d.N,
       d.r.rankN||'—',d.r.rankA||'—',(d.r.rank||'—')+(d.r.dbl?`\n${d.r.dbl} doublé${d.r.dbl>1?'s':''}`:'')]),
     fill:(ri,ci,v)=>{const d=D[ri];if(ci>=2&&ci<2+fk.length){const x=d.days[ci-2];return x.c?heatL(x.w/x.c):null}
@@ -1053,7 +1053,7 @@ function reportSlide(){
   renderSlide(); const L=S.slLast; const n=L.rows.filter(r=>r.rank).length;
   const sc={fetes:v=>heatL(v),work:v=>heatL(v),N:v=>heatL(v*2.5),S:v=>heatL(v*2.5),M:v=>heatL(v*2.5),J:v=>heatL(v*2.5),rest:v=>greenL(v),cg:()=>null};
   const nc=L.cols.length, last=nc+3;
-  const main={h:'Tableau de la période (tel qu\'affiché dans l\'appli)',png:true,head:['ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison','Ranking Noël','Ranking N. An','Ranking cumulé'],
+  const main={h:'Tableau de la période (tel qu\'affiché dans l\'appli)',png:true,head:['ROA','Saisons',...L.cols.map(c=>c.l),'Jours en poste / saison','Ranking Noël','Ranking N. An','Ranking total'],
     rows:[...L.rows.map(r=>[r.n,r.seasons,...r.vals.map(pc),r.perSeason==null?'—':fmt(r.perSeason,1),r.rankN||'—',r.rankA||'—',(r.rank||'—')+(r.dbl?`\n${r.dbl} doublé${r.dbl>1?'s':''}`:'')]),
       ['Équipe','',...L.team.map(pc),'','','','']],
     fill:(ri,ci,v)=>{if(ri===L.rows.length)return TEAMFILL;const r=L.rows[ri];if(ci>=last)return rkFill([r.rankN,r.rankA,r.rank][ci-last],n);
@@ -1065,7 +1065,7 @@ function reportSlide(){
     file:`Periode_ROA_${L.days[0].k.replace('-','')}-${L.days[L.days.length-1].k.replace('-','')}_${L.one?S.slYear:'moyenne'}`,
     sections:fetesSections(L,n)||[main,cal],
     note:`Rankings : ${slFeteKeys(L.keys).length?`uniquement les quarts (matin, soir, nuit, journée) tenus les 24, 25, 31/12 et 1er/01 compris dans la période, pondérés par vacation (24/12 M ${S.grid['12-24'].M} S ${S.grid['12-24'].S} N ${S.grid['12-24'].N} · 25/12 M ${S.grid['12-25'].M} S ${S.grid['12-25'].S} N ${S.grid['12-25'].N} · 31/12 M ${S.grid['12-31'].M} S ${S.grid['12-31'].S} N ${S.grid['12-31'].N} · 1er/01 M ${S.grid['01-01'].M} S ${S.grid['01-01'].S} N ${S.grid['01-01'].N}) ; Noël = 24/25, Nouvel An = 31/1er, cumulé = les deux avec +${Math.round(S.dbl*100)} % les saisons « doublé »`:'tous les jours de la période (aucun jour de fête inclus)'} (nuit x${fmt(S.w.N,1)}, soir x${fmt(S.w.S,1)}, matin/journée x${fmt(S.w.M,1)}), au prorata des saisons ; 1 = le plus chargé, pose ses congés en premier. Jours de fête = part des 24, 25, 31/12 et 1er/01 de la période passés en poste. ${L.one?'Codes : M matin, S soir, N nuit, J journée, TN retour de nuit, R/RF repos, CA/FE congés.':'Calendrier : part des saisons en poste ce jour-là.'}`,
-    text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking cumulé (1 = pose ses congés en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
+    text:`Période ROA · ${L.label} (${L.days.length} j)\n${L.scope}\n\nRanking total (1 = pose ses congés en premier) · Noël · Nouvel An :\n`+[...L.rows].sort((x,y)=>(x.rank||99)-(y.rank||99)).map(r=>`${r.rank||'—'}. ${r.n} · Noël ${r.rankN||'—'} · N. An ${r.rankA||'—'}${r.dbl?` · ${r.dbl} doublé${r.dbl>1?'s':''}`:''}`).join('\n')};
 }
 function reportWeeks(){
   renderWeeks(); const yrs=selYears(), ms=members('ROA',yrs), WR=weekRanking(yrs,ms);
@@ -1087,14 +1087,14 @@ function reportWeeks(){
     fill:(ri,ci,v)=>CODEFILL[v]||null,bold:(ri,ci)=>ci>0&&ci<8&&FETES.includes(days[ci-1].k)}});
   daySecs[0].newPage=true;
   return {r:'wk',title:'Priorité ROA · Semaines de Noël et du Nouvel An',sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · détail : décembre ${Y}`,file:`Semaines_ROA_${yrs[0]}-${yrs[yrs.length-1]}`,
-    sections:[main,...daySecs],note:`Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : charge des deux semaines (${FMODE_TXT()}), 1 = pose ses congés en premier.`,
+    sections:[main,...daySecs],note:`Semaine = lundi au dimanche contenant le 25/12 ou le 1er janvier. Ranking : jours en poste sur les deux semaines (${FMODE_TXT()}), 1 = le plus chargé.`,
     text:`Semaines de Noël et du Nouvel An · ROA\nSaisons ${yrs[0]}–${yrs[yrs.length-1]}\n\nRanking (1 = pose ses congés en premier) :\n`+order.map(n=>{const w=wstats(n,yrs);return `${WR[n].rank}. ${n} · Noël ${w.wn.n?fmt(w.wn.work/w.wn.n,1):'—'} j · N. An ${w.wa.n?fmt(w.wa.work/w.wa.n,1):'—'} j`}).join('\n')};
 }
 function reportCmp(){
   renderCmp(); const yrs=selYears(), A=S.cA, B=S.cB, sA=stats(A,yrs), sB=stats(B,yrs), wA=wstats(A,yrs), wB=wstats(B,yrs);
   const {rows}=ranking(yrs,members('ROA',yrs)); const rk=n=>rows.findIndex(r=>r.n===n)+1;
-  const sl={h:'Créneaux de fête tenus (part des saisons)',png:true,head:['',A,B],
-    rows:[['Rang de priorité',`${rk(A)} / ${rows.length}`,`${rk(B)} / ${rows.length}`],['Vacations de fête',`${sA.totalK} en ${sA.seasons} s.`,`${sB.totalK} en ${sB.seasons} s.`],
+  const sl={h:'Quarts de fête tenus (part des saisons)',png:true,head:['',A,B],
+    rows:[['Rang au prorata 2020–2026',`${rk(A)} / ${rows.length}`,`${rk(B)} / ${rows.length}`],['Quarts de fête travaillés',`${sA.totalK} en ${sA.seasons} saisons`,`${sB.totalK} en ${sB.seasons} saisons`],
       ...SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return [FULL[s.id],a.n?`${pc(a.k/a.n)} (${a.k}/${a.n})`:'—',b.n?`${pc(b.k/b.n)} (${b.k}/${b.n})`:'—']}),
       ...WEEKS.flatMap(w=>{const a=wA[w.id],b=wB[w.id];return [[`${w.label} · jours en poste`,a.n?fmt(a.work/a.n,1):'—',b.n?fmt(b.work/b.n,1):'—'],[`${w.label} · sans poste`,a.n?`${a.full}/${a.n}`:'—',b.n?`${b.full}/${b.n}`:'—']]})]};
   const hist={h:'Saison par saison',head:['Saison',...['24/12','25/12','31/12','01/01'].map(x=>A.split(' ')[0]+' '+x),...['24/12','25/12','31/12','01/01'].map(x=>B.split(' ')[0]+' '+x)],small:true,
@@ -1102,7 +1102,7 @@ function reportCmp(){
     fill:(ri,ci,v)=>CODEFILL[v]||null};
   return {r:'cmp',title:`Priorité ROA · Comparaison ${A} / ${B}`,sub:`Saisons ${yrs[0]}–${yrs[yrs.length-1]} · prorata des saisons de chacun`,file:`Comparaison_${A}_${B}`.replace(/[^\w-]+/g,'_'),
     sections:[sl,hist],note:'Rang de priorité : 1 = le plus chargé historiquement, prioritaire pour poser ses congés.',
-    text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nVacations de fête : ${A} ${sA.totalK} en ${sA.seasons} s. · ${B} ${sB.totalK} en ${sB.seasons} s.\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
+    text:`Comparaison ROA · ${A} / ${B}\nRang : ${A} ${rk(A)}/${rows.length} · ${B} ${rk(B)}/${rows.length}\nQuarts de fête travaillés : ${A} ${sA.totalK} en ${sA.seasons} saisons · ${B} ${sB.totalK} en ${sB.seasons} saisons\n`+SLOTS.map(s=>{const a=sA.per[s.id],b=sB.per[s.id];return `${FULL[s.id]} : ${a.n?pc(a.k/a.n):'—'} / ${b.n?pc(b.k/b.n):'—'}`}).join('\n')};
 }
 function rotAssign(P,T,n){const o=P.out[T];
   const plan=S.fut==='trame'?o.plan:(T===2027&&S.base==='theo'?DATA.years['2027']:null);
@@ -1332,7 +1332,7 @@ function renderSeason(){
   sel.onchange=()=>{S.season=+sel.value;renderSeason()};
   const d=yd(S.season);
   let h=`<thead><tr><th class="nm" rowspan="2">ROA</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th></tr><tr>`;
-  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
+  SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
   h+='</tr></thead><tbody>';
   const names=Object.keys(d).filter(n=>d[n].g==='ROA').sort((a,b)=>a.localeCompare(b,'fr'));
   names.forEach(n=>{h+=`<tr><td class="nm" data-n="${esc(n)}">${esc(n)}</td>`;
@@ -1434,7 +1434,7 @@ function renderPrio(){
     const col=r.newbie?'var(--accent)':r.idx>=1.15?'var(--bad)':r.idx<=.85?'var(--good)':'var(--mid)';
     return `<div class="rk" data-n="${esc(r.n)}"><div class="n" style="color:${col}">${i+1}</div>
       <div><div class="who">${esc(r.n)}${r.n===S.me?' <span class="me">★</span>':''}</div>
-      <div class="meta">Indice ${fmt(r.idx)} · ${r.st.totalK} vacations / ${r.st.seasons} saisons · fiabilité${relDots(relOf(r.n,selYears()))}</div>
+      <div class="meta">${fmt(r.idx)} × la moyenne · ${r.st.totalK} quarts en ${r.st.seasons} saisons · fiabilité${relDots(relOf(r.n,selYears()))}</div>
       <div class="meter"><i style="width:${Math.min(100,r.idx/max*100)}%;background:${col}"></i><span class="avg" style="left:${100/max}%"></span></div>
       <div class="split"><span class="hn">Noël ×${fmt(r.iN)}</span><span class="ha">Nouvel An ×${fmt(r.iA)}</span></div></div>
       <span class="badge ${c}">${l}</span></div>`}).join('');
