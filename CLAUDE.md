@@ -96,3 +96,14 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
   `#slQ` Tous · Matin · Soir · Nuit (`S.slQ`, non mémorisé). `festLoad(r, keys, q)` ne compte que ce quart (J = matin), utilisé par
   `slBurdenEv` ; `slBurden` (période sans jour de fête) filtré pareil. Bandeau et exports indiquent « quart ciblé ». Priorités inchangé.
   Vérifié : 24/12 + Soir = même décompte que la colonne « Soir 24/12 » des Pourcentages.
+
+## Point du 16 déc. 2026
+- **Roulement fixe depuis 2027, « par le haut »** (décision de Raph) : nouvel onglet `rf` « Roulement » (après Anticiper).
+  `rfCompute(endY)` : ordre 2027 = `ranking()` des saisons < 2027 (prorata pur) sur les ROA du planning 2027 ; chaque année le n°1
+  passe dernier ; si un planning réel / importé existe pour l'année (`rfMembers`), départs retirés et arrivées ajoutées en dernier
+  (alphabétique). Contrôle : rang au prorata cumulé avec la trame (`project` en mode trame) affiché « prorata n », orange si écart ≥ 3.
+  Horizon `S.rfEnd` (2036 par défaut, jusqu'à 2040, `fetes_rfEnd`). Exports PDF / image / CSV / copie / envoi direct (`reportRf`).
+  Testé : ordre 2027–2036, arrivée + départ simulés en 2029, PDF « Roulement_ROA_2027-2036.pdf ».
+- Ordre obtenu : 2027 Belzunce, Rattier, Sanchez B., Bernardin, Motch, Souriau, Pagnon ; puis rotation d'un cran par an (cycle 7 ans).
+- iPhone : « Nouvelle version disponible », puis onglet Roulement (faire glisser la barre d'onglets vers la gauche).
+- Reste : l'onglet Priorités garde le prorata cumulé (contrôle) ; à décider avec Raph s'il faut y afficher le rang du roulement.

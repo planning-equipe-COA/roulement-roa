@@ -237,6 +237,9 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
 .share .url{font-size:13px;color:var(--tx2);word-break:break-all;margin:6px 0 10px}.share .btns{display:flex;flex-wrap:wrap;gap:8px}
 .inst{margin-top:12px;font-size:13.5px;color:var(--tx2)}.inst summary{cursor:pointer;color:var(--tx);font-weight:650}.inst ol{margin:8px 0 0 18px;padding:0}.inst li{margin:4px 0}
 @media(max-width:420px){.share{grid-template-columns:1fr;justify-items:center;text-align:center}.share .btns{justify-content:center}}
+.rft th,.rft td{text-align:center;white-space:nowrap}.rft td.y{font-weight:800;color:var(--tx)}.rft .nm1{font-weight:700;color:var(--tx);font-size:13.5px}
+.rft .pr{display:block;font-size:10.5px;color:var(--tx3);margin-top:2px}.rft .pr.far{color:#ffb35c;font-weight:700}.rft tr.cur td{background:#7c6cff1a}
+.rft td.c1 .nm1{color:#ff8a7a}.rfr{margin:8px 0 0 18px;padding:0;font-size:13.5px;color:var(--tx2);line-height:1.55}.rfr li{margin:4px 0}
 .foot{color:var(--tx3);font-size:12px;margin-top:22px;text-align:center}
 .hidden{display:none!important}
 </style>
@@ -269,6 +272,7 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <button data-t="cmp">Comparer</button>
     <button data-t="prio">Priorités</button>
     <button data-t="rot">Anticiper</button>
+    <button data-t="rf">Roulement</button>
     <button data-t="prt">Affichage</button>
     <button data-t="set">Réglages &amp; méthode</button>
   </div>
@@ -396,6 +400,28 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <div class="hint">Écart moyen entre la charge de fêtes de chaque ROA et la moyenne de l'équipe, saisons cumulées. <b>Plus le chiffre baisse, plus la répartition est équitable</b> (0 % = tout le monde exactement pareil).</div>
         <div id="eq"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="t-rf" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2>Roulement fixe depuis 2027 · par le haut</h2>
+        <label style="font-size:13px;color:var(--tx2);display:flex;gap:8px;align-items:center">Jusqu'en <select id="rfEnd"></select></label>
+      </div>
+      <div class="hint" id="rfHint"></div>
+      <div class="tblwrap" style="margin-top:12px"><table class="tl rft" id="rfT"></table></div>
+      <div class="hint" id="rfCtl" style="margin-top:10px"></div>
+      <div class="xwrap" data-r="rf" data-l="Exporter le roulement"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Règles du roulement</h2>
+      <ol class="rfr">
+        <li><b>Ordre de 2027</b> = classement au prorata des saisons 2020–2026 (calculé automatiquement, mêmes règles que l'onglet Priorités).</li>
+        <li><b>Chaque année</b>, le n°1 a eu sa priorité : il passe en <b>dernière position</b> et tous les autres montent d'un cran. Chacun est n°1 une fois par cycle.</li>
+        <li><b>Arrivée</b> d'un ROA : il entre en dernière position. <b>Départ</b> : il est retiré, les autres gardent leur ordre. (Détecté automatiquement quand un planning réel ou importé existe pour l'année.)</li>
+        <li><b>Contrôle</b> : le rang au prorata (avec la trame) est affiché en petit sous chaque nom. Si l'écart devient trop grand, recaler l'ordre en fin de cycle.</li>
+      </ol>
     </div>
   </section>
 
@@ -530,7 +556,7 @@ const store={get(k,d){try{const v=localStorage.getItem('fetes_'+k);return v==nul
 const GRID_DEF={'12-24':{M:1,S:1,N:1},'12-25':{M:1,S:1,N:1},'12-31':{M:1,S:1,N:1},'01-01':{M:1,S:1,N:1}};
 const S={
   grp:'ROA', grid:store.get('gridv',0)>=2?store.get('grid',JSON.parse(JSON.stringify(GRID_DEF))):(store.set('gridv',2),store.set('grid',GRID_DEF),JSON.parse(JSON.stringify(GRID_DEF))),
-  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slQ:'', slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
+  /* 14 déc. 2026 (Raph) : pas de malus doublé → 0 par défaut, remis à 0 une fois sur chaque appareil (dblv 2) */ dbl:store.get('dblv',0)>=2?store.get('dbl',0):(store.set('dblv',2),store.set('dbl',0),0), fMode:store.get('fMode','boost'), fBoost:store.get('fBoost',5), mailDef:store.get('mailDef',''), fut:store.get('fut','trame'), tab:'stats', mode:'work', wkYear:2025, cA:store.get('cA','Rattier'), cB:store.get('cB','Pagnon'), ws:14, we:20, slQ:'', rfEnd:store.get('rfEnd',2036), slSort:'rank', slYear:'all', season:2025, horizon:store.get('horizon',2035), base:store.get('base','theo'),
   years:new Set(store.get('years',[2020,2021,2022,2023,2024,2025,2026])),
   v2026:store.get('v2026','2026'),
   w:store.get('w',{N:1.5,S:1.2,M:1}), decay:store.get('decayv',0)>=2?store.get('decay',1):(store.set('decayv',2),store.set('decay',1),1),
@@ -1096,7 +1122,51 @@ function reportRot(){
     sections:[tab,det],note:'Rang : 1 = le plus chargé à l\'entrée de la saison, à épargner en premier. Projection : équipe supposée stable, sans congés ni échanges.',
     text:`Priorités ROA · décembre ${T} (${src})\n`+o.rows.map((r,i)=>`${i+1}. ${r.n} → ${rotAssign(P,T,r.n).map(s=>FULL[s.id]).join(' + ')||'repos'}`).join('\n')};
 }
-const REPORTS={sl:reportSlide,wk:reportWeeks,cmp:reportCmp,rot:reportRot};
+/* Roulement fixe depuis 2027, « par le haut » (16 déc. 2026, décision de Raph) */
+const RF_START=2027;
+function rfMembers(y){const d=DATA.years[String(y)];return d?Object.keys(d).filter(n=>d[n].g==='ROA'):null}
+function rfCompute(endY){
+  const past=selYears().filter(y=>y<RF_START);
+  let ms=rfMembers(RF_START)||[];
+  const base=ranking(past,ms).rows.filter(r=>r.st.seasons>0).map(r=>r.n);
+  ms.filter(n=>!base.includes(n)).sort((a,b)=>a.localeCompare(b,'fr')).forEach(n=>base.push(n));
+  const out={[RF_START]:base}, ev={};
+  for(let y=RF_START+1;y<=endY;y++){
+    const o=out[y-1].slice(); o.push(o.shift());
+    const pres=rfMembers(y); if(pres){
+      const gone=o.filter(n=>!pres.includes(n)), neu=pres.filter(n=>!o.includes(n)).sort((a,b)=>a.localeCompare(b,'fr'));
+      gone.forEach(n=>o.splice(o.indexOf(n),1)); neu.forEach(n=>o.push(n));
+      if(gone.length||neu.length) ev[y]={gone,neu}}
+    out[y]=o}
+  // contrôle : rang au prorata selon la trame
+  const keep=S.fut; S.fut='trame'; const P=project(endY); S.fut=keep; VIRT={};
+  const pr={}; for(const y in out) pr[y]=P.out[y]?P.out[y].rows.map(r=>r.n):null;
+  return {out,ev,pr,past}}
+function renderRf(){
+  if(!S.rfEnd) S.rfEnd=RF_START+9;
+  const es=document.getElementById('rfEnd'); es.innerHTML=Array.from({length:14},(_,i)=>RF_START+i).map(y=>`<option ${y===S.rfEnd?'selected':''}>${y}</option>`).join('');
+  es.onchange=()=>{S.rfEnd=+es.value;store.set('rfEnd',S.rfEnd);renderRf()};
+  const R=rfCompute(S.rfEnd), Y=Object.keys(R.out).map(Number), N=Math.max(...Y.map(y=>R.out[y].length));
+  const cy=new Date().getMonth()>=6?new Date().getFullYear():new Date().getFullYear()-1;
+  document.getElementById('rfHint').innerHTML=`Ordre de départ 2027 = prorata ${R.past[0]}–${R.past[R.past.length-1]} (${R.past.length} saisons). Chaque année, le n°1 passe dernier. <b>1 = priorité de repos.</b>`;
+  let h=`<thead><tr><th>Année</th>${Array.from({length:N},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`;
+  let far=0;
+  Y.forEach(y=>{const o=R.out[y], p=R.pr[y];
+    h+=`<tr class="${y===cy+1||(y===RF_START&&cy+1<RF_START)?'cur':''}"><td class="y">${y}${R.ev[y]?' <span title="Changement d\'équipe">•</span>':''}</td>`+o.map((n,i)=>{const k=p?p.indexOf(n)+1:0,d=k?Math.abs(k-(i+1)):0;if(d>=3)far++;
+      return `<td class="${i===0?'c1':''}"><span class="nm1">${esc(n)}</span>${k?`<span class="pr ${d>=3?'far':''}" title="Rang au prorata (trame)">prorata ${k}</span>`:''}</td>`}).join('')+`</tr>`});
+  document.getElementById('rfT').innerHTML=h+'</tbody>';
+  const evs=Object.keys(R.ev).map(y=>`${y} : ${R.ev[y].neu.length?'arrivée '+R.ev[y].neu.join(', '):''}${R.ev[y].gone.length?(R.ev[y].neu.length?' · ':'')+'départ '+R.ev[y].gone.join(', '):''}`);
+  document.getElementById('rfCtl').innerHTML=`« prorata n » = rang qu'aurait la personne au prorata cumulé si la trame est appliquée (contrôle). ${far?`<b style="color:#ffb35c">${far} écart(s) de 3 rangs ou plus</b> en orange.`:'Aucun écart de 3 rangs ou plus.'}${evs.length?'<br>Changements d\'équipe : '+evs.join(' ; '):''}`;
+  S.rfLast={R,Y,N};
+}
+function reportRf(){renderRf();const {R,Y,N}=S.rfLast;
+  return {r:'rf',title:'Priorité ROA · Roulement fixe depuis 2027',sub:`Par le haut · ${Y[0]}–${Y[Y.length-1]} · ordre de départ = prorata ${R.past[0]}–${R.past[R.past.length-1]}`,file:`Roulement_ROA_${Y[0]}-${Y[Y.length-1]}`,
+    sections:[{h:'Ordre de priorité de repos par année (1 = prioritaire)',head:['Année',...Array.from({length:N},(_,i)=>String(i+1))],
+      rows:Y.map(y=>[String(y),...R.out[y]]),fill:(ri,ci)=>ci===1?[253,226,223]:null}],
+    note:"Règles : ordre 2027 = prorata des saisons passées ; chaque année le n°1 passe en dernière position et les autres montent d'un cran ; un nouvel arrivant entre en dernier, un départ est retiré.",
+    text:`Roulement fixe ROA (par le haut)
+`+Y.map(y=>`${y} : ${R.out[y].map((n,i)=>(i+1)+'. '+n).join(' · ')}`).join('\n')}}
+const REPORTS={sl:reportSlide,wk:reportWeeks,cmp:reportCmp,rot:reportRot,rf:reportRf};
 
 async function buildPdf(r){
     await loadPdfLib(); const R=REPORTS[r](); const {jsPDF}=window.jspdf;
@@ -1252,7 +1322,7 @@ function buildXbars(){
 }
 function applyUrl(){
   try{const q=new URLSearchParams(location.search); const t=q.get('onglet'); if(!t) return;
-    if(['stats','wk','sl','cmp','prt','prio','rot','set'].includes(t)) S.tab=t;
+    if(['stats','wk','sl','cmp','prt','prio','rot','rf','set'].includes(t)) S.tab=t;
     const ix=k=>CAL.findIndex(c=>c.k===k);
     if(q.get('de')&&ix(q.get('de'))>=0){S.ws=ix(q.get('de'));S.we=Math.max(S.ws,ix(q.get('a')||q.get('de')))}
     const sa=q.get('saison'); if(sa){if(t==='sl')S.slYear=sa==='all'?'all':+sa; if(t==='wk')S.wkYear=+sa}
@@ -1581,14 +1651,14 @@ function renderSet(){
 }
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
-  ['stats','wk','sl','cmp','prt','prio','rot','set'].forEach(t=>document.getElementById('t-'+t).classList.toggle('hidden',t!==S.tab));
+  ['stats','wk','sl','cmp','prt','prio','rot','rf','set'].forEach(t=>document.getElementById('t-'+t).classList.toggle('hidden',t!==S.tab));
   document.getElementById('v2026').value=S.v2026;
-  renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,set:renderSet})[S.tab]();
+  renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,rf:renderRf,set:renderSet})[S.tab]();
 }
 buildXbars();
 {const I={stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',wk:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   sl:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',cmp:'<path d="M12 3v18M5 8h4M5 12h4M15 8h4M15 16h4"/>',prt:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
-  prio:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',rot:'<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/>',
+  prio:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',rot:'<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/>',rf:'<path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/>',
   set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
   document.querySelectorAll('#tabs button').forEach(b=>{const p=I[b.dataset.t];if(p)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`)})}
 {const md=document.getElementById('mailDef');md.value=S.mailDef||'';md.onchange=()=>{const v=md.value.trim();if(!v||okMail(v)){S.mailDef=v;save()}}}
