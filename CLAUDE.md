@@ -106,4 +106,8 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
   Testé : ordre 2027–2036, arrivée + départ simulés en 2029, PDF « Roulement_ROA_2027-2036.pdf ».
 - Ordre obtenu : 2027 Belzunce, Rattier, Sanchez B., Bernardin, Motch, Souriau, Pagnon ; puis rotation d'un cran par an (cycle 7 ans).
 - iPhone : « Nouvelle version disponible », puis onglet Roulement (faire glisser la barre d'onglets vers la gauche).
-- Reste : l'onglet Priorités garde le prorata cumulé (contrôle) ; à décider avec Raph s'il faut y afficher le rang du roulement.
+- **Plus de prorata cumulé à partir de 2027** (Raph, 16 déc. : « tout le monde est ok pour le roulement par le haut ») :
+  contrôle « prorata n » retiré du Roulement ; onglet **Anticiper retiré de la barre** (code `renderRot`/`project` gardé, lien
+  `?onglet=rot` → Roulement) ; Priorités renommé « Prorata 2020–2026 · base du roulement » avec lien vers Roulement ; encart Équité
+  limité à 2020–2026 (ancienne version `renderEquity_old`) ; méthode (Réglages) : puce « Projection 2028 et au-delà » remplacée par
+  « Prorata 2020–2026 » + « Roulement depuis 2027 ». Le prorata ne sert plus qu'à l'ordre de départ 2027.

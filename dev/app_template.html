@@ -271,7 +271,6 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <button data-t="sl">Période glissante</button>
     <button data-t="cmp">Comparer</button>
     <button data-t="prio">Priorités</button>
-    <button data-t="rot">Anticiper</button>
     <button data-t="rf">Roulement</button>
     <button data-t="prt">Affichage</button>
     <button data-t="set">Réglages &amp; méthode</button>
@@ -379,8 +378,8 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <section id="t-prio" class="hidden">
     <div class="grid2">
       <div class="card">
-        <h2>Priorité de repos aux fêtes</h2>
-        <div class="hint">N°1 = l'agent le plus chargé historiquement : il doit être épargné en premier. Les derniers du classement sont les premiers à solliciter.</div>
+        <h2>Prorata 2020–2026 · base du roulement</h2>
+        <div class="hint">Classement des saisons passées au prorata : il fixe l'ordre de départ de 2027. <b>À partir de 2027, l'ordre de priorité est celui de l'onglet <a href="#" id="goRf">Roulement</a></b> (par le haut).</div>
         <div class="rank" id="rank"></div>
       </div>
       <div class="card">
@@ -417,10 +416,9 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
     <div class="card" style="margin-top:14px">
       <h2>Règles du roulement</h2>
       <ol class="rfr">
-        <li><b>Ordre de 2027</b> = classement au prorata des saisons 2020–2026 (calculé automatiquement, mêmes règles que l'onglet Priorités).</li>
+        <li><b>Ordre de 2027</b> = classement au prorata des saisons 2020–2026 (onglet Priorités). Le prorata ne sert qu'à ça : à partir de 2027, seul le roulement compte.</li>
         <li><b>Chaque année</b>, le n°1 a eu sa priorité : il passe en <b>dernière position</b> et tous les autres montent d'un cran. Chacun est n°1 une fois par cycle.</li>
         <li><b>Arrivée</b> d'un ROA : il entre en dernière position. <b>Départ</b> : il est retiré, les autres gardent leur ordre. (Détecté automatiquement quand un planning réel ou importé existe pour l'année.)</li>
-        <li><b>Contrôle</b> : le rang au prorata (avec la trame) est affiché en petit sous chaque nom. Si l'écart devient trop grand, recaler l'ordre en fin de cycle.</li>
       </ol>
     </div>
   </section>
@@ -520,9 +518,9 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
         <li>Seul le premier bloc (ROA) est analysé. Une saison passée par un agent sur une ligne ROA compte (ex. Motch depuis 2021, Fleury sur la ligne de Motch en 2024).</li>
         <li><b>Projection selon la trame</b> : le théorique 2027 suit une trame de 7 lignes hebdomadaires (chaque ROA avance d'une ligne par semaine ; vérifié sur les 196 jours de décembre 2027). Elle est prolongée jour par jour pour 2028 et après, sans congés ni échanges.</li>
         <li><b>Au repos</b> sur un créneau = au planning mais pas en poste sur ce quart (repos, retour de nuit, congé…). Une nuit qui commence le 24 ou le 31 au soir n'est pas un soir de repos.</li>
-        <li><b>Projection 2028 et au-delà</b> : décembre 2027 est pris tel que prévu au théorique ou tel que suggéré (au choix), puis chaque année suivante est simulée avec la suggestion de l'appli. L'équipe est supposée stable.</li>
         <li><b>Coefficients par vacation</b> : chaque quart des 24, 25, 31/12 et 1er/01 a son propre poids (grille ci-dessus). Les poids « hors jours de fête » ne servent que pour les autres jours.</li>
-        <li><b>Priorité</b> : chaque saison, charge = Σ (créneaux tenus × poids). On fait la moyenne sur les saisons de l'agent, toutes les saisons au même poids par défaut, puis on la compare à la moyenne de l'équipe.</li>
+        <li><b>Prorata 2020–2026</b> : chaque saison, charge = vacations tenues les 24, 25, 31/12 et 1er/01 (chacune compte 1), moyenne simple sur les saisons de l'agent, comparée à la moyenne de l'équipe. Il sert uniquement à fixer l'ordre de départ de 2027.</li>
+        <li><b>Roulement depuis 2027 (par le haut)</b> : chaque année, le n°1 passe dernier et les autres montent d'un cran. Un nouvel arrivant entre en dernier, un départ est retiré. Plus de prorata cumulé à partir de 2027.</li>
       </ul>
     </div>
   </section>
@@ -1138,10 +1136,7 @@ function rfCompute(endY){
       gone.forEach(n=>o.splice(o.indexOf(n),1)); neu.forEach(n=>o.push(n));
       if(gone.length||neu.length) ev[y]={gone,neu}}
     out[y]=o}
-  // contrôle : rang au prorata selon la trame
-  const keep=S.fut; S.fut='trame'; const P=project(endY); S.fut=keep; VIRT={};
-  const pr={}; for(const y in out) pr[y]=P.out[y]?P.out[y].rows.map(r=>r.n):null;
-  return {out,ev,pr,past}}
+  return {out,ev,past}}
 function renderRf(){
   if(!S.rfEnd) S.rfEnd=RF_START+9;
   const es=document.getElementById('rfEnd'); es.innerHTML=Array.from({length:14},(_,i)=>RF_START+i).map(y=>`<option ${y===S.rfEnd?'selected':''}>${y}</option>`).join('');
@@ -1151,12 +1146,11 @@ function renderRf(){
   document.getElementById('rfHint').innerHTML=`Ordre de départ 2027 = prorata ${R.past[0]}–${R.past[R.past.length-1]} (${R.past.length} saisons). Chaque année, le n°1 passe dernier. <b>1 = priorité de repos.</b>`;
   let h=`<thead><tr><th>Année</th>${Array.from({length:N},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`;
   let far=0;
-  Y.forEach(y=>{const o=R.out[y], p=R.pr[y];
-    h+=`<tr class="${y===cy+1||(y===RF_START&&cy+1<RF_START)?'cur':''}"><td class="y">${y}${R.ev[y]?' <span title="Changement d\'équipe">•</span>':''}</td>`+o.map((n,i)=>{const k=p?p.indexOf(n)+1:0,d=k?Math.abs(k-(i+1)):0;if(d>=3)far++;
-      return `<td class="${i===0?'c1':''}"><span class="nm1">${esc(n)}</span>${k?`<span class="pr ${d>=3?'far':''}" title="Rang au prorata (trame)">prorata ${k}</span>`:''}</td>`}).join('')+`</tr>`});
+  Y.forEach(y=>{const o=R.out[y];
+    h+=`<tr class="${y===cy+1||(y===RF_START&&cy+1<RF_START)?'cur':''}"><td class="y">${y}${R.ev[y]?' <span title="Changement d\'équipe">•</span>':''}</td>`+o.map((n,i)=>`<td class="${i===0?'c1':''}"><span class="nm1">${esc(n)}</span></td>`).join('')+`</tr>`});
   document.getElementById('rfT').innerHTML=h+'</tbody>';
   const evs=Object.keys(R.ev).map(y=>`${y} : ${R.ev[y].neu.length?'arrivée '+R.ev[y].neu.join(', '):''}${R.ev[y].gone.length?(R.ev[y].neu.length?' · ':'')+'départ '+R.ev[y].gone.join(', '):''}`);
-  document.getElementById('rfCtl').innerHTML=`« prorata n » = rang qu'aurait la personne au prorata cumulé si la trame est appliquée (contrôle). ${far?`<b style="color:#ffb35c">${far} écart(s) de 3 rangs ou plus</b> en orange.`:'Aucun écart de 3 rangs ou plus.'}${evs.length?'<br>Changements d\'équipe : '+evs.join(' ; '):''}`;
+  document.getElementById('rfCtl').innerHTML=evs.length?'Changements d\'équipe : '+evs.join(' ; '):'';
   S.rfLast={R,Y,N};
 }
 function reportRf(){renderRf();const {R,Y,N}=S.rfLast;
@@ -1322,7 +1316,7 @@ function buildXbars(){
 }
 function applyUrl(){
   try{const q=new URLSearchParams(location.search); const t=q.get('onglet'); if(!t) return;
-    if(['stats','wk','sl','cmp','prt','prio','rot','rf','set'].includes(t)) S.tab=t;
+    if(t==='rot') S.tab='rf'; else if(['stats','wk','sl','cmp','prt','prio','rf','set'].includes(t)) S.tab=t;
     const ix=k=>CAL.findIndex(c=>c.k===k);
     if(q.get('de')&&ix(q.get('de'))>=0){S.ws=ix(q.get('de'));S.we=Math.max(S.ws,ix(q.get('a')||q.get('de')))}
     const sa=q.get('saison'); if(sa){if(t==='sl')S.slYear=sa==='all'?'all':+sa; if(t==='wk')S.wkYear=+sa}
@@ -1397,9 +1391,17 @@ function renderSwap(){
   el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SWAPS.splice(+b.dataset.i,1);renderSwap()});
   if(g('swClr')) g('swClr').onclick=()=>{SWAPS=[];renderSwap()};
 }
+function renderEquity(){
+  const el=document.getElementById('eq'); const sel=selYears().filter(y=>y<2027); const real=[];
+  sel.forEach((Y,i)=>{if(i>0)real.push({y:Y,v:cvOf(sel.slice(0,i+1))})});
+  const mx=Math.max(...real.map(x=>x.v||0),.01), f=real[0], l=real[real.length-1];
+  const row=x=>x.v==null?'':`<div class="eqr" title="${x.y} : écart moyen ${Math.round(x.v*100)} %"><span>${x.y}</span><span class="b"><i style="width:${x.v/mx*100}%;background:var(--accent)"></i></span><b style="text-align:right">${Math.round(x.v*100)} %</b></div>`;
+  const txt=f&&l&&f.v!=null&&l.v!=null?`De ${f.y} à ${l.y}, l'écart est passé de <b>${Math.round(f.v*100)} %</b> à <b>${Math.round(l.v*100)} %</b>. À partir de 2027, le roulement fait passer chacun n°1 à son tour.`:'Sélectionnez au moins deux saisons.';
+  el.innerHTML=`<div class="why" style="margin-top:12px">${txt}</div><div class="eqh">Saisons 2020–2026</div>${real.map(row).join('')}`;
+}
 function cvOf(yrs){const b=members('ROA',yrs).map(n=>stats(n,yrs)).filter(x=>x.seasons>0).map(x=>x.burden);if(b.length<2)return null;
   const m=b.reduce((a,x)=>a+x,0)/b.length;if(!m)return null;return Math.sqrt(b.reduce((a,x)=>a+(x-m)**2,0)/b.length)/m}
-function renderEquity(){
+function renderEquity_old(){
   const el=document.getElementById('eq'); const sel=selYears(); const real=[];
   sel.forEach((Y,i)=>{if(i>0)real.push({y:Y,v:cvOf(sel.slice(0,i+1)),t:STATUS[Y]})});
   const proj={}; const keep=S.fut;
@@ -1656,6 +1658,7 @@ function render(){
   renderChips(); ({stats:renderStats,wk:renderWeeks,sl:renderSlide,cmp:renderCmp,prt:renderPrint,prio:renderPrio,rot:renderRot,rf:renderRf,set:renderSet})[S.tab]();
 }
 buildXbars();
+document.addEventListener('click',e=>{if(e.target.id==='goRf'){e.preventDefault();S.tab='rf';render();window.scrollTo(0,0)}});
 {const I={stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',wk:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   sl:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',cmp:'<path d="M12 3v18M5 8h4M5 12h4M15 8h4M15 16h4"/>',prt:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
   prio:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',rot:'<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/>',rf:'<path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/>',
