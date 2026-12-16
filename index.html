@@ -725,7 +725,7 @@ function renderStats(){
    <div class="kpi"><div class="k">A le plus travaillé les fêtes</div><div class="v">${hardest?esc(hardest.n):'–'}</div><div class="d">${hardest?hardest.st.totalK+' vacations de fête sur '+hardest.st.seasons+' saisons':''}</div></div>
    <div class="kpi"><div class="k">A le moins travaillé (≥ 3 saisons)</div><div class="v">${lightest?esc(lightest.n):'–'}</div><div class="d">${lightest?lightest.st.totalK+' vacations sur '+lightest.st.seasons+' saisons':''}</div></div>`;
   // table
-  let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">Total</th></tr><tr>`;
+  let h=`<thead><tr><th class="nm" rowspan="2">Agent</th><th colspan="4" class="ev-noel">Noël</th><th colspan="4" class="ev-na sep">Nouvel An</th><th rowspan="2" class="sep">${S.mode==='rest'?'Nb de fois<br>au repos':'Nb de fois<br>en poste'}</th></tr><tr>`;
   SLOTS.forEach((s,i)=>h+=`<th class="${i===4?'sep':''}">${s.id==='m01'||s.id==='s01'?"J. de l'An<br>":''}${s.label}<br><span style="color:var(--tx3);font-weight:500">${s.when.split(' · ')[0]}</span></th>`);
   h+=`</tr></thead><tbody>`;
   rows.forEach(({n,st})=>{
@@ -735,7 +735,7 @@ function renderStats(){
       const R=S.mode==='rest', v=(R?p.off:p.k)/p.n, ys=R?p.offYs:p.ys;
       h+=`<td class="${i===4?'sep':''}"><div class="cell" style="background:${R?heatG(v):heat(v)};color:${v>.15?'#fff':'#c3c8dc'}" title="${FULL[s.id]} : ${ys.join(', ')||'jamais'}"><b>${pct(v)}</b><small>${R?p.off:p.k}/${p.n}${R&&p.cg?' · '+p.cg+' cg':''}</small></div></td>`;
     });
-    h+=`<td class="tot sep">${SLOTS.reduce((a,s)=>a+st.per[s.id][S.mode==='rest'?'off':'k'],0)}</td></tr>`;
+    {const t=SLOTS.reduce((a,s)=>a+st.per[s.id][S.mode==='rest'?'off':'k'],0);h+=`<td class="tot sep" style="min-width:74px"><div style="font-size:18px;font-weight:800">${t}</div><div style="font-size:11px;color:var(--tx3);font-weight:500;line-height:1.35;white-space:nowrap">en ${st.seasons} s.<br>${st.seasons?fmt(t/st.seasons,1)+'/saison':''}</div></td></tr>`}
   });
   h+=`</tbody><tfoot><tr><td class="nm" style="color:var(--tx2);font-weight:600">Moyenne équipe</td>`;
   slotAvg.forEach((a,i)=>h+=`<td class="${i===4?'sep':''}" style="color:var(--tx2);font-size:12.5px;padding:8px 0;font-weight:650">${pct(a.v)}</td>`);
@@ -743,7 +743,7 @@ function renderStats(){
   const R=S.mode==='rest';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   document.getElementById('hmTitle').textContent=R?'Part des saisons au repos, par créneau':'Part des saisons en poste, par créneau';
-  document.getElementById('hmHint').textContent=R?"Pourcentage des années où le ROA n'était pas en poste sur ce quart (repos, congé ou absence). Une nuit qui démarre le soir même ne compte pas comme un soir de repos. « cg » = dont congés/absences. Touchez un nom pour son historique.":"Pourcentage des années où le ROA était au planning et a tenu ce créneau. Touchez un nom pour voir son historique détaillé.";
+  document.getElementById('hmHint').textContent=R?"Pourcentage des années où le ROA n'était pas en poste sur ce quart (repos, congé ou absence). Une nuit qui démarre le soir même ne compte pas comme un soir de repos. « cg » = dont congés/absences. « Nb de fois » = total des quarts au repos sur toutes ses saisons. Touchez un nom pour son historique.":"Chaque case : part des saisons où le ROA a tenu ce quart (ex. 3/7 = 3 saisons sur 7). « Nb de fois » = total des 8 quarts sur toutes ses saisons. Touchez un nom pour son historique.";
   document.getElementById('hmGrad').style.background=R?'linear-gradient(90deg,#20263b,#1f7860,#3ddc97)':'';
   document.getElementById('hmLeg').textContent=R?'« 5/7 · 1 cg » = au repos 5 saisons sur 7, dont 1 en congé':'« 2/6 » = 2 fois sur 6 saisons connues · — = donnée absente du fichier';
   const t=document.getElementById('hm'); t.innerHTML=h;

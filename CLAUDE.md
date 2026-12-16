@@ -114,3 +114,6 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
 - **Vocabulaire** (16 déc., Raph : « on a créé une appli de priorité pour poser ses vacances ») : plus de « à épargner » /
   « à solliciter ». 1 = **pose ses congés en premier** ; badges Prioritaire / Milieu / Choisit après ; conseils de la carte agent,
   légendes, exports, PDF, ICS, Roulement alignés ; KPI Pourcentages « A le plus / le moins travaillé les fêtes ».
+- **Pourcentages, colonne « Total » clarifiée** (16 déc., Raph : « que tout soit clair d'un coup d'œil ») : en-tête « Nb de fois en
+  poste / au repos », cellule = nombre de fois sur les 8 quarts + « en N s. » + moyenne « x/saison » ; texte d'aide réécrit
+  (3/7 = 3 saisons sur 7). Rappel : Priorités compte TOUS les quarts des 24/25/31/1 (ex. Belzunce 20), Pourcentages seulement les 8.
