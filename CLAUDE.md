@@ -126,3 +126,10 @@ l'équipe** (écart en %, réel + projections 2028–2032). État sauvegardé da
   Période glissante : « Ranking total » (« + doublé » seulement si malus), années futures « prévision selon la trame, sans congés » ;
   **Affichage = ordre du Roulement 2027 / 2028** (`rfCompute`, plus de projection au prorata ni de « créneau suggéré »).
   Testé : 8 onglets sans erreur, exports PDF OK. iPhone : « Nouvelle version disponible », puis parcourir les onglets.
+- **Deux roulements séparés : Noël (24/25) et Nouvel An (31/1er)** (16 déc. soir, demandé par Raph) : `rfCompute(endY, fete)` avec
+  fete = 'noel' (tri sur `iN`) ou 'na' (tri sur `iA`), égalité départagée par la charge totale (`idx`) puis le nom. Onglet Roulement :
+  deux tableaux `#rfT` (Noël) et `#rfT2` (Nouvel An), `rfTable` ; export PDF « Roulement_ROA_Noel_NouvelAn_2027-2036.pdf » (une page
+  par fête) ; Affichage : 4 tableaux (Noël / Nouvel An × 2027 / 2028). Ordre 2027 Noël : Belzunce, Rattier, Sanchez B., Motch,
+  Bernardin, Souriau, Pagnon (Sanchez B. et Motch à égalité 1,07 sur Noël) ; Nouvel An : Sanchez B., Belzunce, Rattier, Bernardin,
+  Pagnon, Motch, Souriau. L'ancien classement global n'est plus affiché.
+  iPhone : « Nouvelle version disponible », puis onglet Roulement (deux tableaux).

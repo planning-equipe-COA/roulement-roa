@@ -413,18 +413,21 @@ table.hm{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
   <section id="t-rf" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
-        <h2>Roulement fixe depuis 2027 · par le haut</h2>
+        <h2>Roulements depuis 2027 · par le haut</h2>
         <label style="font-size:13px;color:var(--tx2);display:flex;gap:8px;align-items:center">Jusqu'en <select id="rfEnd"></select></label>
       </div>
       <div class="hint" id="rfHint"></div>
-      <div class="tblwrap" style="margin-top:12px"><table class="tl rft" id="rfT"></table></div>
+      <h3 class="h3" style="margin-top:14px">🎄 Noël · 24 et 25 décembre</h3>
+      <div class="tblwrap" style="margin-top:6px"><table class="tl rft" id="rfT"></table></div>
+      <h3 class="h3" style="margin-top:18px">🥂 Nouvel An · 31 décembre et 1er janvier</h3>
+      <div class="tblwrap" style="margin-top:6px"><table class="tl rft" id="rfT2"></table></div>
       <div class="hint" id="rfCtl" style="margin-top:10px"></div>
       <div class="xwrap" data-r="rf" data-l="Exporter le roulement"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Règles du roulement</h2>
       <ol class="rfr">
-        <li><b>Ordre de 2027</b> = classement au prorata des saisons 2020–2026 (onglet Priorités). Le prorata ne sert qu'à ça : à partir de 2027, seul le roulement compte.</li>
+        <li><b>Deux roulements séparés</b> : un pour Noël (24/25), un pour le Nouvel An (31/1er). Ordre de 2027 = prorata des saisons 2020–2026 <b>sur ces deux jours seulement</b> (à égalité : charge totale des fêtes). Le prorata ne sert qu'à ça : à partir de 2027, seul le roulement compte.</li>
         <li><b>Chaque année</b>, le n°1 a eu sa priorité : il passe en <b>dernière position</b> et tous les autres montent d'un cran. Chacun est n°1 une fois par cycle.</li>
         <li><b>Arrivée</b> d'un ROA : il entre en dernière position. <b>Départ</b> : il est retiré, les autres gardent leur ordre. (Détecté automatiquement quand un planning réel ou importé existe pour l'année.)</li>
       </ol>
@@ -975,14 +978,14 @@ function renderCmp(){
 function renderPrint(){
   const yrs=selYears(), ms=members('ROA',yrs), past=yrs.filter(y=>y<2027);
   if(!past.length){document.getElementById('prtSheet').innerHTML='<p>Sélectionnez au moins une saison avant 2027.</p>';return}
-  const RF=rfCompute(2028);
+  const RF=rfCompute(2028,'noel'), RFA=rfCompute(2028,'na');
   const rc=(r,L)=>r<=2?'rb':r>L-2?'rg':'rm';
   const slotsOf=(o,n)=>SLOTS.filter(s=>o.sug.pick[s.id]===n).map(s=>FULL[s.id]).join(' + ')||'Repos';
   const today=new Date(); const td=`${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`;
   let h=`<h1>Fêtes de fin d'année · <span>priorités ROA</span></h1><div class="meta">Édité le ${td} · données ${past[0]}–${yrs[yrs.length-1]} (${yrs.length} saisons) · prorata des saisons de chaque ROA</div>`;
-  h+='<div class="grid2p">'+[2027,2028].map(Y=>{const o=RF.out[Y];return `<div><h2>Ordre pour poser ses congés · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th></tr></thead><tbody>`+
+  h+='<div class="grid2p">'+[[2027,RF,'Noël 24/25'],[2027,RFA,'Nouvel An 31/1er'],[2028,RF,'Noël 24/25'],[2028,RFA,'Nouvel An 31/1er']].map(([Y,X,L])=>{const o=X.out[Y];return `<div><h2>${L} · décembre ${Y}</h2><table><thead><tr><th class="n">Rang</th><th>ROA</th></tr></thead><tbody>`+
     o.map((n,i)=>`<tr><td class="n"><span class="rk ${rc(i+1,o.length)}">${i+1}</span></td><td><b>${esc(n)}</b></td></tr>`).join('')+`</tbody></table></div>`}).join('')+'</div>';
-  h+=`<div class="note">Roulement fixe depuis 2027, par le haut : 1 = pose ses congés en premier ; chaque année le n°1 passe dernier. Ordre de 2027 = prorata ${RF.past[0]}–${RF.past[RF.past.length-1]}.</div>`;
+  h+=`<div class="note">Deux roulements depuis 2027 (Noël et Nouvel An), par le haut : 1 = pose ses congés en premier ; chaque année le n°1 passe dernier. Ordre de 2027 = prorata, fête par fête, ${RF.past[0]}–${RF.past[RF.past.length-1]}.</div>`;
   h+=`<h2>Part des saisons en poste sur chaque quart de fête</h2><div class="tw"><table><thead><tr><th>ROA</th>${SLOTS.map(s=>`<th class="n">${FULL[s.id].replace('du Jour de l\'An',"1er janv.").replace('du Nouvel An','31 déc.').replace('de Noël','Noël')}</th>`).join('')}<th class="n">Saisons</th></tr></thead><tbody>`;
   ms.forEach(n=>{const st=stats(n,yrs);h+=`<tr><td><b>${esc(n)}</b></td>`+SLOTS.map(s=>{const p=st.per[s.id];if(!p.n)return '<td class="n">—</td>';const v=p.k/p.n;
     const bg=v>=.5?'#fde2df':v>=.25?'#fff1d6':v>0?'#f1f2f6':'transparent';return `<td class="n"><span class="h" style="background:${bg}">${pct(v)}</span></td>`}).join('')+`<td class="n">${st.seasons}</td></tr>`});
@@ -1131,10 +1134,11 @@ function reportRot(){
 /* Roulement fixe depuis 2027, « par le haut » (16 déc. 2026, décision de Raph) */
 const RF_START=2027;
 function rfMembers(y){const d=DATA.years[String(y)];return d?Object.keys(d).filter(n=>d[n].g==='ROA'):null}
-function rfCompute(endY){
+function rfCompute(endY,fete){
   const past=selYears().filter(y=>y<RF_START);
   let ms=rfMembers(RF_START)||[];
-  const base=ranking(past,ms).rows.filter(r=>r.st.seasons>0).map(r=>r.n);
+  const k=fete==='noel'?'iN':fete==='na'?'iA':'idx';
+  const base=ranking(past,ms).rows.filter(r=>r.st.seasons>0).sort((a,b)=>(b[k]-a[k])||(b.idx-a.idx)||a.n.localeCompare(b.n,'fr')).map(r=>r.n);
   ms.filter(n=>!base.includes(n)).sort((a,b)=>a.localeCompare(b,'fr')).forEach(n=>base.push(n));
   const out={[RF_START]:base}, ev={};
   for(let y=RF_START+1;y<=endY;y++){
@@ -1145,29 +1149,32 @@ function rfCompute(endY){
       if(gone.length||neu.length) ev[y]={gone,neu}}
     out[y]=o}
   return {out,ev,past}}
+function rfTable(R,cy){
+  const Y=Object.keys(R.out).map(Number), N=Math.max(...Y.map(y=>R.out[y].length));
+  let h=`<thead><tr><th>Année</th>${Array.from({length:N},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`;
+  Y.forEach(y=>{const o=R.out[y];
+    h+=`<tr class="${y===cy+1||(y===RF_START&&cy+1<RF_START)?'cur':''}"><td class="y">${y}${R.ev[y]?' <span title="Changement d\'équipe">•</span>':''}</td>`+o.map((n,i)=>`<td class="${i===0?'c1':''}"><span class="nm1">${esc(n)}</span></td>`).join('')+`</tr>`});
+  return h+'</tbody>'}
 function renderRf(){
   if(!S.rfEnd) S.rfEnd=RF_START+9;
   const es=document.getElementById('rfEnd'); es.innerHTML=Array.from({length:14},(_,i)=>RF_START+i).map(y=>`<option ${y===S.rfEnd?'selected':''}>${y}</option>`).join('');
   es.onchange=()=>{S.rfEnd=+es.value;store.set('rfEnd',S.rfEnd);renderRf()};
-  const R=rfCompute(S.rfEnd), Y=Object.keys(R.out).map(Number), N=Math.max(...Y.map(y=>R.out[y].length));
+  const RN=rfCompute(S.rfEnd,'noel'), RA=rfCompute(S.rfEnd,'na'), Y=Object.keys(RN.out).map(Number);
+  const N=Math.max(...Y.map(y=>Math.max(RN.out[y].length,RA.out[y].length)));
   const cy=new Date().getMonth()>=6?new Date().getFullYear():new Date().getFullYear()-1;
-  document.getElementById('rfHint').innerHTML=`Ordre de départ 2027 = prorata ${R.past[0]}–${R.past[R.past.length-1]} (${R.past.length} saisons). Chaque année, le n°1 passe dernier. <b>1 = pose ses congés en premier.</b>`;
-  let h=`<thead><tr><th>Année</th>${Array.from({length:N},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`;
-  let far=0;
-  Y.forEach(y=>{const o=R.out[y];
-    h+=`<tr class="${y===cy+1||(y===RF_START&&cy+1<RF_START)?'cur':''}"><td class="y">${y}${R.ev[y]?' <span title="Changement d\'équipe">•</span>':''}</td>`+o.map((n,i)=>`<td class="${i===0?'c1':''}"><span class="nm1">${esc(n)}</span></td>`).join('')+`</tr>`});
-  document.getElementById('rfT').innerHTML=h+'</tbody>';
-  const evs=Object.keys(R.ev).map(y=>`${y} : ${R.ev[y].neu.length?'arrivée '+R.ev[y].neu.join(', '):''}${R.ev[y].gone.length?(R.ev[y].neu.length?' · ':'')+'départ '+R.ev[y].gone.join(', '):''}`);
+  document.getElementById('rfHint').innerHTML=`Un classement pour Noël, un pour le Nouvel An. Ordre de départ 2027 = prorata ${RN.past[0]}–${RN.past[RN.past.length-1]} sur ces jours-là. Chaque année, le n°1 passe dernier. <b>1 = pose ses congés en premier.</b>`;
+  document.getElementById('rfT').innerHTML=rfTable(RN,cy);
+  document.getElementById('rfT2').innerHTML=rfTable(RA,cy);
+  const evs=Object.keys(RN.ev).map(y=>`${y} : ${RN.ev[y].neu.length?'arrivée '+RN.ev[y].neu.join(', '):''}${RN.ev[y].gone.length?(RN.ev[y].neu.length?' · ':'')+'départ '+RN.ev[y].gone.join(', '):''}`);
   document.getElementById('rfCtl').innerHTML=evs.length?'Changements d\'équipe : '+evs.join(' ; '):'';
-  S.rfLast={R,Y,N};
+  S.rfLast={RN,RA,Y,N};
 }
-function reportRf(){renderRf();const {R,Y,N}=S.rfLast;
-  return {r:'rf',title:'Priorité ROA · Roulement fixe depuis 2027',sub:`Par le haut · ${Y[0]}–${Y[Y.length-1]} · ordre de départ = prorata ${R.past[0]}–${R.past[R.past.length-1]}`,file:`Roulement_ROA_${Y[0]}-${Y[Y.length-1]}`,
-    sections:[{h:'Ordre de priorité pour poser ses congés par année (1 = pose ses congés en premier)',head:['Année',...Array.from({length:N},(_,i)=>String(i+1))],
-      rows:Y.map(y=>[String(y),...R.out[y]]),fill:(ri,ci)=>ci===1?[253,226,223]:null}],
-    note:"Règles : ordre 2027 = prorata des saisons passées ; chaque année le n°1 passe en dernière position et les autres montent d'un cran ; un nouvel arrivant entre en dernier, un départ est retiré.",
-    text:`Roulement fixe ROA (par le haut)
-`+Y.map(y=>`${y} : ${R.out[y].map((n,i)=>(i+1)+'. '+n).join(' · ')}`).join('\n')}}
+function reportRf(){renderRf();const {RN,RA,Y,N}=S.rfLast;
+  const sec=(h,R)=>({h,head:['Année',...Array.from({length:N},(_,i)=>String(i+1))],rows:Y.map(y=>[String(y),...R.out[y]]),fill:(ri,ci)=>ci===1?[253,226,223]:null});
+  return {r:'rf',title:'Priorité ROA · Roulements Noël et Nouvel An',sub:`Par le haut · ${Y[0]}–${Y[Y.length-1]} · ordre de départ = prorata ${RN.past[0]}–${RN.past[RN.past.length-1]} sur chaque fête`,file:`Roulement_ROA_Noel_NouvelAn_${Y[0]}-${Y[Y.length-1]}`,
+    sections:[sec('Noël · 24 et 25 décembre (1 = pose ses congés en premier)',RN),Object.assign(sec('Nouvel An · 31 décembre et 1er janvier (1 = pose ses congés en premier)',RA),{newPage:true})],
+    note:"Règles : deux roulements séparés ; ordre 2027 = prorata des saisons passées sur ces jours-là ; chaque année le n°1 passe en dernière position et les autres montent d'un cran ; un nouvel arrivant entre en dernier, un départ est retiré.",
+    text:'Roulement ROA · Noël (24/25)\n'+Y.map(y=>`${y} : ${RN.out[y].map((n,i)=>(i+1)+'. '+n).join(' · ')}`).join('\n')+'\n\nRoulement ROA · Nouvel An (31/1er)\n'+Y.map(y=>`${y} : ${RA.out[y].map((n,i)=>(i+1)+'. '+n).join(' · ')}`).join('\n')}}
 const REPORTS={sl:reportSlide,wk:reportWeeks,cmp:reportCmp,rot:reportRot,rf:reportRf};
 
 async function buildPdf(r){
